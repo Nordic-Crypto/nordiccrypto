@@ -149,7 +149,22 @@
       var addrs = {}; ADDR_KEYS.forEach(function (a) { if (a.k !== 'btc' && a.k !== 'eth') addrs[a.k] = vals[a.k] || null; });
       fetch(workerUrl() + '?action=setCryptoAddress', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: tk, email: email, btc: vals.btc || null, eth: vals.eth || null, addrs: addrs }) })
         .then(function (r) { return r.json(); }).then(function (d) {
-          if (d && d.ok) { toast('✓ Deposit addresses saved'); m.remove(); try { if (typeof window.loadAdminUsers === 'function') window.loadAdminUsers(); } catch (e) {} }
+          if (d && d.ok) {
+            /* read it back from the server: if the storage reverted it (R2 not connected), say so instead of silently losing it */
+            btn.textContent = 'Verifying…';
+            var tries = 0;
+            (function verify() {
+              fetch(workerUrl() + '?action=getUserState', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: tk, email: email }) })
+                .then(function (r) { return r.json(); }).then(function (s2) {
+                  var ca = (s2 && s2.cryptoAddress) || {}, miss = ADDR_KEYS.filter(function (a) { return vals[a.k] && ca[a.k] !== vals[a.k]; });
+                  if (!miss.length) { toast('✓ Deposit addresses saved'); m.remove(); try { if (typeof window.loadAdminUsers === 'function') window.loadAdminUsers(); } catch (e) {} return; }
+                  if (++tries < 3) return setTimeout(verify, 1200);
+                  showErr('The server did not keep ' + miss.map(function (a) { return a.k.toUpperCase(); }).join(', ') + '. Check that R2 (binding NORDIC_R2) is connected to the worker and that the latest worker.js is deployed, then save again.');
+                  btn.disabled = false; btn.textContent = 'Save addresses';
+                }).catch(function () { if (++tries < 3) return setTimeout(verify, 1200); toast('✓ Saved (could not verify)'); m.remove(); });
+            })();
+            if (d.r2 === false) toast('⚠ R2 storage is not connected to the worker — saved values may revert');
+          }
           else { showErr((d && d.error) || 'Save failed'); btn.disabled = false; btn.textContent = 'Save addresses'; }
         }).catch(function () { showErr('Connection error'); btn.disabled = false; btn.textContent = 'Save addresses'; });
     };
