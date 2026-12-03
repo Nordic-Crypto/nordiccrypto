@@ -708,8 +708,8 @@
     if (isOpen()) closeChat(); else openChat();
     return Promise.resolve();
   };
-  // other scripts (polling-hub.js, app.legacy.js) may call this often: rebuild, but never force-scroll
-  window.renderChatMessages = function () { renderMessages(true); };
+  // other scripts (polling-hub.js, app.legacy.js) call this every 2 s: it must be cheap and silent
+  window.renderChatMessages = function () { renderMessages(false); };   // only when something changed: a forced rebuild every 2 s made the chat blink
 
   /* ---------- ADMIN SIDE ---------- */
   var AC = { email: null, timer: null, sig: '', pending: [], server: [], typingClient: false, lastTyping: 0 };
