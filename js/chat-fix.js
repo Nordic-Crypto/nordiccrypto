@@ -19,7 +19,7 @@
   if (window.__ncChatV2) return;
   window.__ncChatV2 = true;
 
-  var VERSION = '2.0.4';
+  var VERSION = '2.0.5';
   var POLL_OPEN = 1000, POLL_BURST = 600, POLL_HIDDEN_OPEN = 4000, POLL_CLOSED = 10000, POLL_BG = 30000;
   var BURST_MS = 30000, MAX_LEN = 4000, REQ_TIMEOUT = 12000, RECENT_MS = 60000;
   var NEAR_BOTTOM_PX = 90, JUMP_PX = 250;
@@ -358,7 +358,8 @@
   }
   function loop() {
     clearTimeout(loopTimer);
-    poll().then(function () { loopTimer = setTimeout(loop, nextDelay()); });
+    var again = function () { loopTimer = setTimeout(loop, nextDelay()); };
+    try { poll().then(again, again); } catch (e) { again(); }      // never let one error stop the polling for good
   }
   function pollNow() { clearTimeout(loopTimer); loop(); }
 
@@ -783,7 +784,9 @@
   function acLoop() {
     clearTimeout(AC.timer);
     if (!AC.email || !acModal()) return;
-    acPoll().then(function () { AC.timer = setTimeout(acLoop, visible() ? 1200 : 5000); });
+    var again = function () { AC.timer = setTimeout(acLoop, visible() ? 1200 : 5000); };
+    AC.lastLoop = Date.now();
+    try { acPoll().then(again, again); } catch (e) { again(); }
   }
 
   function acSend() {
@@ -964,6 +967,14 @@
   document.addEventListener('visibilitychange', function () { if (visible()) { pollNow(); if (isOpen()) markReadSoon(); } });
   window.addEventListener('focus', function () { pollNow(); });
   window.addEventListener('online', function () { pollNow(); });
+  /* watchdog: if a loop ever stalls (hung request, throttled tab, sleeping phone) it is restarted within seconds */
+  setInterval(function () {
+    try {
+      var em = ctxEmail();
+      if (em && token() && Date.now() - C(em).lastPoll > Math.max(15000, nextDelay() * 3)) { C(em).inflight = false; pollNow(); }
+      if (AC.email && acModal() && Date.now() - (AC.lastLoop || 0) > 8000) { clearTimeout(AC.timer); acLoop(); }
+    } catch (e) {}
+  }, 5000);
   window.addEventListener('beforeunload', saveDrafts);
 
   // keyboard opened / window resized: if the user was at the bottom, stay at the bottom
