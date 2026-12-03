@@ -726,6 +726,28 @@
     } else if (cb) cb.remove();
   }
 
+  /* ---------- no more blinking ----------
+     app.legacy.js calls window.renderChatMessages() every 2 seconds and an older chat-fix.js rebuilt the
+     whole list each time: cards, photos and the request box vanished and came back. Skip the call when
+     nothing in the conversation changed (works with old and new chat-fix.js). */
+  (function () {
+    var orig = window.renderChatMessages, lastSig = '';
+    if (typeof orig !== 'function' || orig.__ncdCalm) return;
+    var calm = function () {
+      try {
+        var st = window.st || {}, box = document.getElementById('chatMessages');
+        var sig = String(window.adminViewingEmail || ownEmail()) + '|' + (window._adminTyping ? 'T' : '') + '|' + (st.chat || []).map(function (m) {
+          return (m.id || m.clientMsgId) + (m.read ? 'r' : '') + (m._sending ? 's' : '') + (m._failed ? 'f' : '') + ':' + String(m.text || '').length;
+        }).join(';');
+        if (sig === lastSig && box && box.childNodes.length) return;
+        lastSig = sig;
+      } catch (e) {}
+      return orig.apply(this, arguments);
+    };
+    calm.__ncdCalm = true;
+    window.renderChatMessages = calm;
+  })();
+
   /* ---------- loop ---------- */
   var timer = 0;
   function refresh() {
