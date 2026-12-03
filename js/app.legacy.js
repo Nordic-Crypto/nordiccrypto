@@ -6009,7 +6009,7 @@ console.log('%c[NordicCrypto] 📦 Version: ' + window.NC_VERSION, 'color:#9b8cf
     var amt = $('adminBalanceAmount'); if (!amt) return;
     var fg = amt.closest('.fg'); if (!fg) return;
     var w = document.createElement('div'); w.className = 'fg';
-    w.innerHTML = '<label>Currency</label><select class="fc" id="adminBalanceCoin"><option value="USD">$ US dollar</option><option value="BTC">₿ Bitcoin (BTC)</option><option value="ETH">Ξ Ethereum (ETH)</option><option value="CONV:BTC">⇄ Convert client USD → Bitcoin</option><option value="CONV:ETH">⇄ Convert client USD → Ethereum</option></select><div id="adminConvHint" style="display:none;margin-top:8px;font-size:12.5px;opacity:.75">Takes the amount in USD from the client\u2019s balance and gives them coins at the live rate. Their earlier deposits stay as they are.</div>';
+    w.innerHTML = '<label>Currency</label><select class="fc" id="adminBalanceCoin"><option value="USD">$ US dollar</option><option value="BTC">₿ Bitcoin (BTC)</option><option value="ETH">Ξ Ethereum (ETH)</option><option value="USDT">₮ Tether (USDT)</option><option value="SOL">◎ Solana (SOL)</option><option value="BNB">BNB</option><option value="XRP">XRP</option><option value="TRX">TRON (TRX)</option><option value="LTC">Ł Litecoin (LTC)</option><option value="DOGE">Ð Dogecoin (DOGE)</option><option value="ADA">₳ Cardano (ADA)</option><option value="BCH">Bitcoin Cash (BCH)</option><option value="TON">Toncoin (TON)</option><option value="CONV:BTC">⇄ Convert client USD → Bitcoin</option><option value="CONV:ETH">⇄ Convert client USD → Ethereum</option></select><div id="adminConvHint" style="display:none;margin-top:8px;font-size:12.5px;opacity:.75">Takes the amount in USD from the client\u2019s balance and gives them coins at the live rate. Their earlier deposits stay as they are.</div>';
     fg.parentNode.insertBefore(w, fg);
     var sel = $('adminBalanceCoin');
     sel.addEventListener('change', function () { sync(); var t = $('adminBalanceType'); if (t && sel.value !== 'USD' && sel.value.indexOf('CONV:') !== 0) t.value = 'crypto'; });
@@ -6021,7 +6021,7 @@ console.log('%c[NordicCrypto] 📦 Version: ' + window.NC_VERSION, 'color:#9b8cf
     var sel = $('adminBalanceCoin'), amt = $('adminBalanceAmount'), ty = $('adminBalanceType'); if (!sel || !amt) return;
     var c = sel.value, cv = c.indexOf('CONV:') === 0, h = $('adminConvHint'); if (h) h.style.display = cv ? 'block' : 'none';
     var cl = amt.closest('.fg') && amt.closest('.fg').querySelector('label'); if (cl) cl.textContent = cv ? 'Amount in USD to convert' : 'Amount';
-    amt.placeholder = cv ? '500  (USD)' : c === 'USD' ? '100 or -50' : c === 'BTC' ? '0.05 or -0.01  (in BTC)' : '1.5 or -0.2  (in ETH)';
+    amt.placeholder = cv ? '500  (USD)' : c === 'USD' ? '100 or -50' : c === 'BTC' ? '0.05 or -0.01  (in BTC)' : c === 'ETH' ? '1.5 or -0.2  (in ETH)' : '10 or -2  (in ' + c + ')';
     amt.step = c === 'USD' || cv ? '0.01' : '0.00000001';
     if (ty) {
       var opts = ty.options, keep = { bonus: 1, crypto: 1, correction: 1 };
