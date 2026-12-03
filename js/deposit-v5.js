@@ -57,6 +57,9 @@
     sendOnly: ['Send only {c} on the {n} network', 'Send kun {c} på {n}-netværket', 'Lähetä vain {c}:ta {n}-verkossa', 'Envía solo {c} por la red {n}', 'Send kun {c} på {n}-nettverket', 'Skicka endast {c} på {n}-nätverket', 'Envoyez uniquement des {c} sur le réseau {n}', 'Senden Sie nur {c} über das {n}-Netzwerk'],
     otherLost: ['Other coins or networks sent here can’t be recovered.', 'Andre mønter eller netværk sendt hertil kan ikke gendannes.', 'Muita kolikoita tai verkkoja ei voi palauttaa.', 'Otras monedas o redes enviadas aquí no se pueden recuperar.', 'Andre mynter eller nettverk sendt hit kan ikke gjenopprettes.', 'Andra mynt eller nätverk som skickas hit kan inte återställas.', 'Les autres cryptos ou réseaux envoyés ici seront perdus.', 'Andere Coins oder Netzwerke gehen hier verloren.'],
     depAddr: ['Your {c} deposit address', 'Din {c}-indbetalingsadresse', '{c}-talletusosoitteesi', 'Tu dirección de depósito {c}', 'Din {c}-innskuddsadresse', 'Din {c}-insättningsadress', 'Votre adresse de dépôt {c}', 'Ihre {c}-Einzahlungsadresse'],
+    waitMan: ['We received your deposit report', 'Vi har modtaget din indbetalingsmelding', 'Saimme talletusilmoituksesi', 'Hemos recibido tu aviso de depósito', 'Vi har mottatt innskuddsmeldingen din', 'Vi har tagit emot din insättningsanmälan', 'Nous avons bien reçu votre déclaration de dépôt', 'Wir haben Ihre Einzahlungsmeldung erhalten'],
+    waitManS: ['Our team is confirming the transfer on the network and will credit your balance. We’ll notify you.', 'Vores team bekræfter overførslen på netværket og krediterer din saldo. Vi giver dig besked.', 'Tiimimme vahvistaa siirron verkossa ja hyvittää saldosi. Ilmoitamme sinulle.', 'Nuestro equipo está confirmando la transferencia en la red y acreditará tu saldo. Te avisaremos.', 'Teamet vårt bekrefter overføringen på nettverket og krediterer saldoen din. Vi gir deg beskjed.', 'Vårt team bekräftar överföringen i nätverket och krediterar ditt saldo. Vi meddelar dig.', 'Notre équipe confirme le transfert sur le réseau et créditera votre solde. Nous vous préviendrons.', 'Unser Team bestätigt die Überweisung im Netzwerk und schreibt Ihr Guthaben gut. Wir benachrichtigen Sie.'],
+    confManual: ['Credited after our team confirms the transfer on the network — usually within 30 minutes. Tap “I’ve sent it” once you have paid.', 'Krediteres, når vores team har bekræftet overførslen på netværket — normalt inden for 30 minutter. Tryk “Jeg har sendt” efter betaling.', 'Hyvitetään, kun tiimimme on vahvistanut siirron verkossa — yleensä 30 minuutin kuluessa. Napauta “Olen lähettänyt” maksun jälkeen.', 'Se acredita cuando nuestro equipo confirma la transferencia en la red — normalmente en 30 minutos. Pulsa «Ya lo envié» después de pagar.', 'Krediteres når teamet vårt har bekreftet overføringen på nettverket — vanligvis innen 30 minutter. Trykk «Jeg har sendt» etter betaling.', 'Krediteras när vårt team har bekräftat överföringen i nätverket — vanligtvis inom 30 minuter. Tryck på ”Jag har skickat” efter betalning.', 'Crédité une fois le transfert confirmé par notre équipe sur le réseau — généralement sous 30 minutes. Touchez « J’ai envoyé » après le paiement.', 'Gutschrift, sobald unser Team die Überweisung im Netzwerk bestätigt hat — meist innerhalb von 30 Minuten. Tippen Sie nach der Zahlung auf „Ich habe gesendet“.'],
     confNote: ['Credited automatically after network confirmations — usually within 10–30 minutes.', 'Krediteres automatisk efter netværksbekræftelser — normalt inden for 10–30 minutter.', 'Hyvitetään automaattisesti verkon vahvistusten jälkeen — yleensä 10–30 minuutissa.', 'Se abona automáticamente tras las confirmaciones de red, normalmente en 10–30 minutos.', 'Krediteres automatisk etter nettverksbekreftelser — vanligvis innen 10–30 minutter.', 'Krediteras automatiskt efter nätverksbekräftelser — vanligtvis inom 10–30 minuter.', 'Crédité automatiquement après confirmations réseau — généralement en 10 à 30 minutes.', 'Automatische Gutschrift nach Netzwerkbestätigungen — meist innerhalb von 10–30 Minuten.'],
     noAddr: ['Your {c} address is being prepared', 'Din {c}-adresse bliver klargjort', '{c}-osoitettasi valmistellaan', 'Estamos preparando tu dirección {c}', '{c}-adressen din klargjøres', 'Din {c}-adress förbereds', 'Votre adresse {c} est en préparation', 'Ihre {c}-Adresse wird vorbereitet'],
     noAddrS: ['Our team assigns a personal address to every client. Write to us in the chat and we’ll set it up.', 'Vores team tildeler hver kunde en personlig adresse. Skriv til os i chatten, så sætter vi den op.', 'Tiimimme antaa jokaiselle asiakkaalle oman osoitteen. Kirjoita meille chatissa, niin järjestämme sen.', 'Nuestro equipo asigna una dirección personal a cada cliente. Escríbenos por el chat y la configuramos.', 'Teamet vårt gir hver kunde en personlig adresse. Skriv til oss i chatten, så setter vi den opp.', 'Vårt team tilldelar varje kund en personlig adress. Skriv till oss i chatten så ordnar vi det.', 'Notre équipe attribue une adresse personnelle à chaque client. Écrivez-nous dans le chat et nous la configurerons.', 'Unser Team vergibt jedem Kunden eine persönliche Adresse. Schreiben Sie uns im Chat, wir richten sie ein.'],
@@ -109,7 +112,7 @@
   var CN = { SE: 'Sweden', NO: 'Norway', DK: 'Denmark', FI: 'Finland', DE: 'Germany', FR: 'France', ES: 'Spain', IT: 'Italy', NL: 'Netherlands', GB: 'United Kingdom', US: 'United States', CA: 'Canada', AU: 'Australia', IE: 'Ireland', PL: 'Poland', LT: 'Lithuania', EE: 'Estonia', LV: 'Latvia' };
   function holderName() { var u = S().user || {}, c = S().card || {}; return u.name || localStorage.getItem('user_name') || c.name || c.holder || ''; }
   function groupIban(x) { return String(x || '').replace(/\s+/g, '').replace(/(.{4})/g, '$1 ').trim(); }
-  function wallet(c) { try { return (typeof window.getDepositWallet === 'function' && window.getDepositWallet(c)) || ''; } catch (e) { return ''; } }
+  function wallet(c, n) { try { return (typeof window.getDepositWallet === 'function' && window.getDepositWallet(c, n)) || ''; } catch (e) { return ''; } }
   function flag(cc) { cc = String(cc || '').toUpperCase(); return /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(0x1F1E6 + cc.charCodeAt(0) - 65, 0x1F1E6 + cc.charCodeAt(1) - 65) : ''; }
   function brandOf(n) { return /^4/.test(n) ? 'visa' : /^(5[1-5]|2[2-7])/.test(n) ? 'mastercard' : /^3[47]/.test(n) ? 'amex' : 'card'; }
   var BR = { visa: 'VISA', mastercard: 'Mastercard', amex: 'AMEX', card: '' };
@@ -124,6 +127,26 @@
     ETH: '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#627eea"/><path d="M16 5v8.1l6.9 3.1z" fill="#fff" fill-opacity=".6"/><path d="M16 5 9.1 16.2l6.9-3.1z" fill="#fff"/><path d="M16 21.5v5.5l6.9-9.6z" fill="#fff" fill-opacity=".6"/><path d="M16 27v-5.5l-6.9-4.1z" fill="#fff"/><path d="m16 20.2 6.9-4-6.9-3.1z" fill="#fff" fill-opacity=".2"/><path d="m9.1 16.2 6.9 4v-7.1z" fill="#fff" fill-opacity=".6"/></svg>'
   };
   var NETN = { BTC: 'Bitcoin', ETH: 'Ethereum (ERC-20)' };
+  var net = '';                                                    /* chosen network of the coin (USDT has several) */
+  function CC() { return window.NCCoins || null; }
+  function coinIc(c) { return COIN[c] || (CC() ? CC().icon(c) : ''); }
+  function chainOf(c, n) { var cc = CC(); return cc ? cc.chain(c, n) : null; }
+  function defNet(c) { var cc = CC(); if (!cc) return ''; var cs = cc.chains(c); for (var i = 0; i < cs.length; i++) { if (cc.addr(c, cs[i].id)) return cs[i].id; } return cs[0] ? cs[0].id : ''; }
+  function netLabel() { var ch = chainOf(coin, net); return ch ? ch.l : (NETN[coin] || coin); }
+  function isAuto(c) { var x = CC() && CC().get(c); return x ? !!x.auto : (c === 'BTC' || c === 'ETH'); }
+  function coinCss() {
+    if (document.getElementById('dvCoinCss')) return;
+    var st = document.createElement('style'); st.id = 'dvCoinCss';
+    st.textContent = '#dv .dv-coinsel{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 2px 6px;margin-left:-2px;margin-right:-2px;scroll-snap-type:x proximity}#dv .dv-coinsel::-webkit-scrollbar{display:none}' +
+      '#dv .dv-coinsel button{flex:0 0 auto;padding:0 15px 0 11px;scroll-snap-align:center;transition:transform .18s,border-color .2s,background .2s,box-shadow .25s}#dv .dv-coinsel button:active{transform:scale(.95)}#dv .dv-coinsel button.on{box-shadow:0 8px 22px -10px rgba(98,232,194,.7);transform:translateY(-1px)}' +
+      '#dv .dv-nets{display:flex;gap:7px;flex-wrap:wrap;margin:-2px 0 12px;animation:dvUp .3s ease both}#dv .dv-nets button{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#c9d6d2;border-radius:999px;padding:8px 13px;font:600 12.5px/1 inherit;cursor:pointer;transition:all .2s}' +
+      '#dv .dv-nets button.on{border-color:rgba(98,232,194,.65);background:rgba(98,232,194,.13);color:#fff}#dv .dv-nets button.no{opacity:.5}' +
+      '#dv .dv-pane .dv-qrw{animation:dvUp .38s cubic-bezier(.2,.8,.2,1) both}#dv .dv-qr canvas,#dv .dv-qr img{animation:dvPop .5s cubic-bezier(.2,1.2,.3,1) both}' +
+      '@keyframes dvUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes dvPop{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:none}}' +
+      'html[data-theme="light"] #dv .dv-nets button{background:#fff;border-color:rgba(15,23,42,.12);color:#334155}html[data-theme="light"] #dv .dv-nets button.on{color:#0b3d2e;background:rgba(16,185,129,.12)}' +
+      '@media (prefers-reduced-motion:reduce){#dv .dv-nets,#dv .dv-qrw,#dv .dv-qr canvas{animation:none!important}}';
+    document.head.appendChild(st);
+  }
   var MLEG = { sepa: 'Bank Transfer (SEPA)', swift: 'Bank Transfer (SWIFT)', card: 'Credit Card', BTC: 'Bitcoin (BTC)', ETH: 'Ethereum (ETH)', USDT: 'Tether (USDT)', USDC: 'USD Coin (USDC)' };
 
   /* ───────── styles ───────── */
@@ -220,7 +243,8 @@
   function open() {
     try { console.log('[NordicCrypto] Add money UI v5 active'); } catch (e) {}
     root(); lastFocus = document.activeElement; step = 1; sent = null; amount = ''; busy = false;
-    var st0 = S(); if (!(st0.user && st0.user.iban) && (wallet('BTC') || wallet('ETH'))) method = 'crypto';
+    var st0 = S(); if (!(st0.user && st0.user.iban) && (CC() ? CC().hasAny() : (wallet('BTC') || wallet('ETH')))) method = 'crypto';
+    net = defNet(coin);
     if (bankOff() && (method === 'sepa' || method === 'swift')) method = 'card';
     paint(); el.classList.add('on'); document.documentElement.style.overflow = 'hidden';
     requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('in'); try { el.querySelector('.dv-m').focus({ preventScroll: true }); } catch (e) { } }); });
@@ -314,31 +338,36 @@
         '<button type="button" class="dv-btn pri full" data-a="send">' + ic('lock') + esc(T('reqCard')) + '</button><div class="dv-msg" aria-live="polite"></div></div>';
     }
     /* crypto */
-    var addr = wallet(coin);
-    var body = addr ? '<div class="dv-qrw"><div class="dv-qr" id="dvQr"><div class="lg">' + COIN[coin] + '</div></div><div style="min-width:0;flex:1"><span class="dv-lbl">' + esc(T('depAddr', { c: coin })) + '</span><div class="dv-addr">' + esc(addr.slice(0, 6)) + '<span>' + esc(addr.slice(6, -6)) + '</span>' + esc(addr.slice(-6)) + '</div><button type="button" class="dv-cp" data-cp="' + esc(addr) + '">' + ic('cp') + esc(T('copy')) + '</button></div></div>' +
-      '<div class="dv-note w">' + ic('warn') + '<span><b class="h">' + esc(T('sendOnly', { c: coin, n: NETN[coin] })) + '</b>' + esc(T('otherLost')) + '</span></div><div class="dv-note">' + ic('clock') + '<span>' + esc(T('confNote')) + '</span></div>' +
+    coinCss(); if (!net) net = defNet(coin);
+    var addr = wallet(coin, net);
+    var body = addr ? '<div class="dv-qrw"><div class="dv-qr" id="dvQr"><div class="lg">' + coinIc(coin) + '</div></div><div style="min-width:0;flex:1"><span class="dv-lbl">' + esc(T('depAddr', { c: coin })) + '</span><div class="dv-addr">' + esc(addr.slice(0, 6)) + '<span>' + esc(addr.slice(6, -6)) + '</span>' + esc(addr.slice(-6)) + '</div><button type="button" class="dv-cp" data-cp="' + esc(addr) + '">' + ic('cp') + esc(T('copy')) + '</button></div></div>' +
+      '<div class="dv-note w">' + ic('warn') + '<span><b class="h">' + esc(T('sendOnly', { c: coin, n: netLabel() })) + '</b>' + esc(T('otherLost')) + '</span></div><div class="dv-note">' + ic('clock') + '<span>' + esc(T(isAuto(coin) ? 'confNote' : 'confManual')) + '</span></div>' +
       (coin === 'ETH' && window.NCWalletPay && window.NCWalletPay.available() ? walletPayBtns() : '') +
       '<div class="dv-acts"><button type="button" class="dv-btn" data-a="share" data-v="' + esc(addr) + '">' + ic('share') + esc(T('share')) + '</button><button type="button" class="dv-btn pri" data-a="send">' + esc(T('sentIt')) + '</button></div>'
       : '<div class="dv-wait"><div class="sp"></div><div><b>' + esc(T('noAddr', { c: coin })) + '</b><span>' + esc(T('noAddrS')) + '</span></div></div><button type="button" class="dv-btn full" data-a="chat">' + ic('chat') + esc(T('chat')) + '</button>';
-    return '<div class="dv-pane">' + hdr(true, true) + '<div class="dv-coinsel">' + ['BTC', 'ETH'].map(function (c) { return '<button type="button" data-c="' + c + '" class="' + (coin === c ? 'on' : '') + '">' + COIN[c] + c + '</button>'; }).join('') + '</div>' + body + '<div class="dv-msg" aria-live="polite"></div></div>';
+    return '<div class="dv-pane">' + hdr(true, true) + '<div class="dv-coinsel">' + (CC() ? CC().list.map(function (x) { return x.s; }) : ['BTC', 'ETH']).map(function (c) { return '<button type="button" data-c="' + c + '" class="' + (coin === c ? 'on' : '') + '">' + coinIc(c) + c + '</button>'; }).join('') + '</div>' + netChips() + body + '<div class="dv-msg" aria-live="polite"></div></div>';
+  }
+  function netChips() {
+    var cc = CC(); if (!cc) return ''; var cs = cc.chains(coin); if (cs.length < 2) return '';
+    return '<div class="dv-nets">' + cs.map(function (ch) { return '<button type="button" data-n="' + ch.id + '" class="' + (net === ch.id ? 'on' : '') + (cc.addr(coin, ch.id) ? '' : ' no') + '">' + esc(ch.l) + '</button>'; }).join('') + '</div>';
   }
   function s3() {
     var cry = method === 'crypto', cardM = method === 'card', a = Number(amount) || 0;
-    var n1 = cry ? '<div class="dv-nd"><div class="dv-o ok">' + COIN[coin] + '</div><small>' + esc(T('network')) + '</small></div>' : '<div class="dv-nd"><div class="dv-o now">' + ic(cardM ? 'card' : 'bank') + '</div><small>' + esc(cardM ? T('yourCard') : T('yourBank')) + '</small></div>';
+    var n1 = cry ? '<div class="dv-nd"><div class="dv-o ok">' + coinIc(coin) + '</div><small>' + esc(T('network')) + '</small></div>' : '<div class="dv-nd"><div class="dv-o now">' + ic(cardM ? 'card' : 'bank') + '</div><small>' + esc(cardM ? T('yourCard') : T('yourBank')) + '</small></div>';
     var n2 = cry || cardM ? '<div class="dv-nd"><div class="dv-o now">' + ic(cry ? 'net' : 'sh') + '</div><small>' + esc(cry ? T('network') : T('check')) + '</small></div>' : '<div class="dv-nd"><div class="dv-o off">' + ic('sh') + '</div><small>' + esc(T('check')) + '</small></div>';
     if (cry) n2 = '<div class="dv-nd"><div class="dv-o now">' + ic('sh') + '</div><small>' + esc(T('check')) + '</small></div>';
     var n3 = '<div class="dv-nd"><div class="dv-o off">N</div><small>' + esc(T('yourBal')) + '</small></div>';
-    var p1 = cry || cardM ? 'go' : '', ttl = cry ? T('waitCry') : cardM ? T('waitCard') : T('waitBank'), sub = cardM ? T('cardWaitS') : T('waitS');
+    var p1 = cry || cardM ? 'go' : '', man = cry && !isAuto(coin), ttl = man ? T('waitMan') : cry ? T('waitCry') : cardM ? T('waitCard') : T('waitBank'), sub = man ? T('waitManS') : cardM ? T('cardWaitS') : T('waitS');
     var facts = (a > 0 ? '<div><span class="dv-lbl">' + esc(T('amount')) + '</span><b>' + esc(usd(a)) + '</b></div>' : '') +
       (sent && sent.meta && sent.meta.ref ? '<div><span class="dv-lbl">' + esc(T('refShort')) + '</span><b>' + esc(sent.meta.ref) + '</b></div>' : '') +
       (sent && sent.meta && sent.meta.last4 ? '<div><span class="dv-lbl">' + esc(T('cardNo')) + '</span><b>•••• ' + esc(sent.meta.last4) + '</b></div>' : '') +
-      (cry ? '<div><span class="dv-lbl">' + esc(T('network')) + '</span><b>' + esc(NETN[coin]) + '</b></div>' : '<div><span class="dv-lbl">' + esc(T('status')) + '</span><b>' + esc(T('review')) + '</b></div>');
+      (cry ? '<div><span class="dv-lbl">' + esc(T('network')) + '</span><b>' + esc(netLabel()) + '</b></div>' : '<div><span class="dv-lbl">' + esc(T('status')) + '</span><b>' + esc(T('review')) + '</b></div>');
     return '<div class="dv-pane">' + hdr(false, true) + '<div class="dv-flow">' + n1 + '<div class="dv-pipe ' + p1 + '"></div>' + n2 + '<div class="dv-pipe"></div>' + n3 + '</div>' +
       '<div class="dv-ws"><h3>' + esc(ttl) + '</h3><p>' + esc(sub) + '</p><div class="dv-facts">' + facts + '</div></div>' +
       '<div class="dv-acts">' + (sent && !cry ? '<button type="button" class="dv-btn" data-a="details">' + esc(T('details')) + '</button>' : '<button type="button" class="dv-btn" data-a="chat">' + ic('chat') + esc(T('chat')) + '</button>') + '<button type="button" class="dv-btn pri" data-a="close">' + esc(T('done')) + '</button></div></div>';
   }
   function drawQr() {
-    var q = el.querySelector('#dvQr'), addr = wallet(coin); if (!q || !addr) return;
+    var q = el.querySelector('#dvQr'), addr = wallet(coin, net); if (!q || !addr) return;
     try { if (typeof window.QRious === 'function') { var cv = document.createElement('canvas'); new window.QRious({ element: cv, value: addr, size: 232, level: 'H', padding: 0 }); q.insertBefore(cv, q.firstChild); return; } } catch (e) { }
     var old = document.querySelector('#mQrCode canvas'); if (old) { var c2 = document.createElement('img'); c2.src = old.toDataURL(); q.insertBefore(c2, q.firstChild); return; }
     q.style.display = 'none';            /* no QR library: show the address on its own */
@@ -435,9 +464,24 @@
     if (window.adminViewingEmail || localStorage.getItem('user_role') === 'admin') return msg(T('admin'), true);
     var a = Number(amount) || 0;
     if (method === 'crypto') {
-      if (!wallet(coin)) return;
-      legacySet(); var ok = $('mOk'); if (ok) ok.click();          // original crypto flow: blockchain watcher + "watching" pill + detection pop-ups
-      step = 3; paint(); return;
+      if (!wallet(coin, net)) return;
+      if (isAuto(coin)) {
+        legacySet(); var ok = $('mOk'); if (ok) ok.click();          // original crypto flow: blockchain watcher + "watching" pill + detection pop-ups
+        step = 3; paint(); return;
+      }
+      /* other coins: no automatic watcher — our team confirms the transfer and credits the coin, so send a review request */
+      var tk2 = typeof window.getSessionToken === 'function' ? window.getSessionToken() : localStorage.getItem('session_token');
+      var cinfo = CC() && CC().get(coin), cname = (cinfo ? cinfo.n : coin) + ' (' + coin + ')';
+      busy = true; btn.disabled = true;
+      fetch(WORKER + '?action=requestDeposit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: tk2, amount: a > 0 ? a : 0, method: cname.slice(0, 40), meta: { coin: coin, net: String(netLabel()).slice(0, 24) } }) }).then(function (r) { return r.json(); }).then(function (r) {
+        busy = false; btn.disabled = false;
+        if (!r || !r.ok) return msg((r && r.error) || T('conn'), true);
+        var w2 = window.st; if (w2) { if (!Array.isArray(w2.depositRequests)) w2.depositRequests = []; w2.depositRequests.unshift(r.request); }
+        try { if (typeof window.addNotification === 'function') window.addNotification('Deposit reported: ' + cname + ' — our team is confirming the transfer', '⏳'); } catch (e) { }
+        try { if (window.NCSound) window.NCSound.notify(); } catch (e) { }
+        sent = r.request; step = 3; paint();
+      }).catch(function () { busy = false; btn.disabled = false; msg(T('conn'), true); });
+      return;
     }
     if (!(a > 0)) return msg(T('enterAmt'), true);
     var meta = {};
@@ -459,10 +503,11 @@
     }).catch(function () { busy = false; btn.disabled = false; msg(T('conn'), true); });
   }
   function onClick(e) {
-    var b = e.target.closest('[data-a],[data-m],[data-q],[data-c],[data-cp]'); if (!b || !el.contains(b)) return;
+    var b = e.target.closest('[data-a],[data-m],[data-q],[data-c],[data-cp],[data-n]'); if (!b || !el.contains(b)) return;
     if (b.hasAttribute('data-m')) { method = b.getAttribute('data-m'); [].forEach.call(el.querySelectorAll('.dv-mt'), function (x) { x.classList.toggle('on', x === b); }); var lb = el.querySelector('.dv-amt label'); if (lb) lb.textContent = T('amount') + ' (USD)' + (method === 'crypto' ? ' · ' + T('optional') : ''); return; }
     if (b.hasAttribute('data-q')) { amount = b.getAttribute('data-q'); var ai = $('dvAmt'); if (ai) ai.value = amount; [].forEach.call(el.querySelectorAll('.dv-pill'), function (p) { p.classList.toggle('on', p === b); }); return; }
-    if (b.hasAttribute('data-c')) { coin = b.getAttribute('data-c'); legacySet(); paint(); return; }
+    if (b.hasAttribute('data-n')) { net = b.getAttribute('data-n'); paint(); return; }
+    if (b.hasAttribute('data-c')) { coin = b.getAttribute('data-c'); net = defNet(coin); legacySet(); paint(); return; }
     if (b.hasAttribute('data-cp')) { copy(b.getAttribute('data-cp'), b); return; }
     var a = b.getAttribute('data-a');
     if (a === 'close') return close();
