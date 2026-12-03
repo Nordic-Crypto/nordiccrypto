@@ -139,6 +139,7 @@
       '.ncd-meta small{display:block;margin-top:2px;font-size:10.5px;color:#9fb0bd;text-transform:uppercase;letter-spacing:.3px}' +
       '.ncd-acts{display:flex;flex-direction:column;gap:5px;flex:none}' +
       '.ncd-b{border:0;border-radius:9px;padding:6px 11px;font:700 11.5px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap;background:#45e6b0;color:#041814;transition:filter .15s,transform .05s}' +
+      '.ncd-lab{position:relative;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center;user-select:none}.ncd-lab input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}.ncd-busy{opacity:.55;pointer-events:none}' +
       '.ncd-b:hover{filter:brightness(1.1)}.ncd-b:active{transform:scale(.97)}.ncd-b[disabled]{opacity:.55;cursor:default}' +
       '.ncd-b.g{background:rgba(255,255,255,.12);color:#e7edf5}.ncd-b.r{background:#ef4444;color:#fff}.ncd-b.y{background:#fbbf24;color:#2b1d00}' +
       /* request card */
@@ -210,10 +211,27 @@
       return new Blob([u8], { type: mime });
     });
   }
+  function fetchFileData(meta) {
+    /* try the address on the card first, then the open conversation, then our own: one of them always matches the file's owner */
+    var tries = [], seen = {};
+    [meta.email, staffEmail(), window.adminViewingEmail ? norm(window.adminViewingEmail) : '', ''].forEach(function (e) {
+      e = norm(e); if (!seen[e]) { seen[e] = 1; tries.push(e); }
+    });
+    var lastErr = 'no answer', i = 0;
+    function next() {
+      if (i >= tries.length) return Promise.reject(new Error(lastErr));
+      var em = tries[i++];
+      return api('getChatFile', { email: em || undefined, key: meta.key }).then(function (d) {
+        if (d && d.ok && d.dataUrl) return d;
+        lastErr = (d && d.error) || 'empty answer';
+        return next();
+      }, function (e) { lastErr = (e && e.message) || 'network error'; return next(); });
+    }
+    return next();
+  }
   function getBlob(meta) {
     if (blobs[meta.key]) return Promise.resolve(blobs[meta.key]);
-    return api('getChatFile', { email: meta.email || undefined, key: meta.key }).then(function (d) {
-      if (!d || !d.ok || !d.dataUrl) throw new Error((d && d.error) || 'fail');
+    return fetchFileData(meta).then(function (d) {
       return dataUrlToBlob(d.dataUrl);
     }).then(function (b) {
       var mime = mimeFor(meta.name, b.type || meta.mime);
@@ -233,7 +251,7 @@
     var old = btn && btn.textContent;
     if (btn) { btn.disabled = true; btn.textContent = '…'; }
     getBlob(meta).then(function (b) { saveBlob(b, meta.name); })
-      .catch(function () { toast(T('openFail'), true); })
+      .catch(function (e) { toast(T('openFail') + ': ' + ((e && e.message) || ''), true); try { console.error('[chat-docs] download failed', meta.key, e); } catch (x) {} })
       .then(function () { if (btn) { btn.disabled = false; btn.textContent = old; } });
   }
 
@@ -274,8 +292,9 @@
       else if (kind === 'txt') {
         b.blob.text().then(function (t) { body.innerHTML = '<pre></pre>'; body.firstChild.textContent = t.slice(0, 400000); });
       } else body.innerHTML = '<div class="msg">' + esc(T('noPrev')) + '</div>';
-    }).catch(function () {
-      body.innerHTML = '<div class="msg">' + esc(T('openFail')) + '</div>';
+    }).catch(function (e) {
+      body.innerHTML = '<div class="msg">' + esc(T('openFail')) + '<br><small style="opacity:.7">' + esc((e && e.message) || '') + '</small></div>';
+      try { console.error('[chat-docs] open failed', meta.key, e); } catch (x) {}
     });
   }
 
@@ -298,8 +317,7 @@
     if (file.size > MAX_BYTES) { toast(staff ? 'File is too large (max 10 MB)' : T('tooBig'), true); return; }
     if (!file.size) { toast(staff ? 'The file is empty' : T('failed'), true); return; }
     state.busy = true;
-    var old = btn && btn.textContent;
-    if (btn) { btn.disabled = true; btn.textContent = staff ? 'Uploading…' : T('uploading'); }
+    if (btn) btn.classList.add('ncd-busy');
     toast(staff ? 'Uploading ' + file.name + '…' : T('uploading'));
     readAsDataUrl(file).then(function (b64) {
       return api('sendChatFile', {
@@ -316,13 +334,19 @@
       toast(staff ? 'Connection error while sending the file' : T('failed'), true);
     }).then(function () {
       state.busy = false;
-      if (btn) { btn.disabled = false; btn.textContent = old; }
+      if (btn) btn.classList.remove('ncd-busy');
     });
+  }
+  var ACCEPT = '.pdf,.html,.htm,.doc,.docx,.xls,.xlsx,.csv,.txt,.png,.jpg,.jpeg,.webp,.zip,image/*';
+  /* A real <label> around a hidden <input type=file>: the browser opens the file dialog by itself,
+     no script has to "click" anything, so no other handler on the page can swallow it. */
+  function pickLabel(cls, ctx, inner) {
+    return '<label class="' + cls + ' ncd-lab"><input type="file" data-ncd-pick="' + ctx + '" accept="' + ACCEPT + '">' + inner + '</label>';
   }
   function pickFile(email, btn, staff) {
     var inp = document.createElement('input');
     inp.type = 'file';
-    inp.accept = '.pdf,.html,.htm,.doc,.docx,.xls,.xlsx,.csv,.txt,.png,.jpg,.jpeg,.webp,.zip,image/*';
+    inp.accept = ACCEPT;
     inp.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
     document.body.appendChild(inp);
     inp.onchange = function () {
@@ -413,7 +437,7 @@
     var tag, actions = '';
     if (st.status === 'open') {
       tag = forStaff ? '⏳ Waiting for client' : '⚠ ' + T('action');
-      if (!forStaff) actions = '<div class="ncd-ra"><button type="button" class="ncd-b r" data-ncd="up">📤 ' + esc(T('upload')) + '</button></div>';
+      if (!forStaff) actions = '<div class="ncd-ra">' + pickLabel('ncd-b r', 'client', '📤 ' + esc(T('upload'))) + '</div>';
       else actions = '<div class="ncd-ra"><button type="button" class="ncd-b g" data-ncd="cancelreq">Cancel request</button></div>';
     } else if (st.status === 'fulfilled') {
       tag = '✓ ' + (forStaff ? 'Received' : T('received'));
@@ -504,12 +528,25 @@
       if (act === 'open') openViewer(meta); else download(meta, b);
     } else if (act === 'openreq') {
       openViewer({ key: b.getAttribute('data-key'), name: b.getAttribute('data-name') || 'document', mime: b.getAttribute('data-mime'), email: b.getAttribute('data-email') });
-    } else if (act === 'up') {
-      pickFile(window.adminViewingEmail ? norm(window.adminViewingEmail) : ownEmail(), b, false);
     } else if (act === 'cancelreq') {
       var holder = b.closest('.ncd-req'), em = (holder && holder.getAttribute('data-email')) || staffEmail();
       if (em) cancelRequest(em, b);
     }
+  }, true);
+
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || !t.hasAttribute || !t.hasAttribute('data-ncd-pick')) return;
+    var f = t.files && t.files[0], staff = t.getAttribute('data-ncd-pick') === 'staff', lab = t.closest('label');
+    t.value = '';
+    if (!f) return;
+    var email;
+    if (staff) {
+      var host = t.closest('.ncd-staff');
+      email = (host && host.getAttribute('data-email')) || staffEmail();
+      if (!email) { toast('Open a client conversation first', true); return; }
+    } else email = window.adminViewingEmail ? norm(window.adminViewingEmail) : ownEmail();
+    sendFile(f, email, lab, staff);
   }, true);
 
   /* ---------- fetch hook: learn request status and files from every chat answer ---------- */
@@ -565,7 +602,7 @@
       host = document.createElement('div');
       host.className = 'ncd-staff';
       host.innerHTML = '<div class="ncd-stl"></div><div class="ncd-bar">' +
-        '<button type="button" class="ncd-bb" data-sb="send">📎 Send document<span class="lg"> (PDF, HTML…)</span></button>' +
+        pickLabel('ncd-bb', 'staff', '📎 Send document<span class="lg"> (PDF, HTML…)</span>') +
         '<button type="button" class="ncd-bb req" data-sb="req">📋 Request document</button></div>';
       wrap.insertBefore(host, anchor);
       host.addEventListener('click', function (e) {
@@ -574,8 +611,7 @@
         e.preventDefault(); e.stopPropagation();
         var em = host.getAttribute('data-email') || staffEmail();
         if (!em) { toast('Open a client conversation first', true); return; }
-        if (b.getAttribute('data-sb') === 'send') pickFile(em, b, true);
-        else openRequestDialog(em);
+        if (b.getAttribute('data-sb') === 'req') openRequestDialog(em);
       });
     }
     host.setAttribute('data-email', email || '');
@@ -665,7 +701,7 @@
         top.innerHTML = '<span class="ic">📋</span><div class="tx"></div><button type="button" class="go"></button><button type="button" class="x" aria-label="' + esc(T('close')) + '">×</button>';
         top.querySelector('.go').onclick = function () {
           try { if (typeof window.toggleChat === 'function') window.toggleChat(); } catch (e) {}
-          setTimeout(function () { var u = document.querySelector('#ncdChatBar [data-ncd="up"]'); if (u) { try { u.scrollIntoView({ block: 'nearest' }); } catch (e) {} } }, 400);
+          setTimeout(function () { var u = document.querySelector('#ncdChatBar .ncd-lab'); if (u) { try { u.scrollIntoView({ block: 'nearest' }); } catch (e) {} } }, 400);
         };
         top.querySelector('.x').onclick = function () { state.dismissed[r.id] = 1; top.remove(); };
         document.body.appendChild(top);
@@ -685,7 +721,7 @@
       if (cb.getAttribute('data-sig') !== s2) {
         cb.setAttribute('data-sig', s2);
         cb.innerHTML = '<div class="tx"><span class="tag">⚠ ' + esc(T('action')) + '</span><b>📋 ' + esc(r.title) + '</b><span class="n">' + esc(r.note || T('pleaseUp')) + '</span></div>' +
-          '<button type="button" class="ncd-b r" data-ncd="up">📤 ' + esc(T('upload')) + '</button>';
+          pickLabel('ncd-b r', 'client', '📤 ' + esc(T('upload')));
       }
     } else if (cb) cb.remove();
   }
