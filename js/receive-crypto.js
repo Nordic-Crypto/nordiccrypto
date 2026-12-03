@@ -1,4 +1,4 @@
-/* receive-crypto.js v3 — "Receive crypto" as a full sidebar PAGE (#receive / #rcPage).
+/* receive-crypto.js v4 (all coins + networks, animations) — based on v3 — "Receive crypto" as a full sidebar PAGE (#receive / #rcPage).
    Shows the client's BTC/ETH deposit addresses any time with a big QR, copyable address and
    network warning. Addresses come from the same source as the deposit flow (window.getDepositWallet).
    Read-only, never moves money. 8 languages, dark/light, responsive to phones. No modal. */
@@ -18,6 +18,7 @@
     warnT: ['Send only {c} on the {n} network', 'Send kun {c} på {n}-netværket', 'Lähetä vain {c} {n}-verkossa', 'Envía solo {c} en la red {n}', 'Send kun {c} på {n}-nettverket', 'Skicka endast {c} på {n}-nätverket', 'Envoyez uniquement du {c} sur le réseau {n}', 'Sende nur {c} über das {n}-Netzwerk'],
     warnS: ['Other coins or networks sent here can’t be recovered.', 'Andre mønter eller netværk sendt hertil kan ikke gendannes.', 'Muita kolikoita tai verkkoja ei voi palauttaa.', 'Otras monedas o redes enviadas aquí no se pueden recuperar.', 'Andre mynter eller nettverk sendt hit kan ikke gjenopprettes.', 'Andra mynt eller nätverk som skickas hit kan inte återställas.', 'Les autres cryptos ou réseaux envoyés ici sont irrécupérables.', 'Andere Coins oder Netzwerke, die hierher gesendet werden, sind nicht wiederherstellbar.'],
     auto: ['Credited automatically after network confirmations — usually 10–30 minutes.', 'Krediteres automatisk efter netværksbekræftelser — normalt 10–30 minutter.', 'Hyvitetään automaattisesti verkon vahvistusten jälkeen — yleensä 10–30 minuuttia.', 'Se acredita automáticamente tras las confirmaciones de red — normalmente 10–30 minutos.', 'Krediteres automatisk etter nettverksbekreftelser — vanligvis 10–30 minutter.', 'Krediteras automatiskt efter nätverksbekräftelser — vanligtvis 10–30 minuter.', 'Crédité automatiquement après confirmations réseau — généralement 10–30 minutes.', 'Wird nach Netzwerkbestätigungen automatisch gutgeschrieben — meist 10–30 Minuten.'],
+    manual: ['Credited after our team confirms the transfer — usually within 30 minutes. Then tell us in the chat or use Add money → “I’ve sent it”.', 'Krediteres når vores team har bekræftet overførslen — normalt inden for 30 minutter. Giv os besked i chatten eller brug Tilføj penge → “Jeg har sendt”.', 'Hyvitetään, kun tiimimme on vahvistanut siirron — yleensä 30 minuutin kuluessa. Kerro meille chatissa tai käytä Lisää rahaa → “Olen lähettänyt”.', 'Se acredita cuando nuestro equipo confirma la transferencia — normalmente en 30 minutos. Avísanos en el chat o usa Añadir dinero → «Ya lo envié».', 'Krediteres når teamet vårt har bekreftet overføringen — vanligvis innen 30 minutter. Si fra i chatten eller bruk Legg til penger → «Jeg har sendt».', 'Krediteras när vårt team har bekräftat överföringen — vanligtvis inom 30 minuter. Meddela oss i chatten eller använd Lägg till pengar → ”Jag har skickat”.', 'Crédité une fois le transfert confirmé par notre équipe — généralement sous 30 minutes. Prévenez-nous dans le chat ou utilisez Ajouter des fonds → « J’ai envoyé ».', 'Gutschrift, sobald unser Team die Überweisung bestätigt hat — meist innerhalb von 30 Minuten. Sagen Sie uns im Chat Bescheid oder nutzen Sie Geld hinzufügen → „Ich habe gesendet“.'],
     soonT: ['Address is being set up', 'Adresse oprettes', 'Osoitetta luodaan', 'Dirección en configuración', 'Adresse settes opp', 'Adress skapas', 'Adresse en cours de création', 'Adresse wird eingerichtet'],
     soon: ['Your {c} address is being set up. Please check back shortly or contact support.', 'Din {c}-adresse oprettes. Kom tilbage snart, eller kontakt support.', '{c}-osoitettasi luodaan. Tarkista pian uudelleen tai ota yhteyttä tukeen.', 'Tu dirección {c} se está configurando. Vuelve pronto o contacta con soporte.', 'Din {c}-adresse settes opp. Kom tilbake snart, eller kontakt support.', 'Din {c}-adress skapas. Kom tillbaka snart eller kontakta support.', 'Votre adresse {c} est en cours de création. Revenez bientôt ou contactez le support.', 'Deine {c}-Adresse wird eingerichtet. Bitte schau bald wieder vorbei oder kontaktiere den Support.']
   };
@@ -27,11 +28,17 @@
   function $(id) { return document.getElementById(id); }
   function toast(m) { try { if (typeof window.toast === 'function') return window.toast(m); } catch (e) {} }
 
-  var COINS = [
-    { c: 'BTC', name: 'Bitcoin', net: 'Bitcoin', color: '#f7931a', letter: '₿' },
-    { c: 'ETH', name: 'Ethereum', net: 'Ethereum (ERC-20)', color: '#627eea', letter: 'Ξ' }
+  var FALLBACK = [
+    { c: 'BTC', name: 'Bitcoin', color: '#f7931a', letter: '₿' },
+    { c: 'ETH', name: 'Ethereum', color: '#627eea', letter: 'Ξ' }
   ];
-  function wallet(c) { try { return (typeof window.getDepositWallet === 'function' && window.getDepositWallet(c)) || ''; } catch (e) { return ''; } }
+  function CC() { return window.NCCoins || null; }
+  function COINS() { var cc = CC(); return cc ? cc.list.map(function (x) { return { c: x.s, name: x.n, auto: !!x.auto }; }) : FALLBACK; }
+  function wallet(c, n) { try { return (typeof window.getDepositWallet === 'function' && window.getDepositWallet(c, n)) || ''; } catch (e) { return ''; } }
+  function chainsOf(c) { var cc = CC(); return cc ? cc.chains(c) : []; }
+  function firstNet(c) { var cs = chainsOf(c); for (var i = 0; i < cs.length; i++) { if (wallet(c, cs[i].id)) return cs[i].id; } return cs[0] ? cs[0].id : ''; }
+  function netName(c, n) { var cc = CC(), ch = cc && cc.chain(c, n); return ch ? ch.l : (c === 'ETH' ? 'Ethereum (ERC-20)' : 'Bitcoin'); }
+  function ico(c) { var cc = CC(); return cc ? cc.icon(c) : ''; }
 
   function css() {
     if ($('rcCss')) return;
@@ -62,12 +69,18 @@
       '.rcp-warn svg{flex:none;width:20px;height:20px;color:#ffb454;margin-top:1px}.rcp-warn b{display:block;font-size:13.5px;color:#ffcf8a}.rcp-warn span{display:block;font-size:12.5px;color:var(--mut,#b9a07a);margin-top:3px;line-height:1.4}',
       '.rcp-auto{display:flex;gap:12px;padding:14px 16px;border-radius:16px;background:rgba(95,227,191,.06);border:1px solid rgba(95,227,191,.18);font-size:12.5px;color:var(--mut,#9fb6c6);line-height:1.45}.rcp-auto svg{flex:none;width:18px;height:18px;color:var(--pri,#5fe3bf);margin-top:1px}',
       '.rcp-soon{grid-column:1/-1;text-align:center;padding:48px 20px;color:var(--mut,#8fa6bd)}.rcp-soon b{display:block;font-size:16px;color:var(--txt,#cfe0f1);margin-bottom:8px}.rcp-soon span{font-size:13px;max-width:340px;display:inline-block;line-height:1.5}',
+      '.rcp-tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:4px 2px 8px;scroll-snap-type:x proximity}.rcp-tabs::-webkit-scrollbar{display:none}.rcp-tab{scroll-snap-align:center;white-space:nowrap}.rcp-tab:active{transform:scale(.96)}.rcp-dot{background:none!important;box-shadow:none!important;width:28px;height:28px}.rcp-dot svg{width:28px;height:28px;display:block}',
+      '.rcp-nets{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 16px;animation:rcUp .3s ease both}.rcp-net{border:1px solid var(--bd,rgba(255,255,255,.1));background:var(--field,rgba(255,255,255,.04));color:var(--txt,#cfe0f1);border-radius:999px;padding:9px 15px;font:700 13px/1 inherit;cursor:pointer;transition:.18s}.rcp-net.on{border-color:var(--pri,#5fe3bf);background:rgba(95,227,191,.14);color:var(--pri,#8ff0d6)}.rcp-net.no{opacity:.5}',
+      '.rcp-netchip svg{width:16px;height:16px;flex:none}.rcp-netchip{max-width:100%}',
+      '.rcp-grid{animation:rcUp .4s cubic-bezier(.2,.8,.2,1) both}.rcp-qr canvas,.rcp-qr img{animation:rcPop .5s cubic-bezier(.2,1.2,.3,1) both}.rcp-qr{position:relative}',
+      '@keyframes rcUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes rcPop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}',
+      '@media (prefers-reduced-motion:reduce){.rcp-grid,.rcp-nets,.rcp-qr canvas{animation:none!important}}',
       '@media (max-width:760px){.rcp-grid{grid-template-columns:1fr}.rcp-qr{width:200px;height:200px}.rcp-qr canvas,.rcp-qr img{width:176px!important;height:176px!important}.rcp-tabs{gap:8px}.rcp-tab{flex:1;justify-content:center;padding:11px}}'
     ].join('');
     document.head.appendChild(s);
   }
 
-  var cur = 'BTC';
+  var cur = 'BTC', curNet = '';
   var ICN = {
     warn: '<path d="M12 9v4M12 17h.01M10.3 3.9l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -91,12 +104,16 @@
   function render() {
     var host = $('rcPage'); if (!host) return;
     css();
-    var coin = COINS.filter(function (x) { return x.c === cur; })[0] || COINS[0];
-    var addr = wallet(coin.c);
+    var all = COINS(), coin = all.filter(function (x) { return x.c === cur; })[0] || all[0];
+    cur = coin.c;
+    var cs = chainsOf(coin.c);
+    if (!cs.some(function (ch) { return ch.id === curNet; })) curNet = firstNet(coin.c);
+    coin.net = netName(coin.c, curNet);
+    var addr = wallet(coin.c, curNet);
     host.className = 'nc-no-i18n'; host.setAttribute('data-nci18n', 'off');
-    var tabs = '<div class="rcp-tabs">' + COINS.map(function (x) {
-      return '<button type="button" class="rcp-tab' + (x.c === cur ? ' on' : '') + '" data-c="' + x.c + '"><span class="rcp-dot" style="background:' + x.color + '">' + x.letter + '</span>' + esc(x.name) + '</button>';
-    }).join('') + '</div>';
+    var tabs = '<div class="rcp-tabs">' + all.map(function (x) {
+      return '<button type="button" class="rcp-tab' + (x.c === cur ? ' on' : '') + '" data-c="' + x.c + '"><span class="rcp-dot">' + (ico(x.c) || esc(x.c.charAt(0))) + '</span>' + esc(x.name) + '</button>';
+    }).join('') + '</div>' + (cs.length > 1 ? '<div class="rcp-nets">' + cs.map(function (ch) { return '<button type="button" class="rcp-net' + (ch.id === curNet ? ' on' : '') + (wallet(coin.c, ch.id) ? '' : ' no') + '" data-n="' + ch.id + '">' + esc(ch.l) + '</button>'; }).join('') + '</div>' : '');
 
     var body;
     if (!addr) {
@@ -115,13 +132,14 @@
             '<button type="button" class="rcp-cp" data-cp="' + esc(addr) + '">' + svg(ICN.cp) + esc(T('copy')) + '</button>' +
           '</div>' +
           '<div class="rcp-warn">' + svg(ICN.warn) + '<div><b>' + esc(T('warnT', { c: coin.c, n: coin.net })) + '</b><span>' + esc(T('warnS')) + '</span></div></div>' +
-          '<div class="rcp-auto">' + svg(ICN.clock) + '<span>' + esc(T('auto')) + '</span></div>' +
+          '<div class="rcp-auto">' + svg(ICN.clock) + '<span>' + esc(T(coin.auto || !CC() ? 'auto' : 'manual')) + '</span></div>' +
         '</div>' +
       '</div>';
     }
 
     host.innerHTML = '<div class="sh"><h2>' + esc(T('title')) + '</h2><p>' + esc(T('sub')) + '</p></div>' + tabs + body;
     var qr = $('rcPageQr'); if (qr) drawQR(qr, addr);
+    var on = host.querySelector('.rcp-tab.on'); if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {} }
   }
 
   function visible() { var p = $('receive'); return !!(p && (p.classList.contains('on') || p.style.display === 'block')); }
@@ -129,7 +147,7 @@
   /* delegated clicks inside the page: coin tabs + copy */
   document.addEventListener('click', function (e) {
     var host = $('rcPage'); if (!host) return;
-    var t = e.target.closest && e.target.closest('[data-c],[data-cp]');
+    var t = e.target.closest && e.target.closest('[data-c],[data-cp],[data-n]');
     if (!t || !host.contains(t)) return;
     if (t.hasAttribute('data-cp')) {
       var a = t.getAttribute('data-cp');
@@ -137,7 +155,8 @@
       catch (x) { try { var ta = document.createElement('textarea'); ta.value = a; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast(T('copied')); } catch (y) {} }
       return;
     }
-    if (t.hasAttribute('data-c')) { cur = t.getAttribute('data-c'); render(); }
+    if (t.hasAttribute('data-n')) { curNet = t.getAttribute('data-n'); render(); return; }
+    if (t.hasAttribute('data-c')) { cur = t.getAttribute('data-c'); curNet = ''; render(); }
   });
 
   /* when the user opens the Receive page from the sidebar, render it (the nav handler shows the page) */
