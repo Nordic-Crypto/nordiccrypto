@@ -96,7 +96,7 @@
   function pendingVers() { return S.vers.filter(function (v) { return v.status === 'pending'; }); }
   function pendingWds() { return S.wds.filter(function (w) { return w.status === 'pending'; }); }
   function unreadTotal() { return S.users.reduce(function (a, u) { return a + (u.unreadChat || 0); }, 0); }
-  function addrs(u) { var a = u.cryptoAddress; if (!a) return []; if (typeof a === 'string') return [['', a]]; return Object.keys(a).filter(function (k) { return /^(btc|eth|usdt|sol|bnb)$/i.test(k) && a[k] && typeof a[k] === 'string'; }).map(function (k) { return [k.toUpperCase(), a[k]]; }); }
+  function addrs(u) { var a = u.cryptoAddress; if (!a) return []; if (typeof a === 'string') return [['', a]]; return Object.keys(a).filter(function (k) { return /^(btc|eth|usdt|sol|bnb|trx|xrp|ltc|doge|ada|bch|ton)$/i.test(k) && a[k] && typeof a[k] === 'string'; }).map(function (k) { return [k.toUpperCase(), a[k]]; }); }
   function userBy(email) { email = String(email).toLowerCase(); for (var i = 0; i < S.users.length; i++) if (String(S.users[i].email).toLowerCase() === email) return S.users[i]; return null; }
   function kyc(u) { var v = S.verBy && S.verBy[String(u.email).toLowerCase()]; return v ? v.status : (u.verified ? 'approved' : 'none'); }
 
