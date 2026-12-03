@@ -21,6 +21,7 @@
     brandSub: ['Share Screen', 'Skærmdeling', 'Näytön jako', 'Compartir pantalla', 'Skjermdeling', 'Skärmdelning', 'Partage d’écran', 'Bildschirmfreigabe'],
     secure: ['Secure session', 'Sikker session', 'Suojattu istunto', 'Sesión segura', 'Sikker økt', 'Säker session', 'Session sécurisée', 'Sichere Sitzung'],
     cardTitle: ['{n} from Nordic Crypto Support would like to see your screen', '{n} fra Nordic Crypto Support vil gerne se din skærm', '{n} Nordic Crypto -tuesta haluaa nähdä näyttösi', '{n} de Nordic Crypto Support quiere ver tu pantalla', '{n} fra Nordic Crypto Support ber om å se skjermen din', '{n} från Nordic Crypto Support vill se din skärm', '{n} du support Nordic Crypto souhaite voir votre écran', '{n} vom Nordic Crypto Support möchte Ihren Bildschirm sehen'],
+    cardTitle0: ['Nordic Crypto Support would like to see your screen', 'Nordic Crypto Support vil gerne se din skærm', 'Nordic Crypto -tuki haluaa nähdä näyttösi', 'Nordic Crypto Support quiere ver tu pantalla', 'Nordic Crypto Support ber om å se skjermen din', 'Nordic Crypto Support vill se din skärm', 'Le support Nordic Crypto souhaite voir votre écran', 'Der Nordic Crypto Support möchte Ihren Bildschirm sehen'],
     reasonL: ['Reason', 'Årsag', 'Syy', 'Motivo', 'Årsak', 'Orsak', 'Motif', 'Grund'],
     reasonDef: ['To help you with your request', 'For at hjælpe dig med din henvendelse', 'Auttaaksemme sinua pyynnössäsi', 'Para ayudarte con tu consulta', 'For å hjelpe deg med henvendelsen din', 'För att hjälpa dig med ditt ärende', 'Pour vous aider avec votre demande', 'Um Ihnen bei Ihrer Anfrage zu helfen'],
     p1t: ['View only', 'Kun visning', 'Vain katselu', 'Solo visualización', 'Kun visning', 'Endast visning', 'Lecture seule', 'Nur Ansicht'],
@@ -239,7 +240,8 @@
   function cShowCard(info) {
     css(); cCloseCard();
     var ov = document.createElement('div'); ov.className = 'nss-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
-    var name = info.agentName || 'Support';
+    var name = String(info.agentName || '').trim();
+    var generic = !name || /^(admin|administrator|root|support|agent|staff|user)\b/i.test(name) || name.indexOf('@') > -1;
     var head = '<div class="nss-top">' + LOGO + '<div class="nm">Nordic Crypto <i>·</i> ' + esc(T('brandSub')) + '</div><div class="nss-sec">' + IC.shield + esc(T('secure')) + '</div></div>';
     if (!info.supported) {
       var mobile = false; try { mobile = window.NordicShare && window.NordicShare._mobile(); } catch (e) { }
@@ -250,7 +252,7 @@
     }
     var reason = info.reason ? esc(info.reason) : esc(T('reasonDef'));
     ov.innerHTML = '<div class="nss-card">' + head + '<div class="nss-body"><div class="nss-hero"><div class="ic">' + IC.monitor + '</div></div>' +
-      '<div class="nss-h">' + esc(T('cardTitle', { n: name })) + '</div><div class="nss-reason"><b>' + esc(T('reasonL')) + ':</b> ' + reason + '</div>' +
+      '<div class="nss-h">' + esc(generic ? T('cardTitle0') : T('cardTitle', { n: name })) + '</div><div class="nss-reason"><b>' + esc(T('reasonL')) + ':</b> ' + reason + '</div>' +
       '<div class="nss-pts">' +
       '<div class="nss-pt"><div class="pi">' + IC.eye + '</div><div><b>' + esc(T('p1t')) + '</b><span>' + esc(T('p1')) + '</span></div></div>' +
       '<div class="nss-pt"><div class="pi">' + IC.pick + '</div><div><b>' + esc(T('p2t')) + '</b><span>' + esc(T('p2')) + '</span></div></div>' +
@@ -345,7 +347,7 @@
         toast(err, true); if (A.agent) { try { A.agent.cancel(); } catch (e) { } }
         aClose();
       });
-      var nm = lsGet('user_name') || String(lsGet('user_email') || '').split('@')[0] || 'Support';
+      var nm = lsGet('user_name') || 'Support';
       A.agent = K.createScreenShareAgent({
         iceServers: a[1], sendSignal: ch.send, agentName: nm,
         onStream: function (stream) { aVideo(stream); },
