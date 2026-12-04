@@ -11,6 +11,8 @@
   'use strict';
   if (window.NordicShare) return;
 
+  var PCS = [];
+  try { var OrigPC = window.RTCPeerConnection; if (OrigPC && !OrigPC.__ncs) { var WPC = function (a, b) { var pc = new OrigPC(a, b); PCS.push(pc); if (PCS.length > 6) PCS.shift(); return pc; }; WPC.prototype = OrigPC.prototype; Object.setPrototypeOf(WPC, OrigPC); WPC.__ncs = 1; window.RTCPeerConnection = WPC; } } catch (e) { }
   var WORKER = window.WORKER_URL || window.WORKER_LOGIN_URL || 'https://nordic-deposit-checker.otis-790.workers.dev';
   var LG = ['en', 'da', 'fi', 'es', 'no', 'sv', 'fr', 'de'];
   var SRC = (document.currentScript && document.currentScript.src) || '';
@@ -74,6 +76,45 @@
     again: ['Request again', 'Anmod igen', 'Pyydä uudelleen', 'Solicitar de nuevo', 'Be igjen', 'Begär igen', 'Redemander', 'Erneut anfragen'],
     close: ['Close', 'Luk', 'Sulje', 'Cerrar', 'Lukk', 'Stäng', 'Fermer', 'Schließen'],
     noClient: ['Open a client conversation first', 'Åbn først en kundesamtale', 'Avaa ensin asiakaskeskustelu', 'Abre primero una conversación con un cliente', 'Åpne først en kundesamtale', 'Öppna först en kundkonversation', 'Ouvrez d’abord une conversation client', 'Öffnen Sie zuerst eine Kundenunterhaltung'],
+    chatNote: ['Support asked to share your screen', 'Support har bedt om at dele din skærm', 'Tuki pyysi näytön jakoa', 'Soporte ha pedido compartir tu pantalla', 'Support har bedt om å dele skjermen din', 'Support har begärt att du delar din skärm', 'Le support a demandé le partage de votre écran', 'Der Support hat um Ihre Bildschirmfreigabe gebeten'],
+    chatNoteBtn: ['Review', 'Se anmodning', 'Katso', 'Revisar', 'Se forespørsel', 'Visa', 'Voir', 'Ansehen'],
+    chatNoteDone: ['Screen share ended', 'Skærmdeling afsluttet', 'Näytön jako päättyi', 'Uso compartido finalizado', 'Skjermdeling avsluttet', 'Skärmdelning avslutad', 'Partage terminé', 'Freigabe beendet'],
+    chatNoteDecl: ['You declined the screen share', 'Du afviste skærmdeling', 'Hylkäsit näytön jaon', 'Rechazaste compartir pantalla', 'Du avslo skjermdeling', 'Du avböjde skärmdelning', 'Vous avez refusé le partage', 'Sie haben die Freigabe abgelehnt'],
+    titleReq: ['Screen share request', 'Anmodning om skærmdeling', 'Näytön jakopyyntö', 'Solicitud de pantalla', 'Forespørsel om skjermdeling', 'Begäran om skärmdelning', 'Demande de partage', 'Freigabe-Anfrage'],
+    hintFrom: ['Message from Support', 'Besked fra Support', 'Viesti tuelta', 'Mensaje de Soporte', 'Melding fra Support', 'Meddelande från Support', 'Message du support', 'Nachricht vom Support'],
+    shotToast: ['Support saved a screenshot of your shared screen', 'Support har gemt et skærmbillede af din delte skærm', 'Tuki tallensi kuvakaappauksen jakamastasi näytöstä', 'Soporte guardó una captura de tu pantalla compartida', 'Support har lagret et skjermbilde av den delte skjermen', 'Support har sparat en skärmbild av din delade skärm', 'Le support a enregistré une capture de votre écran partagé', 'Der Support hat einen Screenshot Ihres geteilten Bildschirms gespeichert'],
+    agShot: ['Screenshot', 'Skærmbillede', 'Kuvakaappaus', 'Captura', 'Skjermbilde', 'Skärmbild', 'Capture', 'Screenshot'],
+    agShotDone: ['Screenshot saved', 'Skærmbillede gemt', 'Kuvakaappaus tallennettu', 'Captura guardada', 'Skjermbilde lagret', 'Skärmbild sparad', 'Capture enregistrée', 'Screenshot gespeichert'],
+    agHint: ['Hint', 'Tip', 'Vihje', 'Pista', 'Tips', 'Tips', 'Indice', 'Hinweis'],
+    agHintPh: ['Type a short hint for the client…', 'Skriv et kort tip til kunden…', 'Kirjoita asiakkaalle lyhyt vihje…', 'Escribe una pista breve para el cliente…', 'Skriv et kort tips til kunden…', 'Skriv ett kort tips till kunden…', 'Écrivez un court indice pour le client…', 'Kurzen Hinweis für den Kunden eingeben…'],
+    agHintSend: ['Send', 'Send', 'Lähetä', 'Enviar', 'Send', 'Skicka', 'Envoyer', 'Senden'],
+    agHintSent: ['Hint sent', 'Tip sendt', 'Vihje lähetetty', 'Pista enviada', 'Tips sendt', 'Tips skickat', 'Indice envoyé', 'Hinweis gesendet'],
+    hq1: ['Please open the “Cards” page', 'Åbn siden “Kort”', 'Avaa “Kortit”-sivu', 'Abre la página “Tarjetas”', 'Åpne siden “Kort”', 'Öppna sidan “Kort”', 'Ouvrez la page « Cartes »', 'Öffnen Sie die Seite „Karten“'],
+    hq2: ['Please open “Settings”', 'Åbn “Indstillinger”', 'Avaa “Asetukset”', 'Abre “Ajustes”', 'Åpne “Innstillinger”', 'Öppna “Inställningar”', 'Ouvrez « Paramètres »', 'Öffnen Sie „Einstellungen“'],
+    hq3: ['Please scroll down a little', 'Rul lidt ned', 'Vieritä hieman alas', 'Desplázate un poco hacia abajo', 'Rull litt ned', 'Skrolla ned lite', 'Faites défiler un peu vers le bas', 'Scrollen Sie etwas nach unten'],
+    hist: ['Log', 'Log', 'Loki', 'Registro', 'Logg', 'Logg', 'Journal', 'Protokoll'],
+    histT: ['Screen share log', 'Log over skærmdeling', 'Näytön jaon loki', 'Registro de pantalla compartida', 'Logg over skjermdeling', 'Logg över skärmdelning', 'Journal des partages d’écran', 'Protokoll der Bildschirmfreigaben'],
+    histThis: ['This client', 'Denne kunde', 'Tämä asiakas', 'Este cliente', 'Denne kunden', 'Den här kunden', 'Ce client', 'Dieser Kunde'],
+    histAll: ['All clients', 'Alle kunder', 'Kaikki asiakkaat', 'Todos los clientes', 'Alle kunder', 'Alla kunder', 'Tous les clients', 'Alle Kunden'],
+    histAgents: ['All agents', 'Alle medarbejdere', 'Kaikki asiantuntijat', 'Todos los agentes', 'Alle medarbeidere', 'Alla medarbetare', 'Tous les agents', 'Alle Mitarbeiter'],
+    histNone: ['No screen share activity yet', 'Ingen skærmdeling endnu', 'Ei vielä näytön jakoa', 'Aún no hay actividad', 'Ingen skjermdeling ennå', 'Ingen skärmdelning ännu', 'Aucune activité pour l’instant', 'Noch keine Aktivität'],
+    histNote: ['Add a note about this client…', 'Tilføj en note om kunden…', 'Lisää muistiinpano asiakkaasta…', 'Añade una nota sobre el cliente…', 'Legg til et notat om kunden…', 'Lägg till en anteckning om kunden…', 'Ajouter une note sur le client…', 'Notiz zum Kunden hinzufügen…'],
+    histSave: ['Save note', 'Gem note', 'Tallenna muistiinpano', 'Guardar nota', 'Lagre notat', 'Spara anteckning', 'Enregistrer', 'Notiz speichern'],
+    oReq: ['Requested', 'Anmodet', 'Pyydetty', 'Solicitado', 'Forespurt', 'Begärd', 'Demandé', 'Angefragt'],
+    oDecl: ['Declined', 'Afvist', 'Hylätty', 'Rechazado', 'Avslått', 'Avböjd', 'Refusé', 'Abgelehnt'],
+    oCanc: ['Cancelled', 'Annulleret', 'Peruttu', 'Cancelado', 'Avbrutt', 'Avbruten', 'Annulé', 'Abgebrochen'],
+    oUns: ['Not supported', 'Ikke understøttet', 'Ei tuettu', 'No compatible', 'Ikke støttet', 'Stöds inte', 'Non pris en charge', 'Nicht unterstützt'],
+    oBusy: ['Busy', 'Optaget', 'Varattu', 'Ocupado', 'Opptatt', 'Upptagen', 'Occupé', 'Besetzt'],
+    oShared: ['Shared for {d}', 'Delt i {d}', 'Jaettu {d}', 'Compartido {d}', 'Delt i {d}', 'Delad i {d}', 'Partagé {d}', 'Geteilt {d}'],
+    oNote: ['Note', 'Note', 'Muistiinpano', 'Nota', 'Notat', 'Anteckning', 'Note', 'Notiz'],
+    oShots: ['screenshots', 'skærmbilleder', 'kuvakaappausta', 'capturas', 'skjermbilder', 'skärmbilder', 'captures', 'Screenshots'],
+    oHints: ['hints', 'tips', 'vihjettä', 'pistas', 'tips', 'tips', 'indices', 'Hinweise'],
+    oBy: ['by', 'af', '/', 'por', 'av', 'av', 'par', 'von'],
+    qGood: ['Good connection', 'God forbindelse', 'Hyvä yhteys', 'Buena conexión', 'God tilkobling', 'Bra anslutning', 'Bonne connexion', 'Gute Verbindung'],
+    qFair: ['Fair connection', 'Middel forbindelse', 'Kohtalainen yhteys', 'Conexión regular', 'Middels tilkobling', 'Okej anslutning', 'Connexion moyenne', 'Mittlere Verbindung'],
+    qPoor: ['Weak connection', 'Svag forbindelse', 'Heikko yhteys', 'Conexión débil', 'Svak tilkobling', 'Svag anslutning', 'Connexion faible', 'Schwache Verbindung'],
+    qNone: ['No signal', 'Intet signal', 'Ei signaalia', 'Sin señal', 'Ingen signal', 'Ingen signal', 'Aucun signal', 'Kein Signal'],
+    toggleLog: ['Screen share log', 'Log over skærmdeling', 'Näytön jaon loki', 'Registro de pantalla compartida', 'Logg over skjermdeling', 'Logg över skärmdelning', 'Journal des partages d’écran', 'Protokoll der Bildschirmfreigaben'],
     offline: ['Connection problem — retrying…', 'Forbindelsesproblem — prøver igen…', 'Yhteysongelma — yritetään uudelleen…', 'Problema de conexión: reintentando…', 'Tilkoblingsproblem — prøver igjen…', 'Anslutningsproblem — försöker igen…', 'Problème de connexion — nouvelle tentative…', 'Verbindungsproblem — neuer Versuch…']
   };
   function lang() { try { var l = window.NCI18N && window.NCI18N.lang; return LG.indexOf(l) > -1 ? l : 'en'; } catch (e) { return 'en'; } }
@@ -87,7 +128,7 @@
   function token() { try { return typeof window.getSessionToken === 'function' ? window.getSessionToken() : lsGet('session_token'); } catch (e) { return lsGet('session_token'); } }
   function isAdmin() { return lsGet('user_role') === 'admin'; }
   function $(s, r) { return (r || document).querySelector(s); }
-  function sound() { try { if (window.NCSound && window.NCSound.notify) window.NCSound.notify(); } catch (e) { } }
+  function sound() { chime(); buzz(); }
 
   /* ---------- icons ---------- */
   var IC = {
@@ -101,6 +142,24 @@
     x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     stop: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>'
   };
+  IC.cam = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 016.5 6h1.2l1.3-2h6l1.3 2h1.2A2.5 2.5 0 0120 8.5v8a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 014 16.5v-8z"/><circle cx="12" cy="12.5" r="3.4"/></svg>';
+  IC.msg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3h11A2.5 2.5 0 0120 5.5v8A2.5 2.5 0 0117.5 16H10l-4.5 4v-4A2.5 2.5 0 014 13.5v-8z"/><path d="M8.5 8.5h7M8.5 11.5h4"/></svg>';
+  IC.log = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>';
+  function rm(el, cb) { if (!el) return; el.classList.add('out'); setTimeout(function () { if (el.parentNode) el.remove(); if (cb) cb(); }, 230); }
+  function fmtT(ms) { var t = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), x = t % 60; function z(n) { return (n < 10 ? '0' : '') + n; } return (h ? h + ':' + z(m) : z(m)) + ':' + z(x); }
+  var actx = null;
+  function chime() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      actx = actx || new AC(); if (actx.state === 'suspended') actx.resume();
+      [[660, 0], [880, 0.16], [1175, 0.32]].forEach(function (n) {
+        var o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + n[1];
+        o.type = 'sine'; o.frequency.value = n[0]; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.18, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.32);
+        o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + 0.34);
+      });
+    } catch (e) { }
+  }
+  function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p || [180, 90, 180]); } catch (e) { } }
   var LOGO = '<span class="nss-logo" aria-hidden="true">N</span>';
 
   /* ---------- styles ---------- */
@@ -124,13 +183,13 @@
       '.nss-btn.pri{background:linear-gradient(135deg,#a6fbe2,#45cfa8);color:#03251b;box-shadow:0 14px 30px -14px rgba(95,227,191,.8)}.nss-btn.pri:hover{box-shadow:0 18px 34px -14px rgba(95,227,191,1)}.nss-btn.ghost{background:rgba(255,255,255,.06);color:#c3d6d0;border:1px solid rgba(255,255,255,.1)}.nss-btn.ghost:hover{background:rgba(255,255,255,.1)}.nss-btn.red{background:linear-gradient(135deg,#ff8a8a,#e5484d);color:#fff;box-shadow:0 14px 30px -16px rgba(229,72,77,.9)}' +
       '.nss-bar{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:2147483100;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 20px);padding:9px 10px 9px 15px;border-radius:18px;background:rgba(14,22,22,.96);border:1px solid rgba(239,68,68,.55);box-shadow:0 18px 44px -14px rgba(0,0,0,.85),0 0 0 4px rgba(239,68,68,.12);color:#fff;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;animation:nssDrop .35s cubic-bezier(.2,1.1,.3,1) both}' +
       '.nss-dot{flex:none;width:11px;height:11px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 0 rgba(239,68,68,.7);animation:nssPulse 1.6s infinite}.nss-bar.conn .nss-dot{background:#fbbf24;box-shadow:0 0 0 0 rgba(251,191,36,.6)}.nss-bar.conn{border-color:rgba(251,191,36,.5)}' +
-      '.nss-bar .tx{font-size:13px;font-weight:700;line-height:1.25}.nss-bar .tx small{display:block;font-weight:600;font-size:11.5px;color:#fbbf24;margin-top:1px}.nss-bar .bt{display:flex;gap:7px;flex:none}.nss-bar button{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:12.5px;padding:9px 13px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.nss-bar button svg{width:15px;height:15px}.nss-bar .sw{background:rgba(255,255,255,.1);color:#fff}.nss-bar .sw:hover{background:rgba(255,255,255,.18)}.nss-bar .st{background:#e5484d;color:#fff}.nss-bar .st:hover{background:#f0575c}' +
+      '.nss-bar .tx{font-size:13px;font-weight:700;line-height:1.25}.nss-bar .tx small{display:block;font-weight:600;font-size:11.5px;color:#fbbf24;margin-top:1px}.nss-bar .bt{display:flex;gap:7px;flex:none}.nss-bar button{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:12.5px;padding:9px 13px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.nss-bar button svg{width:15px;height:15px}.nss-bar .sw{background:rgba(255,255,255,.12)!important;color:#fff!important;border:0!important;box-shadow:none!important}.nss-bar .sw:hover{background:rgba(255,255,255,.2)!important}.nss-bar .st{background:#e5484d!important;color:#fff!important;border:0!important;box-shadow:none!important}.nss-bar .st:hover{background:#f0575c!important}' +
       '.nss-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:2147483200;max-width:calc(100vw - 28px);padding:12px 18px;border-radius:14px;background:rgba(14,26,25,.97);border:1px solid rgba(98,232,194,.4);color:#e8f3f0;font:600 13.5px/1.35 Inter,system-ui,sans-serif;box-shadow:0 18px 40px -16px rgba(0,0,0,.8);animation:nssDrop .3s ease both}.nss-toast.bad{border-color:rgba(239,68,68,.5)}' +
       /* agent viewer */
       '.nss-ag{position:fixed;inset:0;z-index:2147482900;display:flex;flex-direction:column;background:#050a0b;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#e8f3f0;animation:nssFade .25s ease both}' +
       '.nss-agh{flex:none;display:flex;align-items:center;gap:12px;padding:10px 14px;background:linear-gradient(180deg,#10201f,#0b1415);border-bottom:1px solid rgba(98,232,194,.18)}.nss-agh .tt{display:flex;flex-direction:column;min-width:0}.nss-agh .tt b{font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nss-agh .tt span{font-size:12px;color:#8fa9a2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nss-agh .sp{flex:1}' +
       '.nss-pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;padding:6px 11px;border-radius:999px;background:rgba(98,232,194,.12);color:#8ff0d6;border:1px solid rgba(98,232,194,.3);white-space:nowrap}.nss-pill i{width:8px;height:8px;border-radius:50%;background:#62e8c2;animation:nssPulseG 1.6s infinite}.nss-pill.wait{background:rgba(251,191,36,.1);color:#fcd34d;border-color:rgba(251,191,36,.35)}.nss-pill.wait i{background:#fbbf24;animation:nssPulseY 1.4s infinite}.nss-pill.bad{background:rgba(239,68,68,.1);color:#fca5a5;border-color:rgba(239,68,68,.35)}.nss-pill.bad i{background:#ef4444;animation:none}.nss-pill.vo{background:rgba(255,255,255,.06);color:#c3d6d0;border-color:rgba(255,255,255,.14)}.nss-pill.vo svg{width:13px;height:13px}.nss-pill.sf{background:rgba(255,255,255,.06);color:#c3d6d0;border-color:rgba(255,255,255,.14)}' +
-      '.nss-ib{appearance:none;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#d6e7e2;cursor:pointer;font:inherit;font-weight:800;font-size:13px;padding:9px 13px;border-radius:12px;display:inline-flex;align-items:center;gap:7px}.nss-ib svg{width:16px;height:16px}.nss-ib:hover{background:rgba(255,255,255,.12)}.nss-ib.red{background:#e5484d;border-color:#e5484d;color:#fff}.nss-ib.red:hover{background:#f0575c}' +
+      '.nss-ib{white-space:nowrap;appearance:none;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#d6e7e2;cursor:pointer;font:inherit;font-weight:800;font-size:13px;padding:9px 13px;border-radius:12px;display:inline-flex;align-items:center;gap:7px}.nss-ib svg{width:16px;height:16px}.nss-ib:hover{background:rgba(255,255,255,.12)}.nss-ib.red{background:#e5484d;border-color:#e5484d;color:#fff}.nss-ib.red:hover{background:#f0575c}' +
       '.nss-stage{position:relative;flex:1;min-height:0;display:grid;place-items:center;background:radial-gradient(90% 70% at 50% 40%,#0d1b1b,#050a0b)}.nss-stage video{width:100%;height:100%;object-fit:contain;background:#000;display:none}.nss-stage.live video{display:block}.nss-stage.live .nss-msg{display:none}' +
       '.nss-msg{max-width:440px;text-align:center;padding:24px}.nss-msg .hero{margin:0 auto 18px}.nss-msg h3{margin:0 0 6px;font-size:19px;color:#fff}.nss-msg p{margin:0 0 18px;font-size:13.5px;line-height:1.5;color:#93aaa4}.nss-msg .row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}' +
       '.nss-msg .big{width:68px;height:68px;margin:0 auto 16px;border-radius:22px;display:grid;place-items:center}.nss-msg .big svg{width:34px;height:34px}.nss-msg .big.bad{background:rgba(239,68,68,.12);color:#fca5a5;border:1px solid rgba(239,68,68,.35)}.nss-msg .big.neu{background:rgba(255,255,255,.06);color:#c3d6d0;border:1px solid rgba(255,255,255,.14)}' +
@@ -138,6 +197,27 @@
       '.ncd-bb.nss-bb{display:inline-flex;align-items:center;gap:7px}.ncd-bb.nss-bb svg{width:16px;height:16px}' +
       '@keyframes nssFade{from{opacity:0}to{opacity:1}}@keyframes nssPop{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}@keyframes nssDrop{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}@keyframes nssRing{0%{transform:scale(.75);opacity:.8}100%{transform:scale(1.5);opacity:0}}' +
       '@keyframes nssPulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.7)}70%{box-shadow:0 0 0 10px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}@keyframes nssPulseG{0%{box-shadow:0 0 0 0 rgba(98,232,194,.7)}70%{box-shadow:0 0 0 8px rgba(98,232,194,0)}100%{box-shadow:0 0 0 0 rgba(98,232,194,0)}}@keyframes nssPulseY{0%{box-shadow:0 0 0 0 rgba(251,191,36,.7)}70%{box-shadow:0 0 0 8px rgba(251,191,36,0)}100%{box-shadow:0 0 0 0 rgba(251,191,36,0)}}' +
+      '.nss-ov.out{animation:nssFadeOut .2s ease both}.nss-ov.out .nss-card{animation:nssPopOut .2s ease both}.nss-ag.out{animation:nssFadeOut .22s ease both}.nss-bar.out{animation:nssRise .22s ease both}' +
+      '.nss-bar{border-radius:16px;padding:7px 7px 7px 13px;gap:10px;transition:border-color .35s,box-shadow .35s,background .35s}.nss-bar .tx{font-size:12.5px}.nss-bar .tm{font:800 12.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#cfe9e2;background:rgba(255,255,255,.08);padding:6px 9px;border-radius:9px;min-width:46px;text-align:center}.nss-bar .m{display:block}.nss-bar button{padding:8px 12px;font-size:12px}.nss-dot{transition:background .35s}' +
+      '.nss-hint{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:2147483150;width:min(420px,calc(100vw - 22px));display:flex;gap:11px;align-items:flex-start;padding:13px 14px;border-radius:18px;background:linear-gradient(180deg,#10201f,#0b1415);border:1px solid rgba(98,232,194,.4);box-shadow:0 22px 50px -18px rgba(0,0,0,.85);color:#e8f3f0;font-family:Inter,system-ui,sans-serif;animation:nssDrop .35s cubic-bezier(.2,1.1,.3,1) both}.nss-hint.out{animation:nssRise .2s ease both}.nss-hint b{display:block;font-size:11.5px;letter-spacing:.3px;text-transform:uppercase;color:#8ff0d6;margin-bottom:3px}.nss-hint div span{display:block;font-size:14.5px;line-height:1.4;font-weight:600;word-break:break-word}.nss-hint button{flex:none;appearance:none;border:0!important;cursor:pointer;font:inherit;font-weight:800;font-size:12px;padding:8px 12px;border-radius:11px;background:linear-gradient(135deg,#a6fbe2,#45cfa8);color:#03251b;margin-left:auto}' +
+      '.nss-note{display:flex;align-items:center;gap:10px;margin:8px 10px;padding:10px 12px;border-radius:14px;background:rgba(98,232,194,.1);border:1px solid rgba(98,232,194,.3);color:#cfe9e2;font:600 12.5px/1.35 Inter,system-ui,sans-serif;animation:nssUp .3s ease both}.nss-note .nss-logo{width:26px;height:26px;font-size:14px;border-radius:8px;flex:none}.nss-note .t{flex:1;min-width:0}.nss-note button{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:12px;padding:7px 11px;border-radius:10px;background:linear-gradient(135deg,#a6fbe2,#45cfa8);color:#03251b;flex:none}.nss-note.done{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);color:#9fb8b1}' +
+      '.nss-stage video{position:absolute;inset:0;display:block!important;opacity:0;transition:opacity .6s ease}.nss-stage.live video{opacity:1}.nss-msg{position:relative;z-index:2;transition:opacity .35s ease,transform .35s ease}.nss-stage.live .nss-msg{display:block!important;opacity:0;pointer-events:none;transform:scale(.97)}.nss-msg>*{animation:nssUp .4s cubic-bezier(.2,.9,.3,1) both}.nss-msg>*:nth-child(2){animation-delay:.05s}.nss-msg>*:nth-child(3){animation-delay:.1s}.nss-msg>*:nth-child(4){animation-delay:.15s}' +
+      '.nss-q{display:inline-flex;align-items:flex-end;gap:2px;height:12px}.nss-q i{width:3px;border-radius:2px;background:rgba(255,255,255,.22);transition:background .3s}.nss-q i:nth-child(1){height:4px}.nss-q i:nth-child(2){height:7px}.nss-q i:nth-child(3){height:11px}.nss-pill.q.l3 .nss-q i{background:#62e8c2}.nss-pill.q.l2 .nss-q i:nth-child(-n+2){background:#fbbf24}.nss-pill.q.l1 .nss-q i:nth-child(1){background:#ef4444}.nss-pill.q.l0 .nss-q i{background:rgba(255,255,255,.22)}.nss-pill.tm{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(255,255,255,.06);color:#d6e7e2;border-color:rgba(255,255,255,.14)}' +
+      '.nss-hb{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:5;width:min(520px,calc(100% - 24px));padding:13px;border-radius:18px;background:rgba(12,22,22,.97);border:1px solid rgba(98,232,194,.35);box-shadow:0 24px 60px -20px #000;animation:nssUp .25s ease both}.nss-hb .chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}.nss-hb .chip{appearance:none;cursor:pointer;font:inherit;font-weight:700;font-size:12px;padding:7px 11px;border-radius:999px;background:rgba(98,232,194,.1);border:1px solid rgba(98,232,194,.3);color:#bff5e5}.nss-hb .chip:hover{background:rgba(98,232,194,.2)}.nss-hb .r{display:flex;gap:8px}.nss-hb .nss-in{margin:0;flex:1}.nss-hb .nss-btn{width:auto;padding:12px 18px;font-size:14px}' +
+      '.nss-log{max-width:680px}.nss-log .nss-body{padding:14px 20px 22px}.nss-log h3{margin:0 0 4px;text-align:left;font-size:18px;font-weight:800;color:#fff}.nss-lt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.nss-seg{display:inline-flex;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);padding:3px}.nss-seg button{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:700;font-size:12.5px;padding:7px 12px;border-radius:8px;background:transparent;color:#a9c1ba}.nss-seg button.on{background:rgba(98,232,194,.18);color:#d9fff4}.nss-sel{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#e8f3f0;font:inherit;font-size:12.5px}.nss-sel option{color:#000}' +
+      '.nss-ll{display:grid;gap:8px;max-height:46vh;overflow:auto;margin:6px 0 12px;padding-right:2px}.nss-lr{padding:11px 13px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);animation:nssUp .3s ease both}.nss-lr .h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.nss-lr .tm2{font-size:12px;color:#8fa9a2}.nss-lr .ag{font-size:12.5px;color:#cfe9e2;font-weight:700}.nss-lr .cl2{font-size:12px;color:#8fa9a2;word-break:break-all}.nss-lr .sub{margin-top:5px;font-size:12.5px;color:#a9c1ba;line-height:1.4;word-break:break-word}.nss-ch{display:inline-block;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);color:#d6e7e2}.nss-ch.ok{background:rgba(98,232,194,.15);color:#8ff0d6}.nss-ch.no{background:rgba(239,68,68,.14);color:#fca5a5}.nss-ch.nt{background:rgba(251,191,36,.14);color:#fcd34d}.nss-lr .hs{margin-top:4px;font-size:12px;color:#8fa9a2;font-style:italic}' +
+      '.nss-nb{display:flex;gap:8px}.nss-nb .nss-in{margin:0;flex:1}.nss-nb .nss-btn{width:auto;padding:12px 16px;font-size:13.5px}' +
+      '#chatToggle.nss-ping{animation:nssPing 1.3s ease-in-out infinite}@keyframes nssPing{0%,100%{box-shadow:0 0 0 0 rgba(98,232,194,.7)}60%{box-shadow:0 0 0 14px rgba(98,232,194,0)}}' +
+      '.ncd-bb.nss-bh{display:inline-flex;align-items:center;gap:6px}.ncd-bb.nss-bh svg{width:15px;height:15px}' +
+      '@keyframes nssFadeOut{to{opacity:0}}@keyframes nssPopOut{to{opacity:0;transform:translateY(14px) scale(.97)}}@keyframes nssRise{to{opacity:0;transform:translate(-50%,-14px)}}@keyframes nssUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}' +
+      /* light theme: card, bar, dialogs */
+      'html[data-theme="light"] .nss-ov{background:rgba(226,238,235,.72);color:#12302a}html[data-theme="light"] .nss-card{background:linear-gradient(180deg,#ffffff,#f1f8f6);border-color:rgba(15,159,100,.28);box-shadow:0 40px 90px -34px rgba(16,60,50,.45),0 0 0 1px rgba(255,255,255,.8) inset}html[data-theme="light"] .nss-card:before{background:radial-gradient(120% 100% at 50% -10%,rgba(69,207,168,.28),transparent 70%)}' +
+      'html[data-theme="light"] .nss-top .nm{color:#1d4a40}html[data-theme="light"] .nss-top .nm i{color:#0f9f64}html[data-theme="light"] .nss-sec{color:#0b7a55;background:rgba(15,159,100,.1);border-color:rgba(15,159,100,.3)}html[data-theme="light"] .nss-hero .ic{background:linear-gradient(145deg,#e4f8f1,#cfeee4);color:#0b7a55;border-color:rgba(15,159,100,.45)}html[data-theme="light"] .nss-hero:before,html[data-theme="light"] .nss-hero:after{border-color:rgba(15,159,100,.35)}' +
+      'html[data-theme="light"] .nss-h,html[data-theme="light"] .nss-dlg h3,html[data-theme="light"] .nss-log h3{color:#0e2a24}html[data-theme="light"] .nss-reason,html[data-theme="light"] .nss-dlg p{color:#4d6f67}html[data-theme="light"] .nss-reason b{color:#12302a}html[data-theme="light"] .nss-pt{background:#fff;border-color:rgba(15,80,60,.12)}html[data-theme="light"] .nss-pt .pi{background:rgba(15,159,100,.12);color:#0b7a55}html[data-theme="light"] .nss-pt b{color:#12302a}html[data-theme="light"] .nss-pt span{color:#58766e}' +
+      'html[data-theme="light"] .nss-warn{background:#fff6dc;border-color:rgba(217,150,0,.45)}html[data-theme="light"] .nss-warn svg{color:#c27a00}html[data-theme="light"] .nss-warn b{color:#8a5600}html[data-theme="light"] .nss-warn span{color:#5d4a1f}html[data-theme="light"] .nss-btn.ghost{background:#eef5f3;color:#2d5148;border-color:rgba(15,80,60,.18)}html[data-theme="light"] .nss-btn.ghost:hover{background:#e1eeea}html[data-theme="light"] .nss-in{background:#fff;border-color:rgba(15,80,60,.22);color:#12302a}' +
+      'html[data-theme="light"] .nss-bar{background:rgba(255,255,255,.97);color:#12302a;border-color:rgba(229,72,77,.55);box-shadow:0 18px 40px -16px rgba(16,60,50,.45),0 0 0 4px rgba(229,72,77,.1)}html[data-theme="light"] .nss-bar.conn{border-color:rgba(217,150,0,.55)}html[data-theme="light"] .nss-bar .tm{background:#eef5f3;color:#1d4a40}html[data-theme="light"] .nss-bar .tx small{color:#b36b00}html[data-theme="light"] .nss-bar .sw{background:#e8f2ef!important;color:#1d4a40!important}html[data-theme="light"] .nss-bar .sw:hover{background:#d9eae5!important}' +
+      'html[data-theme="light"] .nss-hint,html[data-theme="light"] .nss-toast{background:#fff;color:#12302a;border-color:rgba(15,159,100,.4);box-shadow:0 22px 50px -22px rgba(16,60,50,.5)}html[data-theme="light"] .nss-hint b{color:#0b7a55}html[data-theme="light"] .nss-note{background:#e9f8f2;border-color:rgba(15,159,100,.3);color:#1d4a40}html[data-theme="light"] .nss-note.done{background:#f1f5f4;border-color:rgba(15,80,60,.12);color:#58766e}' +
+      'html[data-theme="light"] .nss-seg{background:#eef5f3;border-color:rgba(15,80,60,.14)}html[data-theme="light"] .nss-seg button{color:#4d6f67}html[data-theme="light"] .nss-seg button.on{background:#fff;color:#0b7a55;box-shadow:0 2px 6px rgba(16,60,50,.12)}html[data-theme="light"] .nss-sel{background:#fff;color:#12302a;border-color:rgba(15,80,60,.2)}html[data-theme="light"] .nss-lr{background:#fff;border-color:rgba(15,80,60,.12)}html[data-theme="light"] .nss-lr .ag{color:#12302a}html[data-theme="light"] .nss-lr .sub{color:#4d6f67}html[data-theme="light"] .nss-lr .tm2,html[data-theme="light"] .nss-lr .cl2,html[data-theme="light"] .nss-lr .hs{color:#6b867e}html[data-theme="light"] .nss-ch{background:#eef5f3;color:#2d5148}html[data-theme="light"] .nss-ch.ok{background:rgba(15,159,100,.14);color:#0b7a55}html[data-theme="light"] .nss-ch.no{background:rgba(229,72,77,.12);color:#c0292e}html[data-theme="light"] .nss-ch.nt{background:rgba(217,150,0,.15);color:#8a5600}' +
       '@media (max-width:560px){.nss-ov{align-items:flex-end;padding:0}.nss-card{max-width:none;border-radius:26px 26px 0 0;max-height:94dvh}.nss-body{padding:8px 18px 22px}.nss-bar{flex-wrap:wrap;justify-content:center;top:6px;border-radius:16px}.nss-bar .tx{flex:1 1 200px}.nss-agh{flex-wrap:wrap}.nss-agh .sp{display:none}.nss-ib span{display:none}.nss-h{font-size:17.5px}}' +
       '@media (prefers-reduced-motion:reduce){.nss-ov,.nss-card,.nss-bar,.nss-hero:before,.nss-hero:after,.nss-dot,.nss-pill i,.nss-toast{animation:none!important}}';
     document.head.appendChild(st);
@@ -181,7 +261,7 @@
   /* ============================================================
      CUSTOMER SIDE
      ============================================================ */
-  var C = { client: null, after: 0, sid: null, timer: null, busy: false, surface: 'unknown', card: null, bar: null, polling: false, lastSid: '' };
+  var C = { t0: 0, tick: null, note: null, titleT: null, hintEl: null, client: null, after: 0, sid: null, timer: null, busy: false, surface: 'unknown', card: null, bar: null, polling: false, lastSid: '' };
 
   function cEmail() { return String(lsGet('user_email') || '').trim().toLowerCase(); }
   function cPoll() {
@@ -209,6 +289,8 @@
       .then(function () { C.busy = false; C.timer = setTimeout(cPoll, delay); });
   }
   function cHandle(m) {
+    if (m.type === 'ss/hint') { if (C.client && m.sid === C.sid && C.client.state === 'sharing') cHint(m.text); return null; }
+    if (m.type === 'ss/shot') { if (C.client && m.sid === C.sid && C.client.state === 'sharing') toast(T('shotToast')); return null; }
     if (m.type === 'ss/request') {
       return Promise.all([kit(), getIce()]).then(function (a) {
         if (C.client && ['connecting', 'sharing'].indexOf(C.client.state) > -1) { return C.client.handleSignal(m); }
@@ -224,19 +306,50 @@
     return K.createScreenShareClient({
       iceServers: ice,
       sendSignal: ch.send,
-      onRequest: function (info) { cShowCard(info); sound(); },
+      onRequest: function (info) { cShowCard(info); cAlert(info); },
       onStateChange: cState,
       onSurfaceChange: function (s) { C.surface = s; cBar(); },
       onError: function (e) { if (e && e.message === 'ice-failed') toast(T('failT'), true); }
     });
   }
   function cState(s) {
-    if (s === 'connecting') { cCloseCard(); cBar(); }
-    else if (s === 'sharing') { cCloseCard(); cBar(); }
-    else if (s === 'ended') { var wasReq = !!C.card; cCloseCard(); cBar(); toast(wasReq ? T('cancelledT') : T('endedT')); }
-    else if (s === 'idle') { cCloseCard(); cBar(); }
+    if (s === 'sharing' && !C.t0) C.t0 = Date.now();
+    if (s === 'connecting' || s === 'sharing') { cCloseCard(); cBar(); cNoteSet('go'); }
+    else if (s === 'ended') { var wasReq = !!C.card; cCloseCard(); cBar(); cNoteSet(C.t0 ? 'done' : 'cancel'); toast(wasReq ? T('cancelledT') : T('endedT')); cAlertOff(); C.t0 = 0; cHintOff(); }
+    else if (s === 'idle') { cCloseCard(); cBar(); cAlertOff(); C.t0 = 0; cHintOff(); }
   }
-  function cCloseCard() { if (C.card) { C.card.remove(); C.card = null; } }
+  function cCloseCard() { if (C.card) { var c = C.card; C.card = null; rm(c); } }
+  /* attention: sound, vibration, tab title, note inside the chat */
+  function cAlert(info) {
+    sound(); cNoteSet('req', info);
+    try { var base = document.title.replace(/^\(!\) /, ''); clearInterval(C.titleT); var on = false; C.titleT = setInterval(function () { on = !on; document.title = on ? '(!) ' + T('titleReq') : base; }, 1100); C.titleBase = base; } catch (e) { }
+    try { var tg = document.getElementById('chatToggle'); if (tg) tg.classList.add('nss-ping'); } catch (e) { }
+  }
+  function cAlertOff() { clearInterval(C.titleT); C.titleT = null; try { if (C.titleBase != null) document.title = C.titleBase; } catch (e) { } try { var tg = document.getElementById('chatToggle'); if (tg) tg.classList.remove('nss-ping'); } catch (e) { } }
+  function cNoteSet(kind, info) {
+    var host = document.getElementById('chatMessages'); if (!host) return;
+    if (kind === 'req') {
+      if (C.note && C.note.parentNode) C.note.remove();
+      var n = document.createElement('div'); n.className = 'nss-note'; n.innerHTML = LOGO + '<div class="t">' + esc(T('chatNote')) + '</div><button type="button">' + esc(T('chatNoteBtn')) + '</button>';
+      n.querySelector('button').addEventListener('click', function () { if (!C.card && C.client && C.client.state === 'requested' && window._nssLastInfo) cShowCard(window._nssLastInfo); });
+      window._nssLastInfo = info; host.appendChild(n); C.note = n; try { host.scrollTop = host.scrollHeight; } catch (e) { }
+      return;
+    }
+    if (!C.note) return;
+    var t = kind === 'go' ? null : (kind === 'done' ? T('chatNoteDone') : kind === 'decl' ? T('chatNoteDecl') : T('cancelledT'));
+    if (t) { C.note.className = 'nss-note done'; C.note.innerHTML = LOGO + '<div class="t">' + esc(t) + '</div>'; }
+    else { C.note.className = 'nss-note done'; C.note.innerHTML = LOGO + '<div class="t">' + esc(T('sharing')) + '</div>'; }
+    if (kind !== 'go') C.note = null;
+  }
+  function cHintOff() { if (C.hintEl) { var h = C.hintEl; C.hintEl = null; rm(h); } }
+  function cHint(text) {
+    css(); cHintOff(); if (!text) return;
+    var h = document.createElement('div'); h.className = 'nss-hint'; h.setAttribute('role', 'status');
+    h.innerHTML = LOGO + '<div style="min-width:0"><b>' + esc(T('hintFrom')) + '</b><span>' + esc(text) + '</span></div><button type="button">' + esc(T('ok')) + '</button>';
+    h.querySelector('button').addEventListener('click', cHintOff);
+    document.body.appendChild(h); C.hintEl = h; chime(); buzz([120]);
+    setTimeout(function () { if (C.hintEl === h) cHintOff(); }, 25000);
+  }
   function cShowCard(info) {
     css(); cCloseCard();
     var ov = document.createElement('div'); ov.className = 'nss-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
@@ -266,36 +379,40 @@
         /* must run straight from the click */
         b.disabled = true;
         C.client.accept().then(function (ok) { if (!ok && C.card) { var g = C.card.querySelector('[data-a="go"]'); if (g) g.disabled = false; } });
-      } else if (b.getAttribute('data-a') === 'no') { C.client.decline(); cCloseCard(); }
+      } else if (b.getAttribute('data-a') === 'no') { C.client.decline(); cCloseCard(); cNoteSet('decl'); cAlertOff(); }
     });
   }
   function cBar() {
     css();
-    var s = C.client ? C.client.state : 'idle';
-    var show = s === 'connecting' || s === 'sharing';
-    if (!show) { if (C.bar) { C.bar.remove(); C.bar = null; } return; }
+    var st = C.client ? C.client.state : 'idle';
+    var show = st === 'connecting' || st === 'sharing';
+    if (!show) { if (C.bar) { var o = C.bar; C.bar = null; clearInterval(C.tick); C.tick = null; rm(o); } return; }
     if (!C.bar) {
-      C.bar = document.createElement('div'); C.bar.className = 'nss-bar'; C.bar.setAttribute('role', 'status');
-      C.bar.addEventListener('click', function (e) {
+      var el = document.createElement('div'); el.className = 'nss-bar'; el.setAttribute('role', 'status');
+      el.innerHTML = '<span class="nss-dot"></span><div class="tx"><span class="m"></span><small></small></div><span class="tm">00:00</span><div class="bt"><button type="button" class="sw" data-a="sw">' + IC.monitor + '<span class="swt"></span></button><button type="button" class="st" data-a="stop">' + IC.stop + '<span class="stt"></span></button></div>';
+      el.addEventListener('click', function (e) {
         var b = e.target.closest && e.target.closest('[data-a]'); if (!b || !C.client) return;
         if (b.getAttribute('data-a') === 'stop') C.client.stop();
         if (b.getAttribute('data-a') === 'sw') C.client.switchSource();
       });
-      document.body.appendChild(C.bar);
+      document.body.appendChild(el); C.bar = el;
+      clearInterval(C.tick); C.tick = setInterval(function () { if (C.bar && C.t0) C.bar.querySelector('.tm').textContent = fmtT(Date.now() - C.t0); }, 1000);
     }
-    var conn = s === 'connecting';
+    var conn = st === 'connecting';
     var partial = !conn && C.surface && C.surface !== 'monitor' && C.surface !== 'unknown';
     var warn = partial ? (C.surface === 'browser' ? T('onlyTab') : T('onlyWin')) : '';
-    C.bar.className = 'nss-bar' + (conn ? ' conn' : '');
-    C.bar.innerHTML = '<span class="nss-dot"></span><div class="tx">' + esc(conn ? T('connecting') : T('sharing')) + (warn ? '<small>' + esc(warn) + '</small>' : '') + '</div><div class="bt">' +
-      (partial ? '<button type="button" class="sw" data-a="sw">' + IC.monitor + esc(T('entire')) + '</button>' : '') +
-      '<button type="button" class="st" data-a="stop">' + IC.stop + esc(T('stop')) + '</button></div>';
+    var b = C.bar; b.classList.toggle('conn', conn);
+    b.querySelector('.m').textContent = conn ? T('connecting') : T('sharing');
+    var sm = b.querySelector('small'); sm.textContent = warn; sm.style.display = warn ? '' : 'none';
+    var sw = b.querySelector('.sw'); sw.style.display = partial ? '' : 'none'; b.querySelector('.swt').textContent = T('entire');
+    b.querySelector('.stt').textContent = T('stop');
+    b.querySelector('.tm').style.display = conn ? 'none' : '';
   }
 
   /* ============================================================
      AGENT SIDE
      ============================================================ */
-  var A = { agent: null, email: '', after: 0, timer: null, busy: false, ov: null, st: 'idle', detail: '', surface: 'unknown', sid: null, video: null };
+  var A = { ch: null, t0: 0, tm: null, qt: null, lastKey: '', hb: null, prev: null, agent: null, email: '', after: 0, timer: null, busy: false, ov: null, st: 'idle', detail: '', surface: 'unknown', sid: null, video: null };
 
   function clientLabel(em) { return em; }
   function aPoll() {
@@ -329,7 +446,7 @@
       '<div class="nss-acts"><button type="button" class="nss-btn pri" data-a="go">' + esc(T('agSend')) + '</button><button type="button" class="nss-btn ghost" data-a="x">' + esc(T('agCancel')) + '</button></div></div></div>';
     document.body.appendChild(ov); A.ov = ov;
     var inp = ov.querySelector('.nss-in'); setTimeout(function () { try { inp.focus(); } catch (e) { } }, 60);
-    function close() { ov.remove(); A.ov = null; }
+    function close() { A.ov = null; rm(ov); }
     ov.addEventListener('click', function (e) {
       if (e.target === ov) return close();
       var b = e.target.closest && e.target.closest('[data-a]'); if (!b) return;
@@ -341,17 +458,20 @@
   function aStart(email, reason) {
     Promise.all([kit(), getIce()]).then(function (a) {
       var K = a[0];
-      A.email = email; A.after = 0; A.surface = 'unknown'; A.detail = '';
-      var ch = makeChannel(function () { return A.email; }, function (err) {
+      A.email = email; A.after = 0; A.surface = 'unknown'; A.detail = ''; A.t0 = 0; A.lastKey = ''; A.prev = null;
+      var ch = makeChannel(function () { return A.email; }, function (err, msg) {
         if (!err) return;
-        toast(err, true); if (A.agent) { try { A.agent.cancel(); } catch (e) { } }
-        aClose();
+        toast(err, true);
+        if (msg && (msg.type === 'ss/hint' || msg.type === 'ss/shot')) return;
+        if (A.agent) { try { A.agent.cancel(); } catch (e) { } }
+        aClose(false);
       });
+      A.ch = ch;
       var nm = lsGet('user_name') || 'Support';
       A.agent = K.createScreenShareAgent({
         iceServers: a[1], sendSignal: ch.send, agentName: nm,
         onStream: function (stream) { aVideo(stream); },
-        onStateChange: function (s, d) { A.st = s; A.detail = d || ''; aRender(); if (s === 'requesting' || s === 'connecting') { clearTimeout(A.timer); aPoll(); } },
+        onStateChange: function (s, d) { A.st = s; A.detail = d || ''; if (s === 'viewing' && !A.t0) { A.t0 = Date.now(); aLoops(); } aRender(); if (s === 'requesting' || s === 'connecting') { clearTimeout(A.timer); aPoll(); } },
         onSurfaceChange: function (s) { A.surface = s; aRender(); }
       });
       A.sid = A.agent.requestShare(reason || '');
@@ -363,7 +483,9 @@
     css();
     if (A.ov) { A.ov.remove(); A.ov = null; }
     var ov = document.createElement('div'); ov.className = 'nss-ag'; ov.setAttribute('role', 'dialog');
-    ov.innerHTML = '<div class="nss-agh">' + LOGO + '<div class="tt"><b>Nordic Crypto · ' + esc(T('brandSub')) + '</b><span class="cl"></span></div><span class="sp"></span><span class="nss-pill st"></span><span class="nss-pill vo">' + IC.eye + esc(T('viewOnly')) + '</span><span class="nss-pill sf" style="display:none"></span>' +
+    ov.innerHTML = '<div class="nss-agh">' + LOGO + '<div class="tt"><b>Nordic Crypto · ' + esc(T('brandSub')) + '</b><span class="cl"></span></div><span class="sp"></span><span class="nss-pill st"></span><span class="nss-pill tm" style="display:none">00:00</span><span class="nss-pill q l0" style="display:none"><span class="nss-q"><i></i><i></i><i></i></span><b class="qt" style="font-weight:800"></b></span><span class="nss-pill vo">' + IC.eye + esc(T('viewOnly')) + '</span><span class="nss-pill sf" style="display:none"></span>' +
+      '<button type="button" class="nss-ib hb" data-a="hint" style="display:none" title="' + esc(T('agHint')) + '">' + IC.msg + '<span>' + esc(T('agHint')) + '</span></button>' +
+      '<button type="button" class="nss-ib sh" data-a="shot" style="display:none" title="' + esc(T('agShot')) + '">' + IC.cam + '<span>' + esc(T('agShot')) + '</span></button>' +
       '<button type="button" class="nss-ib fs" data-a="fs" style="display:none">' + IC.full + '<span>' + esc(T('full')) + '</span></button>' +
       '<button type="button" class="nss-ib red" data-a="stop">' + IC.stop + '<span>' + esc(T('agStop')) + '</span></button></div>' +
       '<div class="nss-stage"><video autoplay playsinline muted></video><div class="nss-msg"></div></div>';
@@ -373,7 +495,9 @@
       var a = b.getAttribute('data-a');
       if (a === 'stop' || a === 'close') aClose(true);
       else if (a === 'fs') { var el = ov.querySelector('.nss-stage'); try { (el.requestFullscreen || el.webkitRequestFullscreen).call(el); } catch (x) { } }
-      else if (a === 'again') { var em = A.email; aClose(false); aOpenDialog(em); }
+      else if (a === 'again') { var em = A.email; aClose(false); setTimeout(function () { aOpenDialog(em); }, 260); }
+      else if (a === 'shot') aShot();
+      else if (a === 'hint') aHintBox();
     });
     document.addEventListener('keydown', aKey);
   }
@@ -390,6 +514,8 @@
     var live = st === 'viewing';
     stage.classList.toggle('live', live);
     fs.style.display = live ? '' : 'none';
+    ['.hb', '.sh', '.nss-pill.tm', '.nss-pill.q'].forEach(function (q) { var x = ov.querySelector(q); if (x) x.style.display = live ? '' : 'none'; });
+    if (!live) aHintBoxOff();
     var surf = A.surface === 'monitor' ? T('sMon') : A.surface === 'window' ? T('sWin') : A.surface === 'browser' ? T('sTab') : '';
     sf.style.display = live && surf ? '' : 'none'; sf.innerHTML = IC.monitor.replace('<svg', '<svg style="width:13px;height:13px"') + esc(surf);
     var hero = '<div class="nss-hero hero"><div class="ic">' + IC.monitor + '</div></div>';
@@ -410,13 +536,71 @@
     }
     if (['requesting', 'connecting', 'viewing'].indexOf(st) > -1) stopB.style.display = st === 'requesting' ? 'none' : '';
     pill.className = pillCls; pill.innerHTML = '<i></i>' + esc(pillTx);
-    if (html || !live) msg.innerHTML = html;
+    var key = st + '|' + A.detail + '|' + c;
+    if ((html || !live) && key !== A.lastKey) { msg.innerHTML = html; A.lastKey = key; }
+  }
+  function aLoops() {
+    clearInterval(A.tm); clearInterval(A.qt);
+    A.tm = setInterval(function () { var x = A.ov && A.ov.querySelector('.nss-pill.tm'); if (x && A.t0) x.textContent = fmtT(Date.now() - A.t0); }, 1000);
+    A.qt = setInterval(aQuality, 2000); aQuality();
+  }
+  function aQuality() {
+    var pc = null; for (var i = PCS.length - 1; i >= 0; i--) { if (PCS[i].connectionState !== 'closed' && PCS[i].signalingState !== 'closed') { pc = PCS[i]; break; } }
+    if (!pc || !A.ov) return;
+    pc.getStats().then(function (rep) {
+      var rx = 0, lost = 0, rtt = 0;
+      rep.forEach(function (r) {
+        if (r.type === 'inbound-rtp' && (r.kind === 'video' || r.mediaType === 'video')) { rx = r.packetsReceived || 0; lost = r.packetsLost || 0; }
+        if (r.type === 'candidate-pair' && (r.nominated || r.state === 'succeeded') && r.currentRoundTripTime) rtt = Math.max(rtt, r.currentRoundTripTime * 1000);
+      });
+      var prev = A.prev; A.prev = { rx: rx, lost: lost, t: Date.now() };
+      var lvl = 3;
+      if (prev) {
+        var dr = rx - prev.rx, dl = Math.max(0, lost - prev.lost), ratio = (dr + dl) ? dl / (dr + dl) : 0;
+        if (dr <= 0 && Date.now() - prev.t > 1500) { lvl = 0; if (A.video && A.video.readyState >= 2 && !A.video.paused) lvl = 1; }
+        else if (ratio > 0.06 || rtt > 450) lvl = 1;
+        else if (ratio > 0.015 || rtt > 220) lvl = 2;
+      }
+      var q = A.ov && A.ov.querySelector('.nss-pill.q'); if (!q) return;
+      q.className = 'nss-pill q l' + lvl; q.style.display = A.st === 'viewing' ? '' : 'none';
+      var tx = lvl === 3 ? T('qGood') : lvl === 2 ? T('qFair') : lvl === 1 ? T('qPoor') : T('qNone');
+      q.querySelector('.qt').textContent = tx; q.title = rtt ? Math.round(rtt) + ' ms' : '';
+    }).catch(function () { });
+  }
+  function aShot() {
+    var v = A.video; if (!v || !v.videoWidth || A.st !== 'viewing') return;
+    try {
+      var cv = document.createElement('canvas'); cv.width = v.videoWidth; cv.height = v.videoHeight;
+      cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height);
+      cv.toBlob(function (bl) {
+        if (!bl) return;
+        var a = document.createElement('a'), d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; };
+        a.href = URL.createObjectURL(bl);
+        a.download = 'NordicCrypto-screen-' + String(A.email).split('@')[0].replace(/[^A-Za-z0-9_-]/g, '') + '-' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds()) + '.png';
+        document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+        if (A.ch) A.ch.send({ type: 'ss/shot', sid: A.sid });
+        toast(T('agShotDone'));
+        var f = A.ov && A.ov.querySelector('.nss-stage'); if (f) { var fl = document.createElement('div'); fl.style.cssText = 'position:absolute;inset:0;background:#fff;opacity:.55;z-index:4;pointer-events:none;transition:opacity .35s'; f.appendChild(fl); requestAnimationFrame(function () { fl.style.opacity = '0'; }); setTimeout(function () { fl.remove(); }, 450); }
+      }, 'image/png');
+    } catch (e) { toast(T('failT'), true); }
+  }
+  function aHintBoxOff() { if (A.hb) { var h = A.hb; A.hb = null; rm(h); } }
+  function aHintBox() {
+    if (A.hb) return aHintBoxOff();
+    var stage = A.ov && A.ov.querySelector('.nss-stage'); if (!stage) return;
+    var h = document.createElement('div'); h.className = 'nss-hb';
+    h.innerHTML = '<div class="chips"><button type="button" class="chip">' + esc(T('hq1')) + '</button><button type="button" class="chip">' + esc(T('hq2')) + '</button><button type="button" class="chip">' + esc(T('hq3')) + '</button></div><div class="r"><input class="nss-in" maxlength="200" placeholder="' + esc(T('agHintPh')) + '" aria-label="' + esc(T('agHint')) + '"><button type="button" class="nss-btn pri">' + esc(T('agHintSend')) + '</button></div>';
+    stage.appendChild(h); A.hb = h;
+    var inp = h.querySelector('.nss-in'); setTimeout(function () { try { inp.focus(); } catch (e) { } }, 40);
+    function send(t) { t = String(t || '').trim(); if (!t || !A.ch) return; A.ch.send({ type: 'ss/hint', sid: A.sid, text: t }); toast(T('agHintSent')); inp.value = ''; aHintBoxOff(); }
+    h.addEventListener('click', function (e) { var c = e.target.closest && e.target.closest('.chip'); if (c) return send(c.textContent); if (e.target.closest && e.target.closest('.nss-btn')) send(inp.value); });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') send(inp.value); if (e.key === 'Escape') { e.stopPropagation(); aHintBoxOff(); } });
   }
   function aClose(stopIt) {
     try { if (A.agent && stopIt !== false) { if (A.st === 'requesting') A.agent.cancel(); else A.agent.stop(); } } catch (e) { }
-    clearTimeout(A.timer);
-    if (A.video) { try { A.video.srcObject = null; } catch (e) { } }
-    if (A.ov) { A.ov.remove(); A.ov = null; }
+    clearTimeout(A.timer); clearInterval(A.tm); clearInterval(A.qt); A.hb = null; A.t0 = 0; A.ch = null;
+    var vid = A.video;
+    if (A.ov) { var o = A.ov; A.ov = null; rm(o, function () { if (vid) { try { vid.srcObject = null; } catch (e) { } } }); }
     document.removeEventListener('keydown', aKey);
     if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) { } }
     A.agent = null; A.st = 'idle'; A.sid = null;
@@ -435,12 +619,17 @@
     [].forEach.call(document.querySelectorAll('.ncd-staff .ncd-bar'), function (bar) {
       if (bar.querySelector('.nss-bb')) return;
       css();
+      var hb = document.createElement('button'); hb.type = 'button'; hb.className = 'ncd-bb nss-bh'; hb.setAttribute('data-nsh', '1'); hb.title = T('histT');
+      hb.innerHTML = IC.log + '<span>' + esc(T('hist')) + '</span>';
+      bar.appendChild(hb);
       var b = document.createElement('button'); b.type = 'button'; b.className = 'ncd-bb nss-bb'; b.setAttribute('data-nss', '1'); b.title = T('agBtnTip');
       b.innerHTML = IC.monitor + '<span>' + esc(T('agBtn')) + '</span>';
       bar.appendChild(b);
     });
   }
   document.addEventListener('click', function (e) {
+    var h = e.target.closest && e.target.closest('[data-nsh]');
+    if (h) { e.preventDefault(); e.stopPropagation(); openLog(staffEmailFor(h)); return; }
     var b = e.target.closest && e.target.closest('[data-nss]'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
     var em = staffEmailFor(b);
@@ -449,9 +638,79 @@
     aOpenDialog(em);
   }, true);
 
+
+  /* ---------- log / history (admins and agents) ---------- */
+  var LOGO_OPEN = null;
+  function outcomeOf(evs) {
+    var has = function (x) { return evs.some(function (e) { return e.event === x; }); };
+    var end = evs.filter(function (e) { return e.event === 'ended'; })[0];
+    if (has('accepted')) return end && end.durationMs ? { k: 'ok', t: T('oShared', { d: fmtT(end.durationMs) }) } : { k: 'ok', t: T('oShared', { d: '…' }) };
+    if (has('declined')) return { k: 'no', t: T('oDecl') };
+    if (has('unsupported')) return { k: 'no', t: T('oUns') };
+    if (has('busy')) return { k: 'no', t: T('oBusy') };
+    if (has('cancelled')) return { k: 'nt', t: T('oCanc') };
+    return { k: '', t: T('oReq') };
+  }
+  function openLog(email) {
+    css(); if (LOGO_OPEN) return;
+    var scope = email ? 'this' : 'all', agentF = '', entries = [];
+    var ov = document.createElement('div'); ov.className = 'nss-ov'; LOGO_OPEN = ov;
+    ov.innerHTML = '<div class="nss-card nss-log"><div class="nss-top">' + LOGO + '<div class="nm">Nordic Crypto <i>·</i> ' + esc(T('brandSub')) + '</div><button type="button" class="nss-ib" data-a="x" style="margin-left:auto;padding:7px 10px">' + IC.x + '</button></div><div class="nss-body"><h3>' + esc(T('histT')) + '</h3><div class="nss-lt"></div><div class="nss-ll"></div><div class="nss-nb"></div></div></div>';
+    document.body.appendChild(ov);
+    function close() { LOGO_OPEN = null; rm(ov); document.removeEventListener('keydown', kd); }
+    function kd(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', kd);
+    ov.addEventListener('click', function (e) { if (e.target === ov || (e.target.closest && e.target.closest('[data-a="x"]'))) close(); });
+    var lt = ov.querySelector('.nss-lt'), ll = ov.querySelector('.nss-ll'), nb = ov.querySelector('.nss-nb');
+    function load() {
+      ll.innerHTML = '';
+      fetch(WORKER + '?action=ssAudit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: token(), email: scope === 'this' ? email : '', agent: agentF }) })
+        .then(function (r) { return r.json(); }).then(function (d) { entries = (d && d.ok && d.entries) || []; draw(); }).catch(function () { entries = []; draw(); });
+    }
+    function head() {
+      var agents = {}; entries.forEach(function (e) { if (e.agent) agents[e.agent] = e.agentName || e.agent; });
+      var h = '';
+      if (email) h += '<span class="nss-seg"><button type="button" data-s="this" class="' + (scope === 'this' ? 'on' : '') + '">' + esc(T('histThis')) + '</button><button type="button" data-s="all" class="' + (scope === 'all' ? 'on' : '') + '">' + esc(T('histAll')) + '</button></span>';
+      var keys = Object.keys(agents);
+      if (keys.length > 1 || agentF) { h += '<select class="nss-sel" data-ag><option value="">' + esc(T('histAgents')) + '</option>' + keys.map(function (k) { return '<option value="' + esc(k) + '"' + (k === agentF ? ' selected' : '') + '>' + esc(agents[k]) + ' · ' + esc(k) + '</option>'; }).join('') + '</select>'; }
+      lt.innerHTML = h;
+    }
+    function draw() {
+      head();
+      var groups = {}, rows = [];
+      entries.forEach(function (e) { if (e.event === 'note') { rows.push({ ts: e.ts, note: e }); return; } var k = e.sid || ('x' + e.ts); (groups[k] = groups[k] || []).push(e); });
+      Object.keys(groups).forEach(function (k) { var g = groups[k].sort(function (a, b) { return a.ts - b.ts; }); rows.push({ ts: g[0].ts, g: g }); });
+      rows.sort(function (a, b) { return b.ts - a.ts; });
+      if (!rows.length) { ll.innerHTML = '<div class="nss-lr"><div class="sub">' + esc(T('histNone')) + '</div></div>'; }
+      else ll.innerHTML = rows.map(function (r) {
+        var when = new Date(r.ts).toLocaleString();
+        if (r.note) { var n = r.note; return '<div class="nss-lr"><div class="h"><span class="nss-ch nt">' + esc(T('oNote')) + '</span><span class="tm2">' + esc(when) + '</span><span class="ag">' + esc(T('oBy')) + ' ' + esc(n.agentName || n.agent || '') + '</span>' + (scope === 'all' ? '<span class="cl2">' + esc(n.client || '') + '</span>' : '') + '</div><div class="sub">' + esc(n.text || '') + '</div></div>'; }
+        var g = r.g, f = g[0], o = outcomeOf(g);
+        var shots = g.filter(function (e) { return e.event === 'screenshot'; }).length, hints = g.filter(function (e) { return e.event === 'hint'; });
+        var req = g.filter(function (e) { return e.event === 'requested'; })[0] || f;
+        var bits = []; if (req.reason) bits.push(esc(req.reason)); if (shots) bits.push(esc(T('oShots')) + ': ' + shots); if (hints.length) bits.push(esc(T('oHints')) + ': ' + hints.length);
+        return '<div class="nss-lr"><div class="h"><span class="nss-ch ' + o.k + '">' + esc(o.t) + '</span><span class="tm2">' + esc(when) + '</span><span class="ag">' + esc(T('oBy')) + ' ' + esc(req.agentName || req.agent || f.agent || '') + '</span>' + (scope === 'all' ? '<span class="cl2">' + esc(f.client || '') + '</span>' : '') + '</div>' +
+          (bits.length ? '<div class="sub">' + bits.join(' · ') + '</div>' : '') + hints.map(function (h) { return '<div class="hs">“' + esc(h.text || '') + '”</div>'; }).join('') + '</div>';
+      }).join('');
+      nb.style.display = email && scope === 'this' ? '' : 'none';
+    }
+    nb.innerHTML = '<input class="nss-in" maxlength="400" placeholder="' + esc(T('histNote')) + '"><button type="button" class="nss-btn pri">' + esc(T('histSave')) + '</button>';
+    nb.style.display = email ? '' : 'none';
+    function saveNote() {
+      var inp = nb.querySelector('.nss-in'), t = inp.value.trim(); if (!t || !email) return; inp.disabled = true;
+      fetch(WORKER + '?action=ssNote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: token(), email: email, text: t }) })
+        .then(function (r) { return r.json(); }).then(function (d) { inp.disabled = false; if (d && d.ok) { inp.value = ''; load(); } else toast((d && d.error) || T('failT'), true); }).catch(function () { inp.disabled = false; toast(T('failT'), true); });
+    }
+    nb.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.nss-btn')) saveNote(); });
+    nb.addEventListener('keydown', function (e) { if (e.key === 'Enter') saveNote(); });
+    lt.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-s]'); if (b) { scope = b.getAttribute('data-s'); load(); } });
+    lt.addEventListener('change', function (e) { if (e.target.hasAttribute && e.target.hasAttribute('data-ag')) { agentF = e.target.value; load(); } });
+    load();
+  }
+
   function isMobile() { return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || (navigator.userAgentData && navigator.userAgentData.mobile) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 
-  window.NordicShare = { _mobile: isMobile, T: T, request: function (email) { if (isAdmin() && email) aOpenDialog(String(email).toLowerCase()); }, state: function () { return { client: C.client && C.client.state, agent: A.st }; } };
+  window.NordicShare = { _mobile: isMobile, openLog: function (e) { if (isAdmin()) openLog(e ? String(e).toLowerCase() : ''); }, T: T, request: function (email) { if (isAdmin() && email) aOpenDialog(String(email).toLowerCase()); }, state: function () { return { client: C.client && C.client.state, agent: A.st }; } };
 
   setInterval(mountButtons, 700);
   css();
