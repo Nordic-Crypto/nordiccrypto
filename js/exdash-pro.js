@@ -399,6 +399,7 @@
   function ago(ts) { try { return typeof window.timeAgo === 'function' ? window.timeAgo(ts) : new Date(ts).toLocaleString(); } catch (e) { return ''; } }
   function renderAct() {
     var box = $('dpAct'); if (!box) return;
+    if (window.NCAct) { window.NCAct.paint(box); return; }
     var txs = (S().txs || []).filter(function (t) { return t && t.ts; }).slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); }).slice(0, 7);
     if (!txs.length) { box.innerHTML = '<div class="dp-empty">' + ic(I.list, 26) + '<b>No transactions yet</b><span>Your deposits and trades will appear here.</span></div>'; return; }
     var h = txs.map(function (t) {
