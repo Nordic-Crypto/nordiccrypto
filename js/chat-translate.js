@@ -47,7 +47,7 @@
         run++;
         post('translateText', { text: j.text, from: j.from, to: j.to }).then(function (r) {
           if (r && r.ok) { cache[j.key] = r.same ? '' : r.text; if (errTxt) { errTxt = ''; redrawBars(); } }
-          else { cache[j.key] = ''; errTxt = isStaff() ? (r && r.code === 'no_ai' ? 'Translation is not set up on the server: add a Workers AI binding named AI in Cloudflare and deploy.' : /unknown|not found|not available for/i.test(String(r && r.error)) ? 'The server does not have translation yet: update worker.js in Cloudflare and deploy.' : 'Translation failed: ' + String((r && r.error) || 'no answer')) : ''; redrawBars(); if (!warned) { warned = true; toast(isStaff() ? (r && r.code === 'no_ai' ? 'Translation is not set up on the server yet (Workers AI binding "AI").' : 'Translation is not available right now.') : (CT[uiLang()] ? 'Translation is not available right now.' : '')); if (!isStaff()) { ls('nc_tr_client', '0'); redrawBars(); } } }
+          else { cache[j.key] = isStaff() ? null : ''; errTxt = isStaff() ? (r && r.code === 'no_ai' ? 'Translation is not set up on the server: add a Workers AI binding named AI in Cloudflare and deploy.' : /unknown|not found|not available for/i.test(String(r && r.error)) ? 'The server does not have translation yet: update worker.js in Cloudflare and deploy.' : 'Translation failed: ' + String((r && r.error) || 'no answer')) : ''; redrawBars(); if (!warned) { warned = true; toast(isStaff() ? (r && r.code === 'no_ai' ? 'Translation is not set up on the server yet (Workers AI binding "AI").' : 'Translation is not available right now.') : (CT[uiLang()] ? 'Translation is not available right now.' : '')); if (!isStaff()) { ls('nc_tr_client', '0'); redrawBars(); } } }
         }).catch(function () { cache[j.key] = ''; errTxt = isStaff() ? 'Translation failed: no connection to the server.' : ''; redrawBars(); }).then(function () { run--; delete pend[j.key]; save(); pump(); sched(); });
       })(q.shift());
     }
@@ -66,20 +66,24 @@
   }
   function surfaces() {
     var out = [], staff = isStaff(), b;
-    if ((b = $('#chatMessages'))) b.querySelectorAll('.chat-msg.admin:not(.chat-typing) .chat-bubble').forEach(function (e) { out.push({ el: e, staff: staff, own: false }); });
-    if ((b = $('#adminChatMsgs'))) Array.prototype.forEach.call(b.children, function (w) { if (w.style && w.style.justifyContent !== 'flex-end' && w.firstElementChild && w.firstElementChild.style.maxWidth) out.push({ el: w.firstElementChild, staff: true }); });
-    if ((b = $('#agdMsgs'))) b.querySelectorAll('.agd-m:not(.me)').forEach(function (e) { out.push({ el: e, staff: true }); });
+    if ((b = $('#chatMessages'))) b.querySelectorAll((staff ? '.chat-msg' : '.chat-msg.admin') + ':not(.chat-typing) .chat-bubble').forEach(function (e) { out.push({ el: e, staff: staff }); });
+    if ((b = $('#adminChatMsgs'))) Array.prototype.forEach.call(b.children, function (w) { if (w.style && w.firstElementChild && w.firstElementChild.style.maxWidth) out.push({ el: w.firstElementChild, staff: true }); });
+    if ((b = $('#agdMsgs'))) b.querySelectorAll('.agd-m').forEach(function (e) { out.push({ el: e, staff: true }); });
     return out;
   }
+  function guess(text, fb) {
+    if (/[\u0400-\u04FF]/.test(text)) return 'ru';
+    var m = text.toLowerCase().match(/\b(the|and|you|your|we|is|are|please|have|has|with|for|this|that|will|can|thank|hello)\b/g);
+    return m && m.length >= 2 ? 'en' : fb;
+  }
   function plan(s, text) {
-    var cyr = /[Ѐ-ӿ]/.test(text);
     if (s.staff) {
       var p = staffPref(); if (!p.on) return null;
-      var from = cyr ? 'ru' : (p.from || (cp.on && cp.lang) || 'en');
+      var from = guess(text, p.from || (cp.on && cp.lang) || 'en');
       return from === p.lang ? null : { from: from, to: p.lang };
     }
     if (!clientOn()) return null;
-    var to = uiLang(), f = cyr ? 'ru' : 'en';
+    var to = uiLang(), f = guess(text, 'en');
     return f === to ? null : { from: f, to: to };
   }
   function scan() {
@@ -93,7 +97,7 @@
       if (cur) cur.remove();
       want(key, text, pl.from, pl.to);
       var v = cache[key];
-      if (v === '') return;                                                // failed or same language: show nothing
+      if (v === '') return;                                                // same language or client-side failure: show nothing
       var d = document.createElement('div'); d.className = 'nctr'; d.setAttribute('data-k', key);
       d.innerHTML = '<span class="nctr-l">🌐 ' + esc(s.staff ? NAMES[pl.to] : CT[uiLang()][2]) + '</span>' + (v === undefined ? '<span class="nctr-w">…</span>' : esc(v));
       var meta = el.querySelector(':scope > small, :scope > div:last-child[style*="font-size:10px"]');
@@ -133,6 +137,10 @@
   }
   function redrawBars() { document.querySelectorAll('.nctr-bar').forEach(fillBar); sched(); }
 
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-nctr-rt]'); if (!a) return; e.preventDefault();
+    delete cache[a.getAttribute('data-nctr-rt')]; sched();
+  });
   document.addEventListener('change', function (e) {
     var t = e.target; if (!t || !t.getAttribute) return; var k = t.getAttribute('data-nctr'); if (!k) return;
     if (k === 'c') {
@@ -173,7 +181,7 @@
     '.nctr-sw i{position:absolute;inset:0;border-radius:99px;background:rgba(128,140,160,.45);transition:.18s}.nctr-sw i:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.3)}' +
     '.nctr-sw input:checked+i{background:#0e9f7a}.nctr-sw input:checked+i:after{transform:translateX(16px)}' +
     '.nctr{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(128,140,160,.45);font-size:.92em;opacity:.95;white-space:pre-wrap;overflow-wrap:anywhere}' +
-    '.nctr-l{display:inline-block;font-size:10px;font-weight:700;opacity:.7;margin-right:6px;text-transform:uppercase;letter-spacing:.05em}.nctr-w{opacity:.5}' +
+    '.nctr-rt{color:#fbbf24;text-decoration:underline;font-size:12px}.nctr-l{display:inline-block;font-size:10px;font-weight:700;opacity:.7;margin-right:6px;text-transform:uppercase;letter-spacing:.05em}.nctr-w{opacity:.5}' +
     '.nctr-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:2147483000;background:#0f1b2d;color:#fff;padding:11px 16px;border-radius:12px;font:600 13px system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35);max-width:90vw;transition:.4s}.nctr-toast.x{opacity:0;transform:translate(-50%,10px)}';
   document.head.appendChild(css);
 
