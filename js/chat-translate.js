@@ -42,7 +42,7 @@
   try { cache = JSON.parse(sessionStorage.getItem('nc_tr_cache') || '{}'); } catch (e) { }
   function save() { try { var k = Object.keys(cache); if (k.length > 300) k.slice(0, 100).forEach(function (x) { delete cache[x]; }); sessionStorage.setItem('nc_tr_cache', JSON.stringify(cache)); } catch (e) { } }
   function pump() {
-    while (run < 2 && q.length) {
+    while (run < 5 && q.length) {
       (function (j) {
         run++;
         post('translateText', { text: j.text, from: j.from, to: j.to }).then(function (r) {
@@ -52,7 +52,7 @@
       })(q.shift());
     }
   }
-  function want(key, text, from, to) { if (key in cache || pend[key]) return; pend[key] = 1; q.push({ key: key, text: text, from: from, to: to }); pump(); }
+  function want(key, text, from, to) { if (key in cache || pend[key]) return; pend[key] = 1; q.unshift({ key: key, text: text, from: from, to: to }); pump(); }
 
   /* ---- reading bubbles ---- */
   function textOf(el) {
