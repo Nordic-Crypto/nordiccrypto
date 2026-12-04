@@ -20,7 +20,7 @@
   function $(s, r) { return (r || document).querySelector(s); }
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } return null; }
-  function uiLang() { var l = ls('nc_lang') || (navigator.language || 'en').slice(0, 2); return LANGS.indexOf(l) > -1 ? l : 'en'; }
+  function uiLang() { try { if (window.NCI18N && LANGS.indexOf(window.NCI18N.lang) > -1) return window.NCI18N.lang; } catch (e) { } var l = ls('nc_lang') || (navigator.language || 'en').slice(0, 2); return LANGS.indexOf(l) > -1 ? l : 'en'; }
   function tok() { return (typeof getSessionToken === 'function' && getSessionToken()) || ls('session_token'); }
   function isStaff() { var ap = document.getElementById('adminPanel'); return !!(document.getElementById('agd') || (ap && ap.classList.contains('on')) || ls('nc_agent') === '1' && !document.getElementById('chatMessages')); }
   function post(a, b) {
