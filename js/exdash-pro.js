@@ -404,7 +404,7 @@
     if (window.NCAct) { window.NCAct.paint(box); return; }
     var txs = (S().txs || []).filter(function (t) { return t && t.ts; }).slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); }).slice(0, 7);
     if (!txs.length) { box.innerHTML = '<div class="dp-empty">' + ic(I.list, 26) + '<b>No transactions yet</b><span>Your deposits and trades will appear here.</span></div>'; return; }
-    var h = txs.map(function (t) {
+    var h = txs.map(function (t, __i) {
       var a = Number(t.amt) || 0, m = /(buy|sell)\s+([0-9]*\.?[0-9]+)\s+([A-Z0-9]{2,10})\s+@/i.exec(t.desc || ''), kind, icon, title = t.desc || 'Transaction', sub = '';
       if (m) { kind = m[1].toLowerCase(); icon = coinIco(m[3].toUpperCase(), '', 40); title = (kind === 'buy' ? 'Bought ' : 'Sold ') + qty(parseFloat(m[2]), m[3]) + ' ' + m[3].toUpperCase(); sub = (t.desc || '').replace(/^.*?@\s*/, '@ '); }
       else if (t.type === 'bonus') { kind = 'bonus'; icon = '<i class="dp-ti gift">' + ic(I.gift, 18) + '</i>'; }
@@ -423,8 +423,10 @@
       } else {
         amtHtml = '<span class="dp-ta3 dp-sens ' + (a >= 0 ? 'up' : 'dn') + '">' + (a >= 0 ? '+' : '−') + esc(money(Math.abs(a))) + '</span>';
       }
-      return '<div class="dp-tx"><span class="dp-tic">' + icon + '</span><span class="dp-tt"><b>' + esc(title) + '</b><em>' + esc(ago(t.ts)) + (sub ? ' · ' + esc(sub) : '') + '</em></span><span class="dp-st ' + stc + '">' + esc(t.status || 'Completed') + '</span>' + amtHtml + '</div>';
+      return '<div class="dp-tx" data-i="' + __i + '" style="cursor:pointer"><span class="dp-tic">' + icon + '</span><span class="dp-tt"><b>' + esc(title) + '</b><em>' + esc(ago(t.ts)) + (sub ? ' · ' + esc(sub) : '') + '</em></span><span class="dp-st ' + stc + '">' + esc(t.status || 'Completed') + '</span>' + amtHtml + '</div>';
     }).join('');
+    window.__dpTx = txs;
+    if (!box.__ck) { box.__ck = 1; box.addEventListener('click', function (e) { var r = e.target.closest && e.target.closest('.dp-tx[data-i]'); if (!r) return; var t = (window.__dpTx || [])[+r.getAttribute('data-i')]; if (t && typeof window.openTxDetails === 'function') window.openTxDetails(t); }); }
     if (box.__h !== h) { box.__h = h; box.innerHTML = h; }
   }
 
