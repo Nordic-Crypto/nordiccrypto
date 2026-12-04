@@ -1,3 +1,5 @@
+/* self-loading of the luxury activity block (works even if app.html has no extra <script> line) */
+(function () { try { if (window.NCAct || document.querySelector('script[data-nc-act]')) return; var a = document.createElement('script'); a.src = 'js/activity-pro.js?v=2'; a.setAttribute('data-nc-act', '1'); a.onload = function () { try { var b = document.getElementById('dpAct'); if (b && window.NCAct) window.NCAct.paint(b); } catch (e) {} }; document.head.appendChild(a); var t = document.createElement('script'); t.src = 'js/i18n-act.js?v=2'; document.head.appendChild(t); } catch (e) {} })();
 /* ============================================================
    NORDIC CRYPTO — EXCHANGE DASHBOARD PRO v1.0
    Real portfolio history, allocation donut, all holdings,
