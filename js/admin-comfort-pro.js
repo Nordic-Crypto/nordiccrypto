@@ -8,7 +8,7 @@
   'use strict';
   if (window.__acComfort) return; window.__acComfort = 1;
   var BASE = window.WORKER_LOGIN_URL || window.WORKER_URL || 'https://nordic-deposit-checker.otis-790.workers.dev';
-  var TAB_PERM = { stats: 'stats', clients: 'clients.view', verifications: 'kyc', chats: 'chat', emailChanges: 'clients.edit', withdrawals: 'withdrawals', deposits: 'deposits', deleted: 'clients.view', kycIncomplete: 'kyc', accessReq: 'kyc', taskQueue: '*' };
+  var TAB_PERM = { stats: 'stats', crm: 'clients.view', newsfeed: 'stats', clients: 'clients.view', verifications: 'kyc', chats: 'chat', emailChanges: 'clients.edit', withdrawals: 'withdrawals', deposits: 'deposits', deleted: 'clients.view', kycIncomplete: 'kyc', accessReq: 'kyc', taskQueue: '*' };
   var SV = null;                                   // staff preview: { name, email, perms }
   function $(s, r) { return (r || document).querySelector(s); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
