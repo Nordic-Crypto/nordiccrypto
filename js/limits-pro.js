@@ -158,6 +158,29 @@
     };
   }
 
+
+  /* ---------- owner switch: e-mail confirmation code for large withdrawals ---------- */
+  function otpPanel() {
+    var sec = document.querySelector('.admin-section[data-section="withdrawals"]'); if (!sec || $('nclOtp')) return;
+    var role = ''; try { role = localStorage.getItem('user_role'); } catch (e) {} if (role !== 'admin') return;
+    var box = document.createElement('div'); box.className = 'ncl-adm'; box.id = 'nclOtp';
+    box.innerHTML = '<h3>E-mail confirmation code for withdrawals</h3>' +
+      '<div style="color:#8b95a5;font-size:12px;line-height:1.5">When on, a client withdrawing at or above the amount below must enter a 6-digit code sent to their e-mail. Turn it off if codes do not arrive — withdrawals then go straight to review.</div>' +
+      '<label style="display:flex;align-items:center;gap:10px;margin:12px 0;font-weight:700;cursor:pointer"><input type="checkbox" id="nclOtpOn" style="width:18px;height:18px"><span id="nclOtpLbl">Require code</span></label>' +
+      '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label style="font-size:12px;color:#8b95a5">From amount (USD)</label><input class="ncl-in" id="nclOtpMin" type="number" min="0" step="1" style="max-width:150px" placeholder="default"></div>' +
+      '<label style="display:block;font-size:12px;color:#8b95a5;margin:12px 0 4px">Clients who never need a code (e-mails, one per line)</label><textarea class="ncl-in" id="nclOtpEx" rows="3" style="resize:vertical;width:100%" placeholder="client@example.com"></textarea>' +
+      '<div style="display:flex;gap:10px;align-items:center;margin-top:12px"><div id="nclOtpMsg" style="font-size:12px;min-height:16px"></div><button class="ncl-btn" id="nclOtpSave" style="width:auto;padding:10px 20px;margin-left:auto">Save</button></div>';
+    sec.insertBefore(box, sec.firstChild);
+    function msg(t, bad) { var m = $('nclOtpMsg'); m.textContent = t; m.style.color = bad ? '#ff6b86' : '#34d399'; }
+    function lbl() { $('nclOtpLbl').textContent = $('nclOtpOn').checked ? 'Code required' : 'Code switched OFF — clients withdraw without a code'; }
+    function fill(d) { var c = d.config; $('nclOtpOn').checked = c.on !== false; $('nclOtpMin').value = c.min || ''; $('nclOtpMin').placeholder = 'default ' + d.defaultMin; $('nclOtpEx').value = (c.exempt || []).join('\n'); lbl(); }
+    $('nclOtpOn').onchange = lbl;
+    api('getWdOtpCfg').then(function (d) { if (d && d.ok) fill(d); else msg((d && d.error) || 'Could not load', true); }).catch(function () { msg('Connection error', true); });
+    $('nclOtpSave').onclick = function () {
+      api('setWdOtpCfg', { config: { on: $('nclOtpOn').checked, min: Number($('nclOtpMin').value) || 0, exempt: $('nclOtpEx').value } }).then(function (d) { if (d && d.ok) { fill(d); msg('Saved. Applies immediately.'); } else msg((d && d.error) || 'Failed', true); }).catch(function () { msg('Connection error', true); });
+    };
+  }
+
   /* ---------- per-client limits (Admin → client drawer) ---------- */
   function drawerBtn() {
     var b = document.querySelector('.ap-dr [data-act="iban"]'); if (!b || !b.parentNode) return;
@@ -227,7 +250,7 @@
     }
     $('nlrRef').onclick = load; load();
   }
-  function tickAll() { buildActs(); adminPanel(); reqAdmin(); drawerBtn(); }
+  function tickAll() { buildActs(); adminPanel(); otpPanel(); reqAdmin(); drawerBtn(); }
   // MutationObserver -> requestAnimationFrame: runs before the next paint (no flicker) but never loops inside one task (no freeze)
   var rafL = 0;
   new MutationObserver(function (list) {
