@@ -7,14 +7,16 @@
   if (window.__acNav) return; window.__acNav = 1;
 
   var GROUPS = [
-    { id: 'work', t: 'Work', tabs: ['stats', 'taskQueue'] },
+    { id: 'work', t: 'Work', tabs: ['stats', 'crm', 'taskQueue'] },
     { id: 'clients', t: 'Clients', tabs: ['clients', 'verifications', 'accessReq', 'emailChanges', 'deleted'] },
     { id: 'money', t: 'Money', tabs: ['withdrawals', 'deposits'] },
-    { id: 'support', t: 'Support', tabs: ['chats', 'concierge', 'reviews', 'news'] },
+    { id: 'support', t: 'Support', tabs: ['chats', 'concierge', 'reviews', 'news', 'newsfeed'] },
     { id: 'platform', t: 'Platform', tabs: ['security', 'backups', 'metrics', 'system', 'team', 'myActivity'], fold: true }
   ];
   var HINT = {
     stats: 'Numbers at a glance: clients, balances, activity',
+    crm: 'Client 360: search, filters, timeline, notes and quick actions',
+    newsfeed: 'News shown to clients: check sources, hide or pin stories',
     taskQueue: 'Everything waiting for a decision, most urgent first',
     clients: 'Search clients, open a profile, adjust balances, add notes',
     verifications: 'Check identity documents (KYC) and approve or reject',
@@ -36,6 +38,8 @@
   };
   var ICON = {
     stats: '<rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/>',
+    crm: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/><path d="M18 3l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/>',
+    newsfeed: '<path d="M4 5h13a1 1 0 011 1v13H6a2 2 0 01-2-2V5z"/><path d="M18 9h2v8a2 2 0 01-2 2"/><path d="M8 9h6M8 13h6M8 16h3"/>',
     taskQueue: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
     clients: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
     verifications: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
