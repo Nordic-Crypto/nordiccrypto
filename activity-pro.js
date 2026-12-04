@@ -15,7 +15,7 @@
   var IC = {
     inn: '<path d="M17 7 7 17M7 7v10h10"/>', out: '<path d="M7 17 17 7M7 7h10v10"/>', swap: '<path d="M7 7h11l-3-3M17 17H6l3 3"/>',
     gift: '<rect x="3" y="8" width="18" height="4"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
-    chev: '<path d="m6 9 6 6 6-6"/>', copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
+    chev: '<path d="m9 6 6 6-6 6"/>', copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
     doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
     help: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/>'
   };
@@ -98,7 +98,7 @@
       var t = e.target.closest ? e.target.closest('[data-f],[data-row],[data-act]') : null; if (!t) return;
       e.stopPropagation();
       if (t.hasAttribute('data-f')) { F = t.getAttribute('data-f'); OPEN = ''; b.__h = null; paint(); return; }
-      if (t.hasAttribute('data-row')) { var k = t.getAttribute('data-row'); OPEN = OPEN === k ? '' : k; b.__h = null; paint(); return; }
+      if (t.hasAttribute('data-row')) { var k = t.getAttribute('data-row'), tx0 = byKey(k); if (tx0 && typeof window.openTxDetails === 'function') { window.openTxDetails(tx0); return; } OPEN = OPEN === k ? '' : k; b.__h = null; paint(); return; }
       var a = t.getAttribute('data-act');
       if (a === 'det') { var tx = byKey(t.getAttribute('data-k')); if (tx && window.openTxDetails) window.openTxDetails(tx); }
       else if (a === 'copy') { var r = t.getAttribute('data-ref'); try { navigator.clipboard.writeText(r).then(function () { if (window.toast) window.toast('Copied'); }); } catch (x) {} }
