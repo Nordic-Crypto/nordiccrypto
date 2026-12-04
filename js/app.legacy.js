@@ -4605,18 +4605,18 @@ async function loadAdminWithdrawals() {
   var listEl = document.getElementById('adminWithdrawalsList');
   var countEl = document.getElementById('adminWithdrawalsCount');
   if (!listEl) return;
-  listEl.innerHTML = '<div class="admin-empty">Loading...</div>';
-  if (countEl) countEl.textContent = 'Loading...';
+  if (!listEl.__h) ncPut(listEl, '<div class="admin-empty">Loading...</div>');
+  if (countEl && !countEl.textContent) countEl.textContent = 'Loading...';
 
   try {
     var token = getSessionToken();
-    if (!token) { listEl.innerHTML = '<div class="admin-empty">No token</div>'; return; }
+    if (!token) { ncPut(listEl, '<div class="admin-empty">No token</div>'); return; }
     var res = await fetch(WORKER_URL + '?action=listUsers', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ token })
     });
     var data = await res.json();
-    if (!data.ok || !data.users) { listEl.innerHTML = '<div class="admin-empty">Failed</div>'; return; }
+    if (!data.ok || !data.users) { ncPut(listEl, '<div class="admin-empty">Failed</div>'); return; }
 
     var allWd = [];
     for (var i = 0; i < data.users.length; i++) {
@@ -4639,12 +4639,12 @@ async function loadAdminWithdrawals() {
     var pending = allWd.filter(function (w) { return w.status === 'pending'; }).length;
     if (countEl) countEl.textContent = pending + ' pending • ' + allWd.length + ' total';
 
-    if (!allWd.length) { listEl.innerHTML = '<div class="admin-empty">No withdrawal requests</div>'; return; }
+    if (!allWd.length) { ncPut(listEl, '<div class="admin-empty">No withdrawal requests</div>'); return; }
 
     var html = '';
     for (var k = 0; k < allWd.length; k++) html += renderAdminWithdrawalCard(allWd[k]);
-    listEl.innerHTML = html;
-  } catch (e) { listEl.innerHTML = '<div class="admin-empty">Error: ' + escapeHtml(e.message) + '</div>'; }
+    ncPut(listEl, html);
+  } catch (e) { ncPut(listEl, '<div class="admin-empty">Error: ' + escapeHtml(e.message) + '</div>'); }
 }
 
 function renderAdminWithdrawalCard(w) {
@@ -5087,22 +5087,25 @@ function initAdminPanel() {
   };
 }
 
+/* writes the list only when it really changed: periodic refreshes no longer blank the list (no flicker) */
+function ncPut(el, html) { if (!el || el.__h === html) return; el.__h = html; el.innerHTML = html; }
+
 /* ═══════════════════ ADMIN: PENDING DEPOSITS ═══════════════════ */
 async function loadAdminPendingDeposits() {
   var box = document.getElementById('adminPendingDepositsList');
   if (!box) return;
-  box.innerHTML = '<div class="admin-empty">Loading...</div>';
+  if (!box.__h) ncPut(box, '<div class="admin-empty">Loading...</div>');
 
   try {
     var token = getSessionToken();
-    if (!token) { box.innerHTML = '<div class="admin-empty">No token</div>'; return; }
+    if (!token) { ncPut(box, '<div class="admin-empty">No token</div>'); return; }
 
     var r = await fetch(WORKER_URL + '?action=listPendingDeposits', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ token })
     });
     var data = await r.json();
-    if (!data.ok) { box.innerHTML = '<div class="admin-empty">Error: ' + escapeHtml(data.error || 'Failed') + '</div>'; return; }
+    if (!data.ok) { ncPut(box, '<div class="admin-empty">Error: ' + escapeHtml(data.error || 'Failed') + '</div>'); return; }
 
     var list = data.deposits || [];
     var badge = document.getElementById('navDepositsCount');
@@ -5112,7 +5115,7 @@ async function loadAdminPendingDeposits() {
     }
 
     if (!list.length) {
-      box.innerHTML = '<div class="admin-empty"><div style="font-size:2.5rem;opacity:.4;margin-bottom:12px">📭</div><div>No pending deposits</div></div>';
+      ncPut(box, '<div class="admin-empty"><div style="font-size:2.5rem;opacity:.4;margin-bottom:12px">📭</div><div>No pending deposits</div></div>');
       return;
     }
 
@@ -5139,9 +5142,9 @@ async function loadAdminPendingDeposits() {
         '</div>' +
         '</div>';
     });
-    box.innerHTML = html;
+    ncPut(box, html);
   } catch (e) {
-    box.innerHTML = '<div class="admin-empty">Error: ' + escapeHtml(e.message) + '</div>';
+    ncPut(box, '<div class="admin-empty">Error: ' + escapeHtml(e.message) + '</div>');
   }
 }
 
@@ -5225,7 +5228,7 @@ window.showAdminTab = showAdminTab;
 async function loadAdminChats() {
   var box = document.getElementById('adminChatsList');
   if (!box) return;
-  box.innerHTML = '<div class="admin-empty">Loading chats...</div>';
+  if (!box.__h) ncPut(box, '<div class="admin-empty">Loading chats...</div>');
   try {
     var token = getSessionToken();
     var r = await fetch(WORKER_URL + '?action=listUsers', {
@@ -5233,7 +5236,7 @@ async function loadAdminChats() {
       body: JSON.stringify({ token })
     });
     var d = await r.json();
-    if (!d.ok || !d.users) { box.innerHTML = '<div class="admin-empty">Failed</div>'; return; }
+    if (!d.ok || !d.users) { ncPut(box, '<div class="admin-empty">Failed</div>'); return; }
     var chats = [];
     for (var i = 0; i < d.users.length; i++) {
       var u = d.users[i];
@@ -5252,7 +5255,7 @@ async function loadAdminChats() {
       } catch (e) {}
     }
     chats.sort(function (a, b) { return b.lastTs - a.lastTs; });
-    if (!chats.length) { box.innerHTML = '<div class="admin-empty">No chats yet</div>'; return; }
+    if (!chats.length) { ncPut(box, '<div class="admin-empty">No chats yet</div>'); return; }
     var html = '';
     chats.forEach(function (c) {
       var safeEmail = String(c.email);
@@ -5266,8 +5269,8 @@ async function loadAdminChats() {
         '<div style="color:#8b95a5;font-size:11px;">' + new Date(c.lastTs).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '</div>' +
         '</div>';
     });
-    box.innerHTML = html;
-  } catch (e) { box.innerHTML = '<div class="admin-empty">Error</div>'; }
+    ncPut(box, html);
+  } catch (e) { ncPut(box, '<div class="admin-empty">Error</div>'); }
 }
 window.loadAdminChats = loadAdminChats;
 
