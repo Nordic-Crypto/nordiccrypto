@@ -38,7 +38,7 @@
   function clientOn() { return ls('nc_tr_client') === '1'; }
 
   /* ---- translation engine (cache + small queue) ---- */
-  var cache = {}, pend = {}, q = [], run = 0, warned = false;
+  var cache = {}, pend = {}, q = [], run = 0, warned = false, errTxt = '';
   try { cache = JSON.parse(sessionStorage.getItem('nc_tr_cache') || '{}'); } catch (e) { }
   function save() { try { var k = Object.keys(cache); if (k.length > 300) k.slice(0, 100).forEach(function (x) { delete cache[x]; }); sessionStorage.setItem('nc_tr_cache', JSON.stringify(cache)); } catch (e) { } }
   function pump() {
@@ -46,9 +46,9 @@
       (function (j) {
         run++;
         post('translateText', { text: j.text, from: j.from, to: j.to }).then(function (r) {
-          if (r && r.ok) cache[j.key] = r.same ? '' : r.text;
-          else { cache[j.key] = ''; if (!warned) { warned = true; toast(isStaff() ? (r && r.code === 'no_ai' ? 'Translation is not set up on the server yet (Workers AI binding "AI").' : 'Translation is not available right now.') : (CT[uiLang()] ? 'Translation is not available right now.' : '')); if (!isStaff()) { ls('nc_tr_client', '0'); redrawBars(); } } }
-        }).catch(function () { cache[j.key] = ''; }).then(function () { run--; delete pend[j.key]; save(); pump(); sched(); });
+          if (r && r.ok) { cache[j.key] = r.same ? '' : r.text; if (errTxt) { errTxt = ''; redrawBars(); } }
+          else { cache[j.key] = ''; errTxt = isStaff() ? (r && r.code === 'no_ai' ? 'Translation is not set up on the server: add a Workers AI binding named AI in Cloudflare and deploy.' : /unknown|not found|not available for/i.test(String(r && r.error)) ? 'The server does not have translation yet: update worker.js in Cloudflare and deploy.' : 'Translation failed: ' + String((r && r.error) || 'no answer')) : ''; redrawBars(); if (!warned) { warned = true; toast(isStaff() ? (r && r.code === 'no_ai' ? 'Translation is not set up on the server yet (Workers AI binding "AI").' : 'Translation is not available right now.') : (CT[uiLang()] ? 'Translation is not available right now.' : '')); if (!isStaff()) { ls('nc_tr_client', '0'); redrawBars(); } } }
+        }).catch(function () { cache[j.key] = ''; errTxt = isStaff() ? 'Translation failed: no connection to the server.' : ''; redrawBars(); }).then(function () { run--; delete pend[j.key]; save(); pump(); sched(); });
       })(q.shift());
     }
   }
@@ -117,7 +117,7 @@
       var opts = function (sel, no) { return Object.keys(NAMES).filter(function (k) { return !(no && k === 'ru'); }).map(function (k) { return '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + NAMES[k] + '</option>'; }).join(''); };
       h = '<label class="nctr-sw"><input type="checkbox" data-nctr="s"' + (p.on ? ' checked' : '') + '><i></i></label><div class="nctr-t"><b>🌐 Translate client messages' + (seen ? '' : ' <em>NEW</em>') + '</b>' +
         '<small>' + (p.on ? 'to <select data-nctr="to">' + opts(p.lang) + '</select> · client writes in <select data-nctr="from"><option value="">auto</option>' + opts(p.from || '', true) + '</select>' : 'Read clients in your own language. The client never sees your language.') + '</small></div>' +
-        (cp.on ? '<span class="nctr-cl" title="This client turned on translation for your replies">Client reads your replies in ' + esc(NAMES[cp.lang] || 'their language') + ' — keep sentences short and clear</span>' : '');
+        (errTxt && p.on ? '<span class="nctr-cl nctr-er">' + esc(errTxt) + '</span>' : '') + (cp.on ? '<span class="nctr-cl" title="This client turned on translation for your replies">Client reads your replies in ' + esc(NAMES[cp.lang] || 'their language') + ' — keep sentences short and clear</span>' : '');
     }
     b.innerHTML = h;
   }
@@ -169,7 +169,7 @@
     '.nctr-t select{background:rgba(255,255,255,.08);color:inherit;border:1px solid rgba(128,140,160,.35);border-radius:7px;padding:2px 4px;font-size:12px;max-width:110px}' +
     '.nctr-t select option{color:#0f1b2d;background:#fff}' +
     '.nctr-cl{flex-basis:100%;background:rgba(14,159,122,.15);border-radius:8px;padding:5px 9px;font-weight:600;color:#0e9f7a}' +
-    '.nctr-sw{position:relative;width:38px;height:22px;flex:none;cursor:pointer}.nctr-sw input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}' +
+    '.nctr-er{background:rgba(239,68,68,.18)!important;color:#fca5a5!important}.nctr-sw{position:relative;width:38px;height:22px;flex:none;cursor:pointer}.nctr-sw input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}' +
     '.nctr-sw i{position:absolute;inset:0;border-radius:99px;background:rgba(128,140,160,.45);transition:.18s}.nctr-sw i:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.3)}' +
     '.nctr-sw input:checked+i{background:#0e9f7a}.nctr-sw input:checked+i:after{transform:translateX(16px)}' +
     '.nctr{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(128,140,160,.45);font-size:.92em;opacity:.95;white-space:pre-wrap;overflow-wrap:anywhere}' +
