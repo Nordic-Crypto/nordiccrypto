@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <script src="js/cg-proxy.js?v=1"></script>
+<script>/* staff-only scripts are not downloaded for ordinary clients (faster start) */(function(){var a=false;try{a=localStorage.getItem('user_role')==='admin'}catch(e){}window.__ncIsAdm=a;window.__ncA=function(s){if(window.__ncIsAdm){document.write('<script src="'+s+'"><\/script>')}};window.addEventListener('nc:auth:login',function(){try{if(!window.__ncIsAdm&&localStorage.getItem('user_role')==='admin')location.reload()}catch(e){}})})()</script>
 <script>try{if(localStorage.getItem('nc_agent')==='1'&&localStorage.getItem('user_role')==='admin'&&localStorage.getItem('session_token')){document.documentElement.classList.add('agd-pre');var _s=document.createElement('style');_s.id='agdPre';_s.textContent='html.agd-pre #adminPanel{display:none!important}html.agd-pre body::before{content:"";position:fixed;inset:0;z-index:100030;background:#0a0e14}';document.head.appendChild(_s)}}catch(e){}</script>
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>/* anti-clickjacking */if(window.top!==window.self){try{window.top.location=window.location.href}catch(e){document.documentElement.style.display='none'}}</script>
@@ -6248,7 +6249,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
 <!-- 1. Монолит: state + auth + render + admin + exchange -->
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>  
-<script src="js/admin-fixes.js?v=1"></script>
+<script>__ncA("js/admin-fixes.js?v=1")</script>
 <script src="js/app.legacy.js?v=20261204e"></script>
 <script src="js/exdash-pro.js?v=20261204a"></script>
 <script src="js/activity-pro.js?v=1"></script>
@@ -6264,11 +6265,11 @@ document.addEventListener('DOMContentLoaded', function(){
 <script src="js/chat-fix.js?v=20261204"></script>
 <script src="js/chat-pro.js?v=20261118"></script>
 <script src="js/device-pro.js?v=20261129mint1"></script>
-<script src="js/admin-security.js?v=20261118mint1"></script>
-<script src="js/admin-backup.js?v=20261119mint1"></script>
-<script src="js/admin-metrics.js?v=20261120mint1"></script>
+<script>__ncA("js/admin-security.js?v=20261118mint1")</script>
+<script>__ncA("js/admin-backup.js?v=20261119mint1")</script>
+<script>__ncA("js/admin-metrics.js?v=20261120mint1")</script>
 <script src="js/client-security.js?v=20261126fx7"></script>
-<script src="js/admin-reviews.js?v=5mint1"></script>
+<script>__ncA("js/admin-reviews.js?v=5mint1")</script>
 <script>
 /* auto-update: when a newer build of this page is deployed, open tabs pick it up (silently if the tab was in the background, otherwise via a small banner) */
 (function(){
@@ -7248,11 +7249,11 @@ document.addEventListener('DOMContentLoaded', function() {
   window._ncHidePreloader = hidePreloader;
 })();
 </script>
-<script src="js/admin-pro.js?v=15"></script>
-<script src="js/admin-extra.js?v=2mint1"></script>
+<script>__ncA("js/admin-pro.js?v=15")</script>
+<script>__ncA("js/admin-extra.js?v=2mint1")</script>
 <script src="js/client-pro.js?v=2"></script>
 <script src="js/kyc-pro.js?v=5"></script>
-<script src="js/admin-team.js?v=2mint1"></script>
+<script>__ncA("js/admin-team.js?v=2mint1")</script>
 <script src="js/news-pro.js?v=5mint1"></script>
 <script src="js/statement-pro.js?v=4mint1"></script>
 <script src="js/cards-pro.js?v=4"></script>
@@ -7266,9 +7267,9 @@ document.addEventListener('DOMContentLoaded', function() {
 <script src="js/deposit-pro.js?v=5"></script>
 <script src="js/swap-pro.js?v=3fix1"></script>
 <script src="js/access-pro.js?v=1mint1"></script>
-<script src="js/access-admin.js?v=1mint1"></script>
-<script src="js/admin-queue.js?v=1mint1"></script>
-<script src="js/admin-notes.js?v=1mint1"></script>
+<script>__ncA("js/access-admin.js?v=1mint1")</script>
+<script>__ncA("js/admin-queue.js?v=1mint1")</script>
+<script>__ncA("js/admin-notes.js?v=1mint1")</script>
 <script src="admin-crypto.js?v=2"></script>
 <script src="js/wd-status.js?v=3mint1"></script>
 <script src="js/receipt-pro.js?v=4"></script>
@@ -7276,7 +7277,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <script src="js/sound-pro.js?v=2"></script>
 <script src="js/coins-pro.js?v=4"></script>
 <script src="js/deposit-v5.js?v=13"></script>
-<script src="js/admin-iban.js?v=2"></script>
+<script>__ncA("js/admin-iban.js?v=2")</script>
 <script src="js/flows-v5.js?v=2"></script>
 <script src="js/account-v5.js?v=4"></script>
 <!-- WalletConnect (mobile Trust/Exodus by QR). Paste a free project id from https://cloud.reown.com to enable; leave '' to keep it off. -->
@@ -7297,7 +7298,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <script src="js/avatar-pro.js?v=3mint1"></script>
 <script src="js/withdraw-crypto.js?v=6"></script>
 <script src="js/ca-au-pay.js?v=2"></script>
-<script src="js/admin-avatars.js?v=2"></script>
+<script>__ncA("js/admin-avatars.js?v=2")</script>
 <script src="js/i18n-extra.js?v=2"></script>
 <script src="js/i18n-pro.js?v=20261117"></script>
 <script src="js/i18n-act.js?v=1"></script>
@@ -7307,16 +7308,16 @@ document.addEventListener('DOMContentLoaded', function() {
 <script src="order-pro.js?v=2mint1"></script>
 <script src="js/explore-pro.js?v=2"></script>
 <script src="js/pages-pro.js?v=6mint1"></script>
-<script src="js/admin-concierge.js?v=1mint1"></script>
+<script>__ncA("js/admin-concierge.js?v=1mint1")</script>
 <script src="js/support-msg-pro.js?v=4mint1"></script>
 <script src="js/wd-otp.js?v=1mint1"></script>
-<script src="js/admin-ip.js?v=2mint1"></script>
-<script src="js/admin-nav-pro.js?v=3"></script>
-<script src="js/crm-hub.js?v=1"></script>
-<script src="js/admin-comfort-pro.js?v=1mint1"></script>
-<script src="js/receipt-sender-admin.js?v=1mint1"></script>
-<script src="js/agent-admin.js?v=2mint1"></script>
-<script src="js/agent-desk.js?v=10"></script>
+<script>__ncA("js/admin-ip.js?v=2mint1")</script>
+<script>__ncA("js/admin-nav-pro.js?v=3")</script>
+<script>__ncA("js/crm-hub.js?v=1")</script>
+<script>__ncA("js/admin-comfort-pro.js?v=1mint1")</script>
+<script>__ncA("js/receipt-sender-admin.js?v=1mint1")</script>
+<script>__ncA("js/agent-admin.js?v=2mint1")</script>
+<script>__ncA("js/agent-desk.js?v=10")</script>
 <script src="js/holiday-pro.js?v=19"></script>
 <script src="js/holiday-fx.js?v=4mint1"></script>
 <script src="js/chat-live.js?v=2mint1"></script>
@@ -7600,9 +7601,9 @@ body.np-adm #notifPanel{z-index:4700!important}body.np-adm #notifOverlay{z-index
 <script src="js/chat-docs-pro.js?v=6"></script>
 <script src="js/chat-translate.js?v=8"></script>
 <script src="js/news-client.js?v=4"></script>
-<script src="js/news-admin.js?v=1"></script>
-<script src="js/agent-extras.js?v=3"></script>
+<script>__ncA("js/news-admin.js?v=1")</script>
+<script>__ncA("js/agent-extras.js?v=3")</script>
 <script src="js/nordic-share.js?v=1"></script>
-<script src="js/admin-chats-inline.js?v=1"></script>
+<script>__ncA("js/admin-chats-inline.js?v=1")</script>
 </body>
 </html>
