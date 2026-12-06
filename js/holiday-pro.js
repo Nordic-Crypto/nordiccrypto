@@ -48,7 +48,8 @@
   function pillHtml() { var pt = pillTxt(); return '<span class="hp1">🎄</span><b>' + pt[0] + '</b><span class="hp2">' + pt[1] + '</span>'; }
   function active() { if (CFG.mode === 'off') return false; return CFG.mode === 'on' || inSeason(new Date()); }
   function isLanding() { return !!$('header.hero'); }
-  function isStaffView() { return !!($('#agd') || ($('#adminPanel') && $('#adminPanel').getClientRects().length)); }
+  var __sv = 0, __svT = 0;
+  function isStaffView() { var n = Date.now(); if (n - __svT < 800) return __sv; __svT = n; __sv = !!($('#agd') || ($('#adminPanel') && $('#adminPanel').getClientRects().length)); return __sv; }
   function allowedHere() { return isStaffView() ? CFG.staff !== false : CFG.clients !== false; }
   function userOff() { return LS.get('nc_hol_off') === '1'; }
   function reduced() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
