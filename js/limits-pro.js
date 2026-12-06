@@ -181,6 +181,44 @@
     };
   }
 
+
+  /* ---------- owner: block registrations from chosen countries (by IP) ---------- */
+  var GEO_NAMES = null;
+  function geoNames() {
+    if (GEO_NAMES) return GEO_NAMES; GEO_NAMES = [];
+    try { var dn = new Intl.DisplayNames(['en'], { type: 'region' }), A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'; for (var i = 0; i < 26; i++) for (var j = 0; j < 26; j++) { var c = A[i] + A[j], n = ''; try { n = dn.of(c); } catch (e) {} if (n && n !== c && !/Unknown Region/i.test(n)) GEO_NAMES.push([c, n]); } var seenN = {}; GEO_NAMES = GEO_NAMES.filter(function (x) { if (seenN[x[1]] || /^(AC|CP|DG|EA|IC|TA|XK|EU|UN|QO|ZZ|DY|FX|NT|SU|TP|YU|ZR|BU|CS|NH|VD)$/.test(x[0]) && x[0] !== 'XK') return false; seenN[x[1]] = 1; return true; }); GEO_NAMES.sort(function (a, b) { return a[1] < b[1] ? -1 : 1; }); } catch (e) {}
+    return GEO_NAMES;
+  }
+  function geoPanel() {
+    var sec = document.querySelector('.admin-section[data-section="clients"]'); if (!sec || $('nclGeo') || !sec.querySelector('#apClientBar')) return;
+    var role = ''; try { role = localStorage.getItem('user_role'); } catch (e) {} if (role !== 'admin') return;
+    var box = document.createElement('div'); box.className = 'ncl-adm'; box.id = 'nclGeo';
+    box.innerHTML = '<h3>Registration blocked by country</h3><div style="color:#8b95a5;font-size:12px;line-height:1.5">People whose IP address is in a ticked country cannot create an account. They see: “Registration is not available in your country yet.” Existing clients are not affected.</div>' +
+      '<label style="display:flex;align-items:center;gap:10px;margin:12px 0 8px;font-weight:700;cursor:pointer"><input type="checkbox" id="nclGeoOn" style="width:18px;height:18px"><span id="nclGeoLbl">Blocking enabled</span></label>' +
+      '<div id="nclGeoSel" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;min-height:6px"></div>' +
+      '<input class="ncl-in" id="nclGeoQ" placeholder="Search country…" style="width:100%">' +
+      '<div id="nclGeoList" style="max-height:220px;overflow:auto;margin-top:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 10px;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px"></div>' +
+      '<div style="display:flex;gap:10px;align-items:center;margin-top:12px"><div id="nclGeoMsg" style="font-size:12px;min-height:16px"></div><button class="ncl-btn" id="nclGeoSave" style="width:auto;padding:10px 20px;margin-left:auto">Save</button></div>';
+    sec.insertBefore(box, sec.firstChild);
+    var sel = {}, names = geoNames(), mine = '';
+    function msg(t, bad) { var m = $('nclGeoMsg'); m.textContent = t; m.style.color = bad ? '#ff6b86' : '#34d399'; }
+    function nm(c) { for (var i = 0; i < names.length; i++) if (names[i][0] === c) return names[i][1]; return c; }
+    function draw() {
+      var q = ($('nclGeoQ').value || '').toLowerCase();
+      $('nclGeoList').innerHTML = names.filter(function (x) { return !q || x[1].toLowerCase().indexOf(q) >= 0 || x[0].toLowerCase() === q; }).map(function (x) {
+        return '<label style="display:flex;gap:8px;align-items:center;padding:4px 6px;border-radius:8px;cursor:pointer;font-size:13px"><input type="checkbox" data-c="' + x[0] + '"' + (sel[x[0]] ? ' checked' : '') + '><span style="font:700 10px ui-monospace,monospace;color:#8b95a5;min-width:20px">' + x[0] + '</span><span>' + x[1] + '</span></label>';
+      }).join('') || '<div style="color:#8b95a5;padding:8px">No match</div>';
+      var keys = Object.keys(sel); $('nclGeoSel').innerHTML = keys.length ? keys.map(function (c) { return '<button type="button" data-x="' + c + '" style="border:1px solid rgba(255,107,134,.4);background:rgba(255,107,134,.1);color:#ff8da0;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer">' + nm(c) + ' ✕</button>'; }).join('') : '<span style="color:#8b95a5;font-size:12px">No countries blocked</span>';
+      $('nclGeoLbl').textContent = $('nclGeoOn').checked ? 'Blocking enabled' : 'Blocking switched OFF';
+    }
+    box.addEventListener('change', function (e) { var c = e.target.getAttribute && e.target.getAttribute('data-c'); if (c) { if (e.target.checked) { if (c === mine && !confirm('This is the country you are in now. Block it anyway?')) { e.target.checked = false; return; } sel[c] = 1; } else delete sel[c]; draw(); } else if (e.target.id === 'nclGeoOn') draw(); });
+    box.addEventListener('click', function (e) { var x = e.target.getAttribute && e.target.getAttribute('data-x'); if (x) { delete sel[x]; draw(); } });
+    $('nclGeoQ').oninput = draw;
+    function fill(d) { sel = {}; (d.config.codes || []).forEach(function (c) { sel[c] = 1; }); mine = d.myCountry || ''; $('nclGeoOn').checked = d.config.on !== false; draw(); }
+    api('getGeoCfg').then(function (d) { if (d && d.ok) fill(d); else msg((d && d.error) || 'Could not load', true); }).catch(function () { msg('Connection error', true); });
+    $('nclGeoSave').onclick = function () { api('setGeoCfg', { config: { on: $('nclGeoOn').checked, codes: Object.keys(sel) } }).then(function (d) { if (d && d.ok) { fill(d); msg('Saved. Applies immediately.'); } else msg((d && d.error) || 'Failed', true); }).catch(function () { msg('Connection error', true); }); };
+  }
+
   /* ---------- per-client limits (Admin → client drawer) ---------- */
   function drawerBtn() {
     var b = document.querySelector('.ap-dr [data-act="iban"]'); if (!b || !b.parentNode) return;
@@ -250,7 +288,7 @@
     }
     $('nlrRef').onclick = load; load();
   }
-  function tickAll() { buildActs(); adminPanel(); otpPanel(); reqAdmin(); drawerBtn(); }
+  function tickAll() { buildActs(); adminPanel(); otpPanel(); geoPanel(); reqAdmin(); drawerBtn(); }
   // MutationObserver -> requestAnimationFrame: runs before the next paint (no flicker) but never loops inside one task (no freeze)
   var rafL = 0;
   new MutationObserver(function (list) {
