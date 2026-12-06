@@ -10,6 +10,7 @@
 (function () {
   'use strict';
   if (window.__kpLoaded) return; window.__kpLoaded = true;
+  try { var __kf = document.createElement('script'); __kf.src = 'js/kyc-flow-pro.js?v=1'; document.head.appendChild(__kf); } catch (e) { }
 
   function $(id) { return document.getElementById(id); }
   var MAX_BYTES = 15 * 1024 * 1024, MAX_SIDE = 2000, MIN_W = 700;
@@ -233,8 +234,8 @@
     var old = $('kpCele'); if (old) old.remove();
     var bank = type !== 'exchange', o = document.createElement('div'); o.id = 'kpCele'; o.className = 'kp-cele';
     o.innerHTML = '<div class="kp-cele-box"><div class="kp-ring"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M14 27l8 8 16-17"/></svg></div>' +
-      '<h2>You are verified!</h2><p>' + (bank ? 'Your <b>Banking</b> account is ready: card, IBAN and crypto in one place.' : 'Your <b>Exchange</b> account is ready: deposit and trade crypto instantly.') + '</p>' +
-      '<button type="button" class="btn b1" id="kpCeleGo">' + (bank ? 'Open my account' : 'Start trading') + '</button></div>';
+      '<div class="kf-badge"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Verified</div><h2>You are verified!</h2><p>' + (bank ? 'Your <b>Banking</b> account is ready: card, IBAN and crypto in one place.' : 'Your <b>Exchange</b> account is ready: deposit and trade crypto instantly.') + '</p>' +
+      '<ul class="kf-list">' + ['Identity confirmed', 'Documents approved', 'Account activated'].map(function (t, i) { var K = window.NCKF; return '<li style="animation-delay:' + (0.5 + i * 0.25) + 's"><span class="kf-dot">' + (K ? K.ic(K.CHK, 14) : '\u2713') + '</span><span>' + (K ? K.T(t) : t) + '</span></li>'; }).join('') + '</ul>' + '<button type="button" class="btn b1" id="kpCeleGo">' + (bank ? 'Open my account' : 'Start trading') + '</button></div>';
     for (var i = 0; i < 26; i++) { var c = document.createElement('i'); c.style.cssText = 'left:' + (Math.random() * 100) + '%;background:' + ['#7df3c8', '#9b8cff', '#47dcff', '#fbbf24', '#f472b6'][i % 5] + ';animation-delay:' + (Math.random() * .6) + 's;animation-duration:' + (1.6 + Math.random() * 1.4) + 's'; o.appendChild(c); }
     document.body.appendChild(o);
     var go = function () { if (!o.parentNode) return; o.classList.add('out'); setTimeout(function () { o.remove(); }, 350); done(); };
