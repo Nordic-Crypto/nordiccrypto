@@ -154,6 +154,6 @@
   new MutationObserver(function () { if (document.querySelector('.sw-ov')) enhanceSwap(); }).observe(document.body, { childList: true });
   var wm = null;
   function watchWd() { var m = $('withdrawModal'); if (!m || wm) return; wm = new MutationObserver(function () { if (m.classList.contains('on') || getComputedStyle(m).display !== 'none') enhance(); }); wm.observe(m, { attributes: true, attributeFilter: ['class', 'style'], childList: true, subtree: true }); }
-  setInterval(function () { watchWd(); var m = $('withdrawModal'); if (m && getComputedStyle(m).display !== 'none') enhance(); }, 400);
+  setInterval(function () { watchWd(); var m = $('withdrawModal'); if (m && getComputedStyle(m).display !== 'none') enhance(); }, 1000);
   window.addEventListener('nc-lang', function () { var l = document.querySelector('#withdrawModal .wv-l'); if (l) l.textContent = T('amount'); var s = document.querySelector('#withdrawModal .wv-sec'); if (s) s.textContent = T('sendTo'); var mo = document.querySelector('#withdrawModal .wv-more span'); if (mo) mo.textContent = T('more'); var sf = document.querySelector('#withdrawModal .wv-safe span'); if (sf) sf.textContent = T('safe'); });
 })();
