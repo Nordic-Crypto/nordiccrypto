@@ -1,0 +1,56 @@
+/* NordicCrypto — cookie consent (accept all / reject / customise), 8 languages, remembers choice 12 months */
+(function () {
+  'use strict';
+  if (window.NCConsent) return;
+  var KEY = 'nc_consent', d = document;
+  var T = {
+    en: { t: 'Your privacy, your choice', p: 'We use essential cookies to keep the site secure and working. With your permission we also use preference and analytics cookies to improve your experience.', all: 'Accept all', rej: 'Reject non-essential', cus: 'Customise', save: 'Save choices', more: 'Cookie Policy', nec: 'Essential', necd: 'Sign-in, security and fraud prevention. Always on.', pre: 'Preferences', pred: 'Remember language and theme.', ana: 'Analytics', anad: 'Anonymous statistics to improve the site.', st: 'Cookie settings' },
+    da: { t: 'Dit privatliv, dit valg', p: 'Vi bruger nødvendige cookies til at holde siden sikker og funktionel. Med din tilladelse bruger vi også præference- og analysecookies.', all: 'Acceptér alle', rej: 'Afvis ikke-nødvendige', cus: 'Tilpas', save: 'Gem valg', more: 'Cookiepolitik', nec: 'Nødvendige', necd: 'Login, sikkerhed og svindelforebyggelse. Altid aktiv.', pre: 'Præferencer', pred: 'Husk sprog og tema.', ana: 'Analyse', anad: 'Anonym statistik til at forbedre siden.', st: 'Cookieindstillinger' },
+    fi: { t: 'Yksityisyytesi, valintasi', p: 'Käytämme välttämättömiä evästeitä sivuston turvallisuuteen ja toimivuuteen. Luvallasi käytämme myös asetus- ja analytiikkaevästeitä.', all: 'Hyväksy kaikki', rej: 'Hylkää ei-välttämättömät', cus: 'Mukauta', save: 'Tallenna valinnat', more: 'Evästekäytäntö', nec: 'Välttämättömät', necd: 'Kirjautuminen, turvallisuus ja petosten esto. Aina päällä.', pre: 'Asetukset', pred: 'Muista kieli ja teema.', ana: 'Analytiikka', anad: 'Anonyymi tilasto sivuston parantamiseksi.', st: 'Evästeasetukset' },
+    es: { t: 'Tu privacidad, tu decisión', p: 'Usamos cookies esenciales para mantener el sitio seguro y funcionando. Con tu permiso, también usamos cookies de preferencias y analítica.', all: 'Aceptar todas', rej: 'Rechazar no esenciales', cus: 'Personalizar', save: 'Guardar elecciones', more: 'Política de cookies', nec: 'Esenciales', necd: 'Inicio de sesión, seguridad y prevención del fraude. Siempre activas.', pre: 'Preferencias', pred: 'Recordar idioma y tema.', ana: 'Analítica', anad: 'Estadísticas anónimas para mejorar el sitio.', st: 'Ajustes de cookies' },
+    no: { t: 'Ditt personvern, ditt valg', p: 'Vi bruker nødvendige informasjonskapsler for å holde nettstedet trygt og i drift. Med ditt samtykke bruker vi også preferanse- og analysekapsler.', all: 'Godta alle', rej: 'Avvis ikke-nødvendige', cus: 'Tilpass', save: 'Lagre valg', more: 'Retningslinjer for informasjonskapsler', nec: 'Nødvendige', necd: 'Innlogging, sikkerhet og svindelforebygging. Alltid på.', pre: 'Preferanser', pred: 'Husk språk og tema.', ana: 'Analyse', anad: 'Anonym statistikk for å forbedre nettstedet.', st: 'Innstillinger for kapsler' },
+    sv: { t: 'Din integritet, ditt val', p: 'Vi använder nödvändiga cookies för att hålla webbplatsen säker och fungerande. Med ditt tillstånd använder vi även preferens- och analyscookies.', all: 'Godkänn alla', rej: 'Avvisa icke-nödvändiga', cus: 'Anpassa', save: 'Spara val', more: 'Cookiepolicy', nec: 'Nödvändiga', necd: 'Inloggning, säkerhet och bedrägeriskydd. Alltid på.', pre: 'Preferenser', pred: 'Kom ihåg språk och tema.', ana: 'Analys', anad: 'Anonym statistik för att förbättra webbplatsen.', st: 'Cookie-inställningar' },
+    fr: { t: 'Votre vie privée, votre choix', p: 'Nous utilisons des cookies essentiels pour assurer la sécurité et le bon fonctionnement du site. Avec votre accord, nous utilisons aussi des cookies de préférences et d’analyse.', all: 'Tout accepter', rej: 'Refuser les non essentiels', cus: 'Personnaliser', save: 'Enregistrer', more: 'Politique de cookies', nec: 'Essentiels', necd: 'Connexion, sécurité et lutte contre la fraude. Toujours actifs.', pre: 'Préférences', pred: 'Mémoriser langue et thème.', ana: 'Analyse', anad: 'Statistiques anonymes pour améliorer le site.', st: 'Paramètres des cookies' },
+    de: { t: 'Ihre Privatsphäre, Ihre Wahl', p: 'Wir verwenden notwendige Cookies, um die Website sicher und funktionsfähig zu halten. Mit Ihrer Zustimmung nutzen wir außerdem Präferenz- und Analyse-Cookies.', all: 'Alle akzeptieren', rej: 'Nicht notwendige ablehnen', cus: 'Anpassen', save: 'Auswahl speichern', more: 'Cookie-Richtlinie', nec: 'Notwendig', necd: 'Anmeldung, Sicherheit und Betrugsprävention. Immer aktiv.', pre: 'Präferenzen', pred: 'Sprache und Design merken.', ana: 'Analyse', anad: 'Anonyme Statistiken zur Verbesserung der Website.', st: 'Cookie-Einstellungen' }
+  };
+  function lang() { var l = 'en'; try { l = (window.NCI18N && NCI18N.lang) || localStorage.getItem('nc_lang') || (document.documentElement.lang || 'en'); } catch (e) {} l = String(l).slice(0, 2).toLowerCase(); return T[l] ? l : 'en'; }
+  function get() { try { var v = JSON.parse(localStorage.getItem(KEY)); if (v && v.ts && Date.now() - v.ts < 365 * 864e5) return v; } catch (e) {} return null; }
+  function put(pre, ana) { var v = { v: 1, nec: true, pre: !!pre, ana: !!ana, ts: Date.now() }; try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} try { window.dispatchEvent(new CustomEvent('nc-consent', { detail: v })); } catch (e) {} return v; }
+  var css = '.nkw{position:fixed;left:50%;bottom:14px;transform:translate(-50%,30px);width:min(470px,calc(100% - 20px));z-index:99990;opacity:0;pointer-events:none;transition:.35s cubic-bezier(.2,.8,.2,1);font:14px/1.55 Inter,system-ui,sans-serif}.nkw.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}' +
+    '.nk{padding:14px 16px 12px;border-radius:20px;background:linear-gradient(165deg,rgba(26,30,44,.97),rgba(13,15,22,.98));border:1px solid rgba(255,255,255,.13);box-shadow:0 30px 80px -20px rgba(0,0,0,.85),0 0 0 1px rgba(98,232,194,.07);color:#c9cedb;backdrop-filter:blur(14px)}' +
+    '[data-theme=light] .nk{background:linear-gradient(165deg,#fff,#f6f6f0);color:#2c3345;border-color:rgba(10,12,20,.12)}' +
+    '.nk h3{margin:0 0 6px;font:800 15px Sora,Inter,sans-serif;color:#f4f5f8;display:flex;gap:9px;align-items:center}[data-theme=light] .nk h3{color:#0b0d14}.nk h3 i{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(145deg,#8b7bff,#62e8c2);color:#07140f}' +
+    '.nk p{margin:0 0 10px;font-size:12.5px;line-height:1.5}.nk p a{color:#62e8c2;text-decoration:underline}[data-theme=light] .nk p a{color:#0a8f6e}' +
+    '.nk-b{display:flex;gap:8px;flex-wrap:wrap}.nk-b button{flex:1 1 100px;height:38px;border-radius:12px;font:700 13px Inter,sans-serif;cursor:pointer;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:inherit;transition:.15s}[data-theme=light] .nk-b button{border-color:rgba(10,12,20,.16);background:rgba(10,12,20,.04)}.nk-b button:hover{transform:translateY(-1px)}' +
+    '.nk-b .p{background:linear-gradient(135deg,#62e8c2,#4de1ff);color:#06130e;border:0;box-shadow:0 10px 26px -10px rgba(98,232,194,.7)}' +
+    '.nk-o{display:none;margin:0 0 10px;gap:6px;flex-direction:column}.nk.cu .nk-o{display:flex}.nk-r{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:8px 11px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}[data-theme=light] .nk-r{background:rgba(10,12,20,.03);border-color:rgba(10,12,20,.08)}' +
+    '.nk-r b{display:block;font-size:13px;color:#f4f5f8}[data-theme=light] .nk-r b{color:#0b0d14}.nk-r span{font-size:11.5px;opacity:.8}' +
+    '.nk-s{position:relative;flex:0 0 44px;height:26px;border-radius:99px;background:rgba(255,255,255,.18);cursor:pointer;border:0;padding:0;transition:.2s}.nk-s:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.nk-s[aria-checked=true]{background:#62e8c2}.nk-s[aria-checked=true]:after{left:21px}.nk-s[disabled]{opacity:.55;cursor:default}' +
+    '.nkw{z-index:100060}body.nk-open #holChip{opacity:0!important;pointer-events:none!important}@media(max-width:520px){.nk-b .cu-b{order:3;flex:1 1 100%;height:28px;background:none!important;border:0!important;font-size:12.5px;text-decoration:underline;opacity:.85}.nkw{bottom:10px}}.nk .sv{display:none}.nk.cu .sv{display:block}.nk.cu .cu-b{display:none}';
+  var st = d.createElement('style'); st.textContent = css; d.head.appendChild(st);
+  var box, st2 = { pre: true, ana: false };
+  function sw(id, on, dis) { return '<button type="button" class="nk-s" role="switch" id="' + id + '" aria-checked="' + on + '"' + (dis ? ' disabled' : '') + '></button>'; }
+  function build() {
+    var L = T[lang()];
+    if (box) box.remove();
+    box = d.createElement('div'); box.className = 'nkw'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', L.t);
+    box.innerHTML = '<div class="nk"><h3><i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9 3.5 3.5 0 0 0 4 4 3 3 0 0 0 5 5z"/><path d="M8.5 9h.01M12 14h.01M8 14.5h.01"/></svg></i>' + L.t + '</h3><p>' + L.p + ' <a href="/legal/cookie-policy.html">' + L.more + '</a></p>' +
+      '<div class="nk-o"><div class="nk-r"><div><b>' + L.nec + '</b><span>' + L.necd + '</span></div>' + sw('nkN', true, true) + '</div><div class="nk-r"><div><b>' + L.pre + '</b><span>' + L.pred + '</span></div>' + sw('nkP', st2.pre) + '</div><div class="nk-r"><div><b>' + L.ana + '</b><span>' + L.anad + '</span></div>' + sw('nkA', st2.ana) + '</div></div>' +
+      '<div class="nk-b"><button type="button" class="cu-b" data-k="cus">' + L.cus + '</button><button type="button" class="sv" data-k="save">' + L.save + '</button><button type="button" data-k="rej">' + L.rej + '</button><button type="button" class="p" data-k="all">' + L.all + '</button></div></div>';
+    d.body.appendChild(box);
+    box.addEventListener('click', function (e) {
+      var s = e.target.closest('.nk-s'); if (s && !s.disabled) { s.setAttribute('aria-checked', s.getAttribute('aria-checked') !== 'true'); return; }
+      var b = e.target.closest('[data-k]'); if (!b) return; var k = b.getAttribute('data-k');
+      if (k === 'cus') box.firstChild.classList.add('cu');
+      if (k === 'all') { put(1, 1); hide(); }
+      if (k === 'rej') { put(0, 0); hide(); }
+      if (k === 'save') { put(box.querySelector('#nkP').getAttribute('aria-checked') === 'true', box.querySelector('#nkA').getAttribute('aria-checked') === 'true'); hide(); }
+    });
+  }
+  function show() { var c = get(); if (c) { st2.pre = c.pre; st2.ana = c.ana; } build(); d.body.classList.add('nk-open'); requestAnimationFrame(function () { box.classList.add('on'); }); }
+  function hide() { d.body.classList.remove('nk-open'); if (box) { box.classList.remove('on'); } }
+  window.NCConsent = { get: get, open: show, allowed: function (k) { var c = get(); return !!(c && c[k]); } };
+  d.addEventListener('click', function (e) { var a = e.target.closest('[data-cookie-settings]'); if (a) { e.preventDefault(); show(); } });
+  function init() { if (!get()) setTimeout(show, 900); }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init); else init();
+})();
