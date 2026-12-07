@@ -6728,7 +6728,7 @@ document.addEventListener('click', function(e) {
       withdrawals.forEach(function(w) {
         var isPending = w.status === 'pending';
         var badgeClass = isPending ? 'pend' : (w.status === 'approved' ? 'ok' : 'fail');
-        var statusText = isPending ? 'Pending' : (w.status === 'approved' ? 'Approved' : 'Rejected');
+        var statusText = isPending ? 'Pending' : (w.status === 'approved' ? (w.creditedAt ? 'Credited' : 'Sent') : (w.returned ? 'Returned' : 'Rejected'));
         var initials = w._userName.substring(0, 2).toUpperCase();
         html += 
           '<div class="admin-client-card" data-risk="' + w._risk.level + '" data-st="' + w.status + '" style="margin-bottom:12px;">' +
@@ -6753,7 +6753,9 @@ document.addEventListener('click', function(e) {
                 '<button type="button" class="awd-btn awd-approve" onclick="window.doWithdrawal(\'' + w.id + '\', \'' + w._userEmail + '\', \'approved\')">✓ Approve</button>' +
                 '<button type="button" class="awd-btn awd-reject" onclick="window.doWithdrawal(\'' + w.id + '\', \'' + w._userEmail + '\', \'rejected\')">✕ Reject</button>' +
               '</div>' 
-            : '') +
+            : (w.status === 'approved' && !w.creditedAt && !w.returned ?
+              '<div class="awd-actions"><button type="button" class="awd-btn awd-reject" onclick="window.openWdReturn(\'' + w.id + '\', \'' + w._userEmail + '\', \'$' + Number(w.amount).toFixed(2) + ' via ' + (w.method || 'iban').toUpperCase() + '\')">↩ Cancel &amp; refund</button></div>'
+              : (w.returned ? '<div class="awd-why low"><span>Refunded ' + new Date(w.returnedAt || 0).toLocaleString() + ' · ' + ncEsc(w.reason || '') + '</span></div>' : ''))) +
           '</div>';
       });
       list.dataset.ncLoaded = '1';
@@ -7268,12 +7270,13 @@ document.addEventListener('DOMContentLoaded', function() {
 <script src="js/swap-pro.js?v=3fix1"></script>
 <script src="js/access-pro.js?v=1mint1"></script>
 <script>__ncA("js/access-admin.js?v=1mint1")</script>
-<script>__ncA("js/admin-queue.js?v=1mint1")</script>
+<script>__ncA("js/admin-queue.js?v=1mint2")</script>
 <script>__ncA("js/admin-notes.js?v=1mint1")</script>
 <script src="admin-crypto.js?v=2"></script>
 <script src="js/wd-status.js?v=3mint1"></script>
 <script src="js/receipt-pro.js?v=4"></script>
-<script src="js/tx-card.js?v=3"></script>
+<script src="js/tx-card.js?v=4"></script>
+<script src="js/wd-return.js?v=1"></script>
 <script src="js/sound-pro.js?v=2"></script>
 <script src="js/coins-pro.js?v=4"></script>
 <script src="js/deposit-v5.js?v=13"></script>
