@@ -415,20 +415,35 @@
       var a = Number(t.amt) || 0;
       var desc = String(t.desc || 'Transaction');
       var low = desc.toLowerCase();
+      /* crypto amount: stored field first, otherwise the "· +1.23 ETH" tail of the description */
+      var cm = /[·—-]\s*([+\-−])?\s*([\d.]+)\s+([A-Z0-9]{2,8})\s*$/.exec(desc);
+      var cAmt = Number(t.coinAmt) || Number(t.crypto) || (cm ? Number(cm[2]) * (cm[1] === '-' || cm[1] === '−' ? -1 : 1) : 0);
+      var cSym = t.coin || t.symbol || (cm ? cm[3] : '');
+      var isDep = /^(crypto deposit|deposit)\b/.test(low);
+      var isOut = t._kind === 'wd' || t.isWithdrawal || /^withdraw/.test(low) || /\bwithdraw/.test(low) || (a < 0 && !isDep) || (!a && cAmt < 0);
       var cls = 'in', sym = ICO.arrowDownLeft, amtCls = 'up';
-      if (/exchange|swap|convert|buy|sell/.test(low)) { cls = 'swap'; sym = ICO.swap; amtCls = a < 0 ? 'dn' : 'up'; }
+      if (!isDep && /exchange|swap|convert|\b(buy|sell)\b/.test(low)) { cls = 'swap'; sym = ICO.swap; amtCls = (a < 0 || cAmt < 0) ? 'dn' : 'up'; }
       else if (/bonus|reward/.test(low)) { cls = 'bonus'; sym = ICO.gift; amtCls = 'up'; }
-      else if (t._kind === 'wd' || a < 0 || /withdraw|transfer/.test(low)) { cls = 'out'; sym = ICO.arrowUpRight; amtCls = 'dn'; }
+      else if (isOut) { cls = 'out'; sym = ICO.arrowUpRight; amtCls = 'dn'; }
+
+      var title = desc.replace(/\s*[·]\s*[+\-−]?[\d.]+\s+[A-Z0-9]{2,8}\s*$/, '');
+      var dm = /^Crypto deposit\s+—\s+([\d.]+)\s+([A-Z0-9]{2,8})$/.exec(title);
+      if (dm) title = 'Crypto received · ' + parseFloat(dm[1]) + ' ' + dm[2];
+      else if (/^Deposit via /.test(title)) title = title.replace(/^Deposit via /, 'Deposit · ');
+      else if (/^Withdrawal via /.test(title)) title = title.replace(/^Withdrawal via /, 'Withdrawal · ');
 
       var dt = t.ts ? new Date(t.ts).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ' · ' +
                new Date(t.ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '';
       var subLine = t._kind === 'wd' ? (dt + ' · ' + t.status) : dt;
-      var amtStr = a !== 0 ? ((a > 0 ? '+' : '−') + U(Math.abs(a))) : (t.coinAmt ? (t.coinAmt + ' ' + (t.coin || '')) : '—');
+      var amtStr;
+      if (a !== 0) amtStr = (amtCls === 'dn' || a < 0 ? '−' : '+') + U(Math.abs(a));
+      else if (cAmt) amtStr = (amtCls === 'dn' ? '−' : '+') + parseFloat(Math.abs(cAmt).toFixed(8)) + ' ' + cSym;
+      else amtStr = '—';
 
       return '<button type="button" class="bd-tx-item" data-a="tx" data-i="' + idx + '">' +
         '<div class="bd-tx-l">' +
           '<span class="bd-tx-ic ' + cls + '">' + sym + '</span>' +
-          '<div class="bd-tx-info"><b>' + esc(desc) + '</b><small>' + esc(subLine) + '</small></div>' +
+          '<div class="bd-tx-info"><b title="' + esc(desc) + '">' + esc(title) + '</b><small>' + esc(subLine) + '</small></div>' +
         '</div>' +
         '<span class="bd-tx-amt bd-sens ' + amtCls + '">' + esc(amtStr) + '</span>' +
       '</button>';
