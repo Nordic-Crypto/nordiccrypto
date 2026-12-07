@@ -64,6 +64,7 @@
     var fl = (t.flags || []).map(function (f) { return '<span class="pl ' + esc(f[0]) + '">' + esc(f[1]) + '</span>'; }).join('') + (t.tags || []).map(function (g) { return '<span class="pl tag">' + esc(g) + '</span>'; }).join('') + '<span class="pl age">' + esc(ago(t.ts)) + (/just/.test(ago(t.ts)) ? '' : ' ago') + '</span>' + (t.claim ? '<span class="pl who">' + (mineT ? 'You are on it' : 'Taken by ' + esc(t.claim.name || t.claim.by)) + '</span>' : '');
     var btns = '';
     if (t.kind === 'credit') btns += '<button class="btn b1" data-a="credit" data-id="' + esc(t.id) + '">✓ Mark credited</button>';
+    if (t.kind === 'credit') btns += '<button class="btn b2" data-a="wdret" data-id="' + esc(t.id) + '">↩ Cancel &amp; refund</button>';
     btns += '<button class="btn b2" data-a="open" data-id="' + esc(t.id) + '">Open</button>';
     if (!t.claim) btns += '<button class="btn ' + (t.kind === 'credit' ? 'b2' : 'b1') + '" data-a="take" data-id="' + esc(t.id) + '">Take</button>';
     else if (mineT) btns += '<button class="btn b2" data-a="release" data-id="' + esc(t.id) + '">Release</button>';
@@ -83,11 +84,13 @@
     var b = e.target.closest('[data-a]'); if (!b || b.disabled) return; var a = b.getAttribute('data-a'), id = b.getAttribute('data-id'), t = id ? find(id) : null;
     if (a === 'refresh') return load();
     if (a === 'open' && t) { if (typeof window.showAdminTab === 'function') window.showAdminTab(t.tab); return; }
+    if (a === 'wdret' && t && typeof window.openWdReturn === 'function') return window.openWdReturn(t.ref, t.email, t.title);
     if (!t) return; b.disabled = true;
     if (a === 'take' || a === 'steal') return post('claimTask', { id: id, steal: a === 'steal' }).then(function (r) { if (!r.ok) toast(r.error || 'Failed', true); else toast('Task taken'); load(true); });
     if (a === 'release') return post('releaseTask', { id: id }).then(function (r) { if (!r.ok) toast(r.error || 'Failed', true); load(true); });
     if (a === 'credit') return post('markWithdrawalCredited', { email: t.email, id: t.ref }).then(function (r) { if (!r.ok) { toast(r.error || 'Failed', true); b.disabled = false; } else { toast('Marked as credited. The client was notified.'); post('releaseTask', { id: id }); load(true); } });
   }
+  document.addEventListener('nc:wdreturned', function () { try { load(true); } catch (e) {} });
   function boot() {
     if (booted) return; booted = true;
     post('adminMe').then(function (r) {
