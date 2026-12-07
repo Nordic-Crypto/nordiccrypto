@@ -48,6 +48,19 @@
     unsT: ['Screen sharing isn’t available here', 'Skærmdeling er ikke tilgængelig her', 'Näytön jako ei ole käytettävissä täällä', 'Compartir pantalla no está disponible aquí', 'Skjermdeling er ikke tilgjengelig her', 'Skärmdelning är inte tillgänglig här', 'Le partage d’écran n’est pas disponible ici', 'Bildschirmfreigabe ist hier nicht verfügbar'],
     unsMobile: ['Phone and tablet browsers can’t share the screen. Open Nordic Crypto on a computer to share your screen, or keep chatting with us here.', 'Browsere på telefon og tablet kan ikke dele skærmen. Åbn Nordic Crypto på en computer for at dele din skærm, eller fortsæt med at chatte her.', 'Puhelimen ja tabletin selaimet eivät voi jakaa näyttöä. Avaa Nordic Crypto tietokoneella jakaaksesi näytön tai jatka keskustelua täällä.', 'Los navegadores de móvil y tablet no pueden compartir la pantalla. Abre Nordic Crypto en un ordenador o sigue chateando con nosotros aquí.', 'Nettlesere på telefon og nettbrett kan ikke dele skjermen. Åpne Nordic Crypto på en datamaskin for å dele skjermen, eller fortsett å chatte her.', 'Webbläsare på mobil och surfplatta kan inte dela skärmen. Öppna Nordic Crypto på en dator för att dela din skärm, eller fortsätt chatta här.', 'Les navigateurs de téléphone et de tablette ne peuvent pas partager l’écran. Ouvrez Nordic Crypto sur un ordinateur ou continuez à discuter ici.', 'Browser auf Handy und Tablet können den Bildschirm nicht teilen. Öffnen Sie Nordic Crypto an einem Computer oder chatten Sie hier weiter mit uns.'],
     unsBrowser: ['This browser can’t share the screen. Please use a recent version of Chrome, Edge, Firefox or Safari on a computer.', 'Denne browser kan ikke dele skærmen. Brug en nyere version af Chrome, Edge, Firefox eller Safari på en computer.', 'Tämä selain ei voi jakaa näyttöä. Käytä tietokoneella Chromen, Edgen, Firefoxin tai Safarin uudempaa versiota.', 'Este navegador no puede compartir la pantalla. Usa una versión reciente de Chrome, Edge, Firefox o Safari en un ordenador.', 'Denne nettleseren kan ikke dele skjermen. Bruk en nyere versjon av Chrome, Edge, Firefox eller Safari på en datamaskin.', 'Den här webbläsaren kan inte dela skärmen. Använd en aktuell version av Chrome, Edge, Firefox eller Safari på en dator.', 'Ce navigateur ne peut pas partager l’écran. Utilisez une version récente de Chrome, Edge, Firefox ou Safari sur un ordinateur.', 'Dieser Browser kann den Bildschirm nicht teilen. Nutzen Sie an einem Computer eine aktuelle Version von Chrome, Edge, Firefox oder Safari.'],
+    warnSeed: ['Nordic Crypto will never ask for your seed phrase or private keys. If anyone asks for them, stop sharing — it is a scam.', 'Nordic Crypto vil aldrig bede om din seed phrase eller dine private nøgler. Hvis nogen gør, så stop delingen – det er svindel.', 'Nordic Crypto ei koskaan pyydä seed-lausettasi tai yksityisiä avaimiasi. Jos joku pyytää, lopeta jakaminen – se on huijaus.', 'Nordic Crypto nunca te pedirá tu frase semilla ni tus claves privadas. Si alguien las pide, deja de compartir: es una estafa.', 'Nordic Crypto vil aldri be om seed-frasen eller de private nøklene dine. Hvis noen gjør det, stopp delingen – det er svindel.', 'Nordic Crypto kommer aldrig att be om din seed-fras eller dina privata nycklar. Om någon gör det, avbryt delningen – det är bedrägeri.', 'Nordic Crypto ne vous demandera jamais votre phrase secrète ni vos clés privées. Si quelqu’un le fait, arrêtez le partage : c’est une arnaque.', 'Nordic Crypto fragt nie nach Ihrer Seed-Phrase oder Ihren privaten Schlüsseln. Wenn jemand danach fragt, beenden Sie die Freigabe – das ist Betrug.'],
+    unsAndroid: ['Screen sharing from a phone works only in the Nordic Crypto Android app. Get the app, or continue on a computer.', 'Skærmdeling fra en telefon virker kun i Nordic Crypto Android-appen. Hent appen, eller fortsæt på en computer.', 'Näytön jako puhelimelta toimii vain Nordic Crypto Android -sovelluksessa. Hanki sovellus tai jatka tietokoneella.', 'Compartir la pantalla desde un teléfono solo funciona en la app de Android de Nordic Crypto. Descarga la app o continúa en un ordenador.', 'Skjermdeling fra en telefon fungerer bare i Nordic Crypto Android-appen. Last ned appen, eller fortsett på en datamaskin.', 'Skärmdelning från en telefon fungerar bara i Nordic Crypto Android-appen. Hämta appen eller fortsätt på en dator.', 'Le partage d’écran depuis un téléphone ne fonctionne que dans l’application Android Nordic Crypto. Téléchargez l’application ou continuez sur un ordinateur.', 'Bildschirmfreigabe vom Handy funktioniert nur in der Nordic-Crypto-Android-App. Laden Sie die App herunter oder machen Sie am Computer weiter.'],
+    unsIos: ['Screen sharing is available on computers and in our Android app. It is not available on iPhone yet. Please continue on a computer, or keep chatting with us here.', 'Skærmdeling er tilgængelig på computere og i vores Android-app. Den er endnu ikke tilgængelig på iPhone. Fortsæt på en computer, eller skriv til os her.', 'Näytön jako on käytettävissä tietokoneilla ja Android-sovelluksessamme. Se ei ole vielä käytettävissä iPhonella. Jatka tietokoneella tai chattaa kanssamme täällä.', 'Compartir pantalla está disponible en ordenadores y en nuestra app de Android. Aún no está disponible en iPhone. Continúa en un ordenador o sigue chateando aquí.', 'Skjermdeling er tilgjengelig på datamaskiner og i Android-appen vår. Den er ikke tilgjengelig på iPhone ennå. Fortsett på en datamaskin, eller chat med oss her.', 'Skärmdelning finns på datorer och i vår Android-app. Den finns inte på iPhone än. Fortsätt på en dator eller chatta med oss här.', 'Le partage d’écran est disponible sur ordinateur et dans notre application Android. Il n’est pas encore disponible sur iPhone. Continuez sur un ordinateur ou discutez avec nous ici.', 'Die Bildschirmfreigabe ist am Computer und in unserer Android-App verfügbar. Auf dem iPhone ist sie noch nicht verfügbar. Bitte machen Sie am Computer weiter oder schreiben Sie hier weiter mit uns.'],
+    getApp: ['Get the Android app', 'Hent Android-appen', 'Hanki Android-sovellus', 'Descargar app Android', 'Last ned Android-appen', 'Hämta Android-appen', 'Télécharger l’app Android', 'Android-App laden'],
+    bDesk: ['Computer — can share', 'Computer — kan dele', 'Tietokone — voi jakaa', 'Ordenador — puede compartir', 'Datamaskin — kan dele', 'Dator — kan dela', 'Ordinateur — peut partager', 'Computer — kann teilen'],
+    bApp: ['Android app — can share', 'Android-app — kan dele', 'Android-sovellus — voi jakaa', 'App Android — puede compartir', 'Android-app — kan dele', 'Android-app — kan dela', 'App Android — peut partager', 'Android-App — kann teilen'],
+    bAndB: ['Android browser — ask to open the app', 'Android-browser — bed om at åbne appen', 'Android-selain — pyydä avaamaan sovellus', 'Navegador Android — pide abrir la app', 'Android-nettleser — be om å åpne appen', 'Android-webbläsare — be om att öppna appen', 'Navigateur Android — demandez d’ouvrir l’app', 'Android-Browser — App öffnen lassen'],
+    bIos: ['iPhone — cannot share', 'iPhone — kan ikke dele', 'iPhone — ei voi jakaa', 'iPhone — no puede compartir', 'iPhone — kan ikke dele', 'iPhone — kan inte dela', 'iPhone — ne peut pas partager', 'iPhone — kann nicht teilen'],
+    bMob: ['Phone browser — cannot share', 'Telefonbrowser — kan ikke dele', 'Puhelimen selain — ei voi jakaa', 'Navegador móvil — no puede compartir', 'Mobilnettleser — kan ikke dele', 'Mobilwebbläsare — kan inte dela', 'Navigateur mobile — ne peut pas partager', 'Handy-Browser — kann nicht teilen'],
+    bBrw: ['Browser cannot share', 'Browser kan ikke dele', 'Selain ei voi jakaa', 'El navegador no puede compartir', 'Nettleseren kan ikke dele', 'Webbläsaren kan inte dela', 'Le navigateur ne peut pas partager', 'Browser kann nicht teilen'],
+    tipAndB: ['Ask the customer to open the Nordic Crypto Android app or use a computer.', 'Bed kunden om at åbne Nordic Crypto Android-appen eller bruge en computer.', 'Pyydä asiakasta avaamaan Nordic Crypto Android -sovellus tai käyttämään tietokonetta.', 'Pide al cliente que abra la app de Android de Nordic Crypto o use un ordenador.', 'Be kunden åpne Nordic Crypto Android-appen eller bruke en datamaskin.', 'Be kunden öppna Nordic Crypto Android-appen eller använda en dator.', 'Demandez au client d’ouvrir l’application Android Nordic Crypto ou d’utiliser un ordinateur.', 'Bitten Sie den Kunden, die Nordic-Crypto-Android-App zu öffnen oder einen Computer zu nutzen.'],
+    tipIos: ['iPhone cannot share its screen yet. Ask the customer to use a computer or the Android app.', 'iPhone kan endnu ikke dele skærmen. Bed kunden bruge en computer eller Android-appen.', 'iPhone ei vielä voi jakaa näyttöä. Pyydä asiakasta käyttämään tietokonetta tai Android-sovellusta.', 'El iPhone aún no puede compartir la pantalla. Pide al cliente usar un ordenador o la app de Android.', 'iPhone kan ikke dele skjermen ennå. Be kunden bruke en datamaskin eller Android-appen.', 'iPhone kan inte dela skärmen än. Be kunden använda en dator eller Android-appen.', 'L’iPhone ne peut pas encore partager l’écran. Demandez au client d’utiliser un ordinateur ou l’application Android.', 'Das iPhone kann den Bildschirm noch nicht teilen. Bitten Sie den Kunden, einen Computer oder die Android-App zu nutzen.'],
+    tipNo: ['This browser cannot share its screen. Ask the customer to use a computer.', 'Denne browser kan ikke dele skærmen. Bed kunden bruge en computer.', 'Tämä selain ei voi jakaa näyttöä. Pyydä asiakasta käyttämään tietokonetta.', 'Este navegador no puede compartir pantalla. Pide al cliente usar un ordenador.', 'Denne nettleseren kan ikke dele skjermen. Be kunden bruke en datamaskin.', 'Den här webbläsaren kan inte dela skärmen. Be kunden använda en dator.', 'Ce navigateur ne peut pas partager l’écran. Demandez au client d’utiliser un ordinateur.', 'Dieser Browser kann den Bildschirm nicht teilen. Bitten Sie den Kunden, einen Computer zu nutzen.'],
     ok: ['OK', 'OK', 'OK', 'Entendido', 'OK', 'OK', 'OK', 'OK'],
     /* agent */
     agBtn: ['Share screen', 'Skærmdeling', 'Näytön jako', 'Compartir pantalla', 'Skjermdeling', 'Skärmdelning', 'Partage d’écran', 'Bildschirmfreigabe'],
@@ -255,6 +268,23 @@
     document.body.appendChild(t); setTimeout(function () { if (t.parentNode) t.remove(); }, 4200);
   }
 
+  /* ---------- device capabilities (ss/caps) ---------- */
+  function capsNow() {
+    var ua = navigator.userAgent || '';
+    if (window.NordicAndroid || /NordicCryptoApp/i.test(ua)) return { platform: 'android-app', canShare: true };
+    var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (ios) return { platform: 'ios-browser', canShare: false, reason: 'ios' };
+    if (/Android/i.test(ua)) return { platform: 'android-browser', canShare: false, reason: 'use-android-app' };
+    if (isMobile()) return { platform: 'mobile-browser', canShare: false, reason: 'mobile' };
+    return { platform: 'web-desktop', canShare: !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia), reason: navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia ? '' : 'browser' };
+  }
+  var capsSentFor = '';
+  function postCaps() {
+    var em = cEmail(); if (!token() || isAdmin() || !em || capsSentFor === em) return;
+    capsSentFor = em;
+    fetch(WORKER + '?action=ssCaps', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: token(), email: em, caps: capsNow() }) }).catch(function () { capsSentFor = ''; });
+  }
+
   var kitP = null;
   function kit() { return kitP || (kitP = import(KIT_URL)); }
 
@@ -270,6 +300,7 @@
     var delay = active ? 650 : (document.visibilityState === 'visible' ? 3000 : 6000);
     if (C.busy) { C.timer = setTimeout(cPoll, delay); return; }
     if (!token() || isAdmin() || window.adminViewingEmail) { C.timer = setTimeout(cPoll, 6000); return; }
+    postCaps();
     C.busy = true; var reqCSid = C.sid;
     fetch(WORKER + '?action=ssPoll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: token(), email: cEmail(), after: C.after, sid: C.sid }) })
       .then(function (r) { return r.json(); })
@@ -289,6 +320,12 @@
       .then(function () { C.busy = false; C.timer = setTimeout(cPoll, delay); });
   }
   function cHandle(m) {
+    if (window.NordicAndroid && typeof window.NordicAndroid.start === 'function') {
+      /* Android app: the native module does the WebRTC part and polls by itself; this page only shows the cards. */
+      if (m.type === 'ss/request') return nRequest(m);
+      if ((m.type === 'ss/cancel' || m.type === 'ss/stop') && C.client && C.client.native && m.sid === C.sid) return C.client.handleSignal(m);
+      return null;
+    }
     if (m.type === 'ss/hint') { if (C.client && m.sid === C.sid && C.client.state === 'sharing') cHint(m.text); return null; }
     if (m.type === 'ss/shot') { if (C.client && m.sid === C.sid && C.client.state === 'sharing') toast(T('shotToast')); return null; }
     if (m.type === 'ss/request') {
@@ -301,6 +338,50 @@
     }
     return C.client ? C.client.handleSignal(m) : null;
   }
+  /* ---------- Android app (native screen share) ---------- */
+  function nRequest(m) {
+    if (C.client && ['connecting', 'sharing'].indexOf(C.client.state) > -1) { makeChannel(cEmail, function () { }).send({ type: 'ss/busy', sid: m.sid }); return null; }
+    C.sid = m.sid; C.client = makeNativeClient(m.sid);
+    var info = { sid: m.sid, agentName: m.agentName || '', reason: m.reason || '', supported: true };
+    cShowCard(info); cAlert(info);
+    return null;
+  }
+  function makeNativeClient(sid) {
+    var o = { state: 'requested', native: true, _res: null };
+    o.handleSignal = function (m) {
+      if ((m.type === 'ss/cancel' || m.type === 'ss/stop') && m.sid === sid) {
+        try { window.NordicAndroid.stop(); } catch (e) { }
+        if (o.state !== 'ended') { o.state = 'ended'; cState('ended'); }
+      }
+      return null;
+    };
+    o.accept = function () {
+      return getIce().then(function (ice) {
+        return new Promise(function (res) {
+          o._res = res; setTimeout(function () { if (o._res) { o._res(false); o._res = null; } }, 90000);
+          try { window.NordicAndroid.start(JSON.stringify({ worker: WORKER, token: token(), email: cEmail(), sid: sid, ice: ice, maxMin: 30 })); } catch (e) { res(false); }
+        });
+      });
+    };
+    o.decline = function () { o.state = 'idle'; makeChannel(cEmail, function () { }).send({ type: 'ss/decline', sid: sid }); };
+    o.stop = function () { try { window.NordicAndroid.stop(); } catch (e) { } };
+    o.switchSource = function () { return Promise.resolve(false); };
+    return o;
+  }
+  window.NordicAndroidEvent = function (raw) {
+    var ev; try { ev = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) { return; }
+    var c = C.client; if (!ev || !c || !c.native) return;
+    function settle(v) { if (c._res) { c._res(v); c._res = null; } }
+    if (ev.type === 'state') {
+      if (ev.state === 'connecting') { c.state = 'connecting'; C.surface = 'monitor'; settle(true); cState('connecting'); }
+      else if (ev.state === 'sharing') { c.state = 'sharing'; cState('sharing'); }
+      else if (ev.state === 'cancelled') { settle(false); }
+      else if (ev.state === 'busy') { settle(false); toast(T('failT'), true); }
+      else if (ev.state === 'ended') { if (c.state !== 'ended') { c.state = 'ended'; cState('ended'); } }
+    } else if (ev.type === 'hint') { if (c.state === 'sharing' || c.state === 'connecting') cHint(ev.text); }
+    else if (ev.type === 'shot') { toast(T('shotToast')); }
+    else if (ev.type === 'error') { settle(false); toast(T('failT'), true); }
+  };
   function makeClient(K, ice) {
     var ch = makeChannel(cEmail, function () { });
     return K.createScreenShareClient({
@@ -357,8 +438,8 @@
     var generic = !name || /^(admin|administrator|root|support|agent|staff|user)\b/i.test(name) || name.indexOf('@') > -1;
     var head = '<div class="nss-top">' + LOGO + '<div class="nm">Nordic Crypto <i>·</i> ' + esc(T('brandSub')) + '</div><div class="nss-sec">' + IC.shield + esc(T('secure')) + '</div></div>';
     if (!info.supported) {
-      var mobile = false; try { mobile = window.NordicShare && window.NordicShare._mobile(); } catch (e) { }
-      ov.innerHTML = '<div class="nss-card">' + head + '<div class="nss-body"><div class="nss-hero"><div class="ic" style="color:#fca5a5;border-color:rgba(239,68,68,.4)">' + IC.hand + '</div></div><div class="nss-h">' + esc(T('unsT')) + '</div><p class="nss-reason">' + esc(T(mobile ? 'unsMobile' : 'unsBrowser')) + '</p><div class="nss-acts"><button type="button" class="nss-btn pri" data-a="ok">' + esc(T('ok')) + '</button></div></div></div>';
+      var mobile = false; try { mobile = window.NordicShare && window.NordicShare._mobile(); } catch (e) { } var pk = ''; try { var cp = capsNow().platform; pk = cp.indexOf('ios') === 0 ? 'ios' : cp.indexOf('android') === 0 ? 'and' : ''; } catch (e) { }
+      ov.innerHTML = '<div class="nss-card">' + head + '<div class="nss-body"><div class="nss-hero"><div class="ic" style="color:#fca5a5;border-color:rgba(239,68,68,.4)">' + IC.hand + '</div></div><div class="nss-h">' + esc(T('unsT')) + '</div><p class="nss-reason">' + esc(T(pk === 'ios' ? 'unsIos' : pk === 'and' ? 'unsAndroid' : (mobile ? 'unsMobile' : 'unsBrowser'))) + '</p><div class="nss-acts">' + (pk === 'and' ? '<a class="nss-btn pri" href="/android.html" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">' + esc(T('getApp')) + '</a>' : '') + '<button type="button" class="nss-btn' + (pk === 'and' ? '' : ' pri') + '" data-a="ok">' + esc(T('ok')) + '</button></div></div></div>';
       document.body.appendChild(ov); C.card = ov;
       ov.addEventListener('click', function (e) { if (e.target === ov || (e.target.closest && e.target.closest('[data-a="ok"]'))) { cCloseCard(); if (C.client) { C.client = null; } } });
       return;
@@ -370,7 +451,7 @@
       '<div class="nss-pt"><div class="pi">' + IC.eye + '</div><div><b>' + esc(T('p1t')) + '</b><span>' + esc(T('p1')) + '</span></div></div>' +
       '<div class="nss-pt"><div class="pi">' + IC.pick + '</div><div><b>' + esc(T('p2t')) + '</b><span>' + esc(T('p2')) + '</span></div></div>' +
       '<div class="nss-pt"><div class="pi">' + IC.hand + '</div><div><b>' + esc(T('p3t')) + '</b><span>' + esc(T('p3')) + '</span></div></div></div>' +
-      '<div class="nss-warn">' + IC.warn + '<div><b>' + esc(T('warnT')) + '</b><span>' + esc(T('warn')) + '</span></div></div>' +
+      '<div class="nss-warn">' + IC.warn + '<div><b>' + esc(T('warnT')) + '</b><span>' + esc(T('warn')) + ' ' + esc(T('warnSeed')) + '</span></div></div>' +
       '<div class="nss-acts"><button type="button" class="nss-btn pri" data-a="go">' + IC.monitor + esc(T('share')) + '</button><button type="button" class="nss-btn ghost" data-a="no">' + esc(T('decline')) + '</button></div></div></div>';
     document.body.appendChild(ov); C.card = ov;
     ov.addEventListener('click', function (e) {
@@ -614,17 +695,53 @@
     var e = host && host.getAttribute('data-email');
     return e && STRICT.test(e) ? e.toLowerCase() : '';
   }
+  /* ---------- agent: customer device badge + disabled button ---------- */
+  var capsCache = {}, capsBusy = {};
+  function capsInfo(c) {
+    if (!c) return null;
+    var p = c.platform;
+    if (c.canShare) return { cls: 'ok', t: T(p === 'android-app' ? 'bApp' : 'bDesk'), off: '' };
+    if (p === 'ios-browser' || p === 'ios-app') return { cls: 'no', t: T('bIos'), off: T('tipIos') };
+    if (p === 'android-browser') return { cls: 'wa', t: T('bAndB'), off: T('tipAndB') };
+    if (p === 'mobile-browser') return { cls: 'no', t: T('bMob'), off: T('tipNo') };
+    return { cls: 'no', t: T('bBrw'), off: T('tipNo') };
+  }
+  function badgeCss() {
+    if (document.getElementById('nss-badge-css')) return;
+    var st = document.createElement('style'); st.id = 'nss-badge-css';
+    st.textContent = '.nss-badge{display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:4px 10px;border-radius:99px;font:600 11.5px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;white-space:nowrap;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:inherit;vertical-align:middle}.nss-badge:before{content:"";width:7px;height:7px;border-radius:50%;background:#94a3b8}.nss-badge.ok:before{background:#34d399}.nss-badge.wa:before{background:#fbbf24}.nss-badge.no:before{background:#f87171}.nss-bb.nss-off{opacity:.5;cursor:not-allowed}';
+    document.head.appendChild(st);
+  }
+  function refreshBadge(bar) {
+    var b = bar.querySelector('.nss-bb'); if (!b) return;
+    var em = staffEmailFor(bar); if (!em) return;
+    badgeCss();
+    var bd = bar.querySelector('.nss-badge');
+    if (!bd) { bd = document.createElement('span'); bd.className = 'nss-badge'; b.insertAdjacentElement('afterend', bd); }
+    var ce = capsCache[em];
+    if ((!ce || Date.now() - ce.t > 60000) && !capsBusy[em]) {
+      capsBusy[em] = 1;
+      fetch(WORKER + '?action=ssCaps', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: token(), email: em }) })
+        .then(function (r) { return r.json(); }).then(function (d) { capsCache[em] = { t: Date.now(), caps: d && d.ok ? d.caps : null }; })
+        .catch(function () { capsCache[em] = { t: Date.now(), caps: null }; }).then(function () { capsBusy[em] = 0; });
+    }
+    var info = ce ? capsInfo(ce.caps) : null;
+    if (!info) { bd.style.display = 'none'; b.classList.remove('nss-off'); b.removeAttribute('data-off'); b.title = T('agBtnTip'); return; }
+    bd.style.display = ''; bd.className = 'nss-badge ' + info.cls; bd.textContent = info.t;
+    if (info.off) { b.classList.add('nss-off'); b.setAttribute('data-off', info.off); b.title = info.off; }
+    else { b.classList.remove('nss-off'); b.removeAttribute('data-off'); b.title = T('agBtnTip'); }
+  }
   function mountButtons() {
     if (!isAdmin()) return;
     [].forEach.call(document.querySelectorAll('.ncd-staff .ncd-bar'), function (bar) {
-      if (bar.querySelector('.nss-bb')) return;
+      if (bar.querySelector('.nss-bb')) { refreshBadge(bar); return; }
       css();
       var hb = document.createElement('button'); hb.type = 'button'; hb.className = 'ncd-bb nss-bh'; hb.setAttribute('data-nsh', '1'); hb.title = T('histT');
       hb.innerHTML = IC.log + '<span>' + esc(T('hist')) + '</span>';
       bar.appendChild(hb);
       var b = document.createElement('button'); b.type = 'button'; b.className = 'ncd-bb nss-bb'; b.setAttribute('data-nss', '1'); b.title = T('agBtnTip');
       b.innerHTML = IC.monitor + '<span>' + esc(T('agBtn')) + '</span>';
-      bar.appendChild(b);
+      bar.appendChild(b); refreshBadge(bar);
     });
   }
   document.addEventListener('click', function (e) {
@@ -632,6 +749,7 @@
     if (h) { e.preventDefault(); e.stopPropagation(); openLog(staffEmailFor(h)); return; }
     var b = e.target.closest && e.target.closest('[data-nss]'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
+    if (b.getAttribute('data-off')) { toast(b.getAttribute('data-off'), true); return; }
     var em = staffEmailFor(b);
     if (!em) { toast(T('noClient'), true); return; }
     if (A.ov || A.agent) return;
