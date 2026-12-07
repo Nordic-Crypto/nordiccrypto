@@ -58,6 +58,8 @@
     returned: ['Funds returned to your balance', 'Beløbet er ført tilbage til din saldo', 'Varat palautettu saldollesi', 'Fondos devueltos a tu saldo', 'Beløpet er ført tilbake til saldoen', 'Beloppet har återförts till ditt saldo', 'Fonds restitués sur votre solde', 'Betrag wieder gutgeschrieben'],
     stopNote: ['Nothing was sent. You can fix the details and try again.', 'Intet blev sendt. Ret oplysningerne og prøv igen.', 'Mitään ei lähetetty. Korjaa tiedot ja yritä uudelleen.', 'No se envió nada. Corrige los datos e inténtalo de nuevo.', 'Ingenting ble sendt. Rett opplysningene og prøv igjen.', 'Inget skickades. Rätta uppgifterna och försök igen.', 'Rien n’a été envoyé. Corrigez les informations et réessayez.', 'Es wurde nichts gesendet. Korrigieren Sie die Angaben und versuchen Sie es erneut.'],
     depRej: ['This deposit was not credited. Contact us if you have questions.', 'Denne indbetaling blev ikke krediteret. Kontakt os, hvis du har spørgsmål.', 'Tätä talletusta ei hyvitetty. Ota yhteyttä, jos sinulla on kysyttävää.', 'Este depósito no se abonó. Contáctanos si tienes preguntas.', 'Dette innskuddet ble ikke kreditert. Kontakt oss hvis du har spørsmål.', 'Den här insättningen krediterades inte. Kontakta oss om du har frågor.', 'Ce dépôt n’a pas été crédité. Contactez-nous pour toute question.', 'Diese Einzahlung wurde nicht gutgeschrieben. Kontaktieren Sie uns bei Fragen.'],
+    cancelled: ['Transfer cancelled', 'Overførsel annulleret', 'Siirto peruttu', 'Transferencia cancelada', 'Overføring kansellert', 'Överföring avbruten', 'Virement annulé', 'Überweisung storniert'],
+    cancelNote: ['The transfer did not reach the account, so it was cancelled.', 'Overførslen nåede ikke frem til kontoen og blev derfor annulleret.', 'Siirto ei saapunut tilille, joten se peruttiin.', 'La transferencia no llegó a la cuenta, por lo que se canceló.', 'Overføringen nådde ikke frem til kontoen og ble derfor kansellert.', 'Överföringen nådde inte kontot och avbröts därför.', "Le virement n'est pas arrivé sur le compte et a donc été annulé.", 'Die Überweisung ist nicht auf dem Konto angekommen und wurde daher storniert.'],
     reason: ['Reason', 'Årsag', 'Syy', 'Motivo', 'Årsak', 'Orsak', 'Motif', 'Grund'],
     theyGet: ['They get', 'Modtager får', 'Saaja saa', 'Recibe', 'Mottaker får', 'Mottagaren får', 'Montant reçu', 'Empfänger erhält'],
     youGet: ['You get', 'Du får', 'Saat', 'Recibes', 'Du får', 'Du får', 'Vous recevez', 'Sie erhalten'],
@@ -289,7 +291,7 @@
     else if (k === 'cdep') sub = String(M.t.symbol || M.t.coin || '').toUpperCase();
     return { icon: k === 'wd' ? (M.m === 'crypto' ? 'wal' : M.m === 'card' ? 'card' : 'bank') : k === 'cdep' ? 'net' : (k === 'bdep' || k === 'dep') ? 'bank' : k === 'kdep' ? 'card' : k === 'bonus' ? 'gift' : (k === 'trade' || k === 'exch') ? 'swap' : /card payment|card purchase/i.test(M.t.desc || '') ? 'card' : (M.amt >= 0 ? 'in' : 'out'), kind: kind, sub: sub };
   }
-  function statusTxt(M) { return M.st === 'rej' ? T('rejected') : M.st === 'rev' ? T('review') : M.st === 'proc' ? (M.k === 'wd' ? T('sending') : T('processing')) : T('completed'); }
+  function statusTxt(M) { return M.st === 'rej' ? (M.w && M.w.returned ? T('cancelled') : T('rejected')) : M.st === 'rev' ? T('review') : M.st === 'proc' ? (M.k === 'wd' ? T('sending') : T('processing')) : T('completed'); }
   function amountTxt(M) {
     if (M.cq) return (M.cq.q > 0 ? '+' : '−') + trimNum(Math.abs(M.cq.q)) + ' ' + String(M.t.coin).toUpperCase();
     var a = M.amt; return (a > 0 ? '+' : a < 0 ? '−' : '') + money(Math.abs(a));
@@ -310,12 +312,14 @@
     var n2, n3, p1, p2;
     if (s === 'rev') { n2 = node('now', ic('sh'), T('check')); n3 = node('off', destIc, destName, flag); p1 = 'go'; p2 = 'wait'; }
     else if (s === 'proc') { n2 = node('ok', ic('sh'), T('check')); n3 = node('now', destIc, destName, flag); p1 = 'full'; p2 = 'go'; }
+    else if (s === 'rej' && w.returned) { n2 = node('ok', ic('sh'), T('check')); n3 = node('bad', ic('stop'), T('cancelled')); p1 = 'full'; p2 = 'cut'; }
     else if (s === 'rej') { n2 = node('bad', ic('stop'), T('stopped')); n3 = node('off', destIc, destName, flag); p1 = 'full'; p2 = 'cut'; }
     else { n2 = node('ok', ic('sh'), T('check')); n3 = node('ok', destIc, destName, flag); p1 = 'full'; p2 = 'full'; }
     var eta = T(etaKey(m));
-    var note = s === 'rev' ? (M.hold ? ['sh', T('firstNote')] : ['clock', T('queueNote')]) : s === 'proc' ? ['clock', T('sentNote', { w: whereW(m) }) + ' ' + eta + '.'] : s === 'rej' ? ['ok', T('returned') + '. ' + T('stopNote')] : ['ok', T('arrivedNote', { w: whereW(m) })];
+    var note = s === 'rev' ? (M.hold ? ['sh', T('firstNote')] : ['clock', T('queueNote')]) : s === 'proc' ? ['clock', T('sentNote', { w: whereW(m) }) + ' ' + eta + '.'] : s === 'rej' ? ['ok', T('returned') + '. ' + (w.returned ? T('cancelNote') : T('stopNote'))] : ['ok', T('arrivedNote', { w: whereW(m) })];
     var rows = row('ok', 1, T('received'), T('reserved'), dt(w.createdAt, 1), s === 'rev');
     if (s === 'rev') rows += row('on', 2, M.hold ? T('safety') : T('inReview'), M.hold ? T('firstNote').split('.')[0] : T('teamChecks'), M.hold ? T('until', { d: dt(w.holdUntil, 1) }) : '') + row('', 3, T('sentBank'), T('afterAppr'), '') + row('', 4, T('creditedS'), eta, '');
+    else if (s === 'rej' && w.returned) rows += row('ok', 2, T('sentBank'), '', dt(w.approvedAt, 1)) + row('bad', 3, T('cancelled'), w.reason || T('cancelNote'), dt(w.returnedAt, 1)) + row('ok', 4, T('returned'), '', dt(w.returnedAt, 1));
     else if (s === 'rej') rows += row('bad', 2, T('notAppr'), w.reason || T('stopNote'), dt(w.reviewedAt, 1)) + row('ok', 3, T('returned'), T('stopNote'), dt(w.reviewedAt, 1));
     else rows += row('ok', 2, T('reviewed'), '', dt(w.reviewedAt, 1)) + row('ok', 3, T('sentBank'), '', dt(w.reviewedAt, 1), s === 'proc') + (s === 'proc' ? row('on', 4, T('creditedS'), eta, '') : row('ok', 4, T('creditedS'), '', dt(w.creditedAt, 1)));
     var left = flowBox([n1, n2, n3], [p1, p2], note, rows);
