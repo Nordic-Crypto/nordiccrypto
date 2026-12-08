@@ -324,7 +324,7 @@
     if (fresh.length) {
       if (typeof window.playChatSound === 'function') { try { window.playChatSound(); } catch (e1) {} }
       if (!(isOpen() && visible()) && typeof window.addNotification === 'function') {
-        try { window.addNotification('New message from Elena', '\uD83D\uDCAC'); } catch (e2) {}
+        try { window.addNotification('New message from Sofia', '\uD83D\uDCAC'); } catch (e2) {}
       }
     }
     if (isOpen()) {
@@ -416,14 +416,14 @@
 
     var html = '';
     if (!list.length) {
-      html = '<div class="chat-welcome"><div class="chat-welcome-name">Elena Bergstr\u00F6m</div><div class="chat-welcome-text">Hi! How can I help you today?</div></div>';
+      html = '<div class="chat-welcome"><div class="chat-welcome-name">Sofia Andersen</div><div class="chat-welcome-text">Hi! How can I help you today?</div></div>';
     } else {
       var prevFrom = null, prevTs = 0;
       for (i = 0; i < list.length; i++) {
         m = list[i];
         var mine = m.from === mineRole;
         var same = prevFrom === m.from && (m.ts - prevTs) < 60000;
-        var who = mine ? 'You' : (mineRole === 'admin' ? 'Client' : 'Elena');
+        var who = mine ? 'You' : (mineRole === 'admin' ? 'Client' : 'Sofia');
         var meta = (same ? '' : who + ' \u2022 ' + fmtTime(m.ts));
         var stat = statusHtml(m, mine, i === lastMine);
         var metaInner = meta + (stat ? (meta ? ' ' : '') + stat : '');
@@ -434,7 +434,7 @@
       }
     }
     if (window._adminTyping) {
-      html += '<div class="chat-msg admin chat-typing"><div><div class="chat-bubble"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div><div class="chat-msg-meta">Elena is typing...</div></div></div>';
+      html += '<div class="chat-msg admin chat-typing"><div><div class="chat-bubble"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div><div class="chat-msg-meta">Sofia is typing...</div></div></div>';
     }
     allowScroll();                                                          // innerHTML below may move the scroll position
     box.innerHTML = html;
