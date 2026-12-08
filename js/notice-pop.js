@@ -42,7 +42,7 @@
       .then(function (r) { return r.json(); });
   }
 
-  var curDone = null, queue = [], hist = [], mode = '', barVis = true, cur = null, snooze = {}, busy = false, lastFocus = null;
+  var localChange = 0, recentAck = {}, curDone = null, queue = [], hist = [], mode = '', barVis = true, cur = null, snooze = {}, busy = false, lastFocus = null;
   try { snooze = JSON.parse(sessionStorage.getItem('ncNoticeSnooze') || '{}') || {}; } catch (e) { snooze = {}; }
   function saveSnooze() { try { sessionStorage.setItem('ncNoticeSnooze', JSON.stringify(snooze)); } catch (e) { } }
 
@@ -247,7 +247,7 @@
       if (!d || d.ok === false) throw new Error('x');
       queue = queue.filter(function (x) { return x.id !== n.id; });
       delete snooze[n.id]; saveSnooze();
-      n.ackAt = Date.now(); hist.unshift(n);
+      n.ackAt = Date.now(); hist.unshift(n); localChange = Date.now(); recentAck[n.id] = Date.now();
       hide();
       if (kind === 'reply') openChat();
       if (queue.length) setTimeout(show, 350);
@@ -335,10 +335,17 @@
     new MutationObserver(function () { if (!l.querySelector('.cn-nl')) paintBell(); }).observe(l, { childList: true });
   }
 
+  function seenMap() { try { return JSON.parse(localStorage.getItem('ncDoneSeen') || '{}') || {}; } catch (e) { return {}; } }
+  function markSeen(d) {
+    var m = seenMap(); m[d.id + ':' + d.resolvedAt] = Date.now();
+    var k = Object.keys(m); if (k.length > 60) { k.sort(function (a, b) { return m[a] - m[b]; }).slice(0, k.length - 60).forEach(function (x) { delete m[x]; }); }
+    try { localStorage.setItem('ncDoneSeen', JSON.stringify(m)); } catch (e) { }
+  }
   /* ---- admin marked it as done: one green "All done" card ---- */
   function showDone() {
     if (isAdm()) return;
-    var d = hist.filter(function (n) { return n.resNew; })[0]; if (!d || mode === 'pop') return;
+    var sm = seenMap();
+    var d = hist.filter(function (n) { return n.resNew && !sm[n.id + ':' + n.resolvedAt]; })[0]; if (!d || mode === 'pop') return;
     var w = $('ncNotice'); if (w && w.classList.contains('on')) return;
     openShell('<div class="cn-nn green"><div class="cn-nh"><div class="cn-ni">' + CHECK + '</div><div class="cn-nk"><div class="cn-nb">' + esc(t('alldone')) + '</div><div class="cn-nw">Nordic Crypto · ' + esc(stamp(d.resolvedAt)) + '</div></div></div>' +
       '<div class="cn-nt" id="ncnT">' + esc(d.title) + '</div><div class="cn-ns" tabindex="0"><div class="cn-fn" style="margin-top:6px"><b>Nordic Crypto</b>' + esc(d.resNote || t('donedef')) + '</div></div>' +
@@ -348,13 +355,18 @@
   }
   function doneOk() {
     var d = curDone; curDone = null; if (!d) return hide();
-    d.resNew = false;
-    post('noticeAck', { id: d.id, kind: 'resseen' }).catch(function () { });
+    d.resNew = false; localChange = Date.now(); markSeen(d);
+    hist.forEach(function (x) { if (x.id === d.id) x.resNew = false; });
+    var ack = function () { return post('noticeAck', { id: d.id, kind: 'resseen' }); };
+    ack().catch(function () { setTimeout(function () { ack().catch(function () { }); }, 4000); });
     hide();
     setTimeout(showDone, 350);
   }
 
   function merge(list, h) {
+    var seen = seenMap(), nowT = Date.now();
+    list = list.filter(function (n) { return !(recentAck[n.id] && nowT - recentAck[n.id] < 90000); });
+    if (Array.isArray(h)) h.forEach(function (x) { if (x.resNew && seen[x.id + ':' + x.resolvedAt]) x.resNew = false; });
     var ids = {}; list.forEach(function (n) { ids[n.id] = 1; });
     queue = list.slice(0, 5); hist = Array.isArray(h) ? h : hist;
     watchBell(); paintBar(); paintBell();
@@ -369,8 +381,8 @@
   var polling = false;
   function poll() {
     if (polling || !token() || isAdm() || document.hidden) return;
-    polling = true;
-    post('noticeMine').then(function (d) { if (d && d.ok && Array.isArray(d.notices)) merge(d.notices, d.history); }).catch(function () { }).then(function () { polling = false; });
+    polling = true; var t0 = Date.now();
+    post('noticeMine').then(function (d) { if (t0 < localChange) return; if (d && d.ok && Array.isArray(d.notices)) merge(d.notices, d.history); }).catch(function () { }).then(function () { polling = false; });
   }
   function start() {
     setTimeout(poll, 1800);
