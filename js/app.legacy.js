@@ -3660,7 +3660,7 @@ function renderChatMessages() {
 
   var html = '';
   if (!chat.length) {
-    html = '<div class="chat-welcome"><div class="chat-welcome-name">Elena Bergström</div><div class="chat-welcome-text">Hi! How can I help you today?</div></div>';
+    html = '<div class="chat-welcome"><div class="chat-welcome-name">Sofia Andersen</div><div class="chat-welcome-text">Hi! How can I help you today?</div></div>';
   } else {
     var prevFrom = null;
     var prevTs = 0;
@@ -3668,7 +3668,7 @@ function renderChatMessages() {
       var isClient = m.from === 'client';
       var sameAuthor = (prevFrom === m.from) && (m.ts - prevTs < 60000);
       var metaHtml = sameAuthor ? '' :
-        '<div class="chat-msg-meta">' + (isClient ? 'You' : 'Elena') + ' • ' +
+        '<div class="chat-msg-meta">' + (isClient ? 'You' : 'Sofia') + ' • ' +
         new Date(m.ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '</div>';
       html += '<div class="chat-msg ' + (isClient ? 'client' : 'admin') + (sameAuthor ? ' same-author' : '') + '">' +
         '<div><div class="chat-bubble">' + escapeHtml(m.text) + '</div>' + metaHtml + '</div></div>';
@@ -3678,7 +3678,7 @@ function renderChatMessages() {
   }
 
   if (window._adminTyping) {
-    html += '<div class="chat-msg admin chat-typing"><div><div class="chat-bubble"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div><div class="chat-msg-meta">Elena is typing...</div></div></div>';
+    html += '<div class="chat-msg admin chat-typing"><div><div class="chat-bubble"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div><div class="chat-msg-meta">Sofia is typing...</div></div></div>';
   }
 
   box.innerHTML = html;
@@ -5909,7 +5909,7 @@ setInterval(async function () {
       var newMsgs = fresh.chat.slice(prevLen);
       if (newMsgs.some(function (m) { return m.from === 'admin'; })) {
         playChatSound();
-        addNotification('New message from Elena', '💬');
+        addNotification('New message from Sofia', '💬');
       }
     }
     if (chatOpen) renderChatMessages();
