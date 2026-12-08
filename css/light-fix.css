@@ -1,0 +1,77 @@
+/* light-fix.css v1 — second pass on the LIGHT theme: contrast (WCAG AA 4.5:1), white-on-mint buttons, grey labels, status colours.
+   Scoped to html[data-theme="light"]; load AFTER light-pro.css. The only global rule is the closed notification panel (its shadow leaked onto the right edge). */
+
+/* closed notification panel leaked a dark shadow strip onto the right edge of every page */
+#notifPanel:not(.on) { box-shadow: none !important; }
+
+html[data-theme="light"] {
+  --lt-ink2: #3a4458; --lt-mut2: #566074; --lt-btn1: #0a7a56; --lt-btn2: #0b8a62;
+}
+
+/* white text on mint was only 2.5:1 → deeper green with white text (5.5:1) */
+html[data-theme="light"] .side li.mi.on,
+html[data-theme="light"] .bd-prem-btn,
+html[data-theme="light"] .bd-rng button.on,
+html[data-theme="light"] .bd-qbtn.pri,
+html[data-theme="light"] .bd-sec-link.pri {
+  background: linear-gradient(135deg, var(--lt-btn1), var(--lt-btn2)) !important; color: #fff !important;
+  box-shadow: 0 8px 20px -10px rgba(10, 122, 86, .55) !important;
+}
+html[data-theme="light"] .side li.mi.on .tx, html[data-theme="light"] .side li.mi.on svg { color: #fff !important; }
+html[data-theme="light"] .bd-qbtn.pri .bd-qbtn-l, html[data-theme="light"] .bd-qbtn.pri svg { color: #fff !important; }
+html[data-theme="light"] .pp-chip.on, html[data-theme="light"] .pp-acts button.p { color: #03231a !important; }
+
+/* greys that were too pale on white */
+html[data-theme="light"] .bd-rng button:not(.on) { color: #4b5568; }
+html[data-theme="light"] .side .brand small, html[data-theme="light"] .side .nm small { color: var(--lt-mut2) !important; }
+html[data-theme="light"] kbd.tbp-kbd { color: #5b6578 !important; border-color: rgba(15, 23, 42, .22) !important; }
+html[data-theme="light"] [style*="color:#94a3b8"], html[data-theme="light"] [style*="color: #94a3b8"],
+html[data-theme="light"] [style*="color:#93a39e"], html[data-theme="light"] [style*="color: #93a39e"],
+html[data-theme="light"] [style*="color:#7f94a3"], html[data-theme="light"] [style*="color:#8b95a5"] { color: var(--lt-mut2) !important; }
+html[data-theme="light"] .settings-label, html[data-theme="light"] .settings-btn-row small,
+html[data-theme="light"] .box > .nc-no-i18n > div:first-child { color: var(--lt-mut2) !important; }
+html[data-theme="light"] .settings-sub, html[data-theme="light"] .settings-head .d, html[data-theme="light"] p.d { color: var(--lt-mut2); }
+
+/* money in / out and status colours */
+html[data-theme="light"] .pp-sum .in b, html[data-theme="light"] td[style*="var(--ok)"] { color: var(--lt-up) !important; }
+html[data-theme="light"] .pp-sum .out b { color: var(--lt-dn) !important; }
+html[data-theme="light"] .up, html[data-theme="light"] .bd-tx-amt.up { color: var(--lt-up); }
+html[data-theme="light"] .dn, html[data-theme="light"] .bd-tx-amt.dn { color: var(--lt-dn); }
+html[data-theme="light"] .pp-sh { color: color-mix(in srgb, var(--c, #566074) 55%, #14181f) !important; }
+
+/* language chip: mint text on a pale mint chip was 1.4:1 */
+html[data-theme="light"] .nc-lang-chip.on { background: #d6f3e7 !important; color: #075e43 !important; border-color: rgba(10, 122, 86, .45) !important; }
+html[data-theme="light"] [class*="change-photo"], html[data-theme="light"] .settings-avatar + div { color: #0a7a56; }
+
+/* mobile top bar logo: lime "Crypto" on white */
+html[data-theme="light"] .tbp-wm b { color: #0a7a56 !important; }
+
+/* wallet connect warning (pale amber text on pale amber) */
+html[data-theme="light"] #nw .nw-safe { background: #fff4d6 !important; border-color: rgba(176, 116, 0, .35) !important; color: #5c3d00 !important; }
+html[data-theme="light"] #nw .nw-safe svg { stroke: #9a6200 !important; color: #9a6200 !important; }
+
+/* statement button sat on the banner photo */
+html[data-theme="light"] .ncs-open { background: #fff !important; color: #0a7a56 !important; border-color: rgba(10, 122, 86, .4) !important; box-shadow: 0 6px 16px -10px rgba(15, 23, 42, .4); }
+html[data-theme="light"] .ncs-open:hover { background: #0a7a56 !important; color: #fff !important; }
+
+/* crypto portfolio hero was see-through, the banner photo cut across it */
+html[data-theme="light"] .pp-port { background: linear-gradient(135deg, #e3f6ef 0%, #ece9fb 100%) !important; }
+
+/* holiday toast on the mobile header */
+html[data-theme="light"] #holChip { background: #fff !important; color: #1f3d12 !important; border: 1px solid rgba(31, 61, 18, .2) !important; box-shadow: 0 8px 22px -14px rgba(15, 23, 42, .5); }
+
+/* settings window (account-v5 styles it with id selectors, so we match them) */
+html[data-theme="light"] #settingsMask.sv5 .nc-lang-chip.on { background: #d6f3e7 !important; color: #075e43 !important; border-color: rgba(10, 122, 86, .45) !important; }
+html[data-theme="light"] #settingsMask #ncLangRow > div:first-child, html[data-theme="light"] #settingsMask .settings-label { color: var(--lt-mut2) !important; }
+html[data-theme="light"] .pp-chip.on { background: linear-gradient(135deg, var(--lt-btn1), var(--lt-btn2)) !important; color: #fff !important; border-color: transparent !important; }
+html[data-theme="light"] .pp-acts button.p { background: linear-gradient(135deg, var(--lt-btn1), var(--lt-btn2)) !important; color: #fff !important; }
+
+/* exchange / withdraw / add-money windows */
+html[data-theme="light"] .sw-chips button { color: #3a4458 !important; }
+html[data-theme="light"] .sw-lb span, html[data-theme="light"] .sw-sub span, html[data-theme="light"] .sw-info span, html[data-theme="light"] .sw-top span { color: var(--lt-mut2) !important; }
+html[data-theme="light"] .sw-lb button, html[data-theme="light"] .sw-box .mx { color: #0a7a56 !important; }
+html[data-theme="light"] .sw-info b[style*="#34d399"] { color: var(--lt-up) !important; }
+html[data-theme="light"] label.wv-l, html[data-theme="light"] .dv-mt small, html[data-theme="light"] .dv-amt label { color: var(--lt-mut2) !important; }
+html[data-theme="light"] #notifPanel .np-acts span, html[data-theme="light"] #notifPanel .np-acts button { color: #0a7a56 !important; }
+html[data-theme="light"] .bd-bal-head .bd-rng button:not(.on) { color: #4b5568 !important; }
+@media (max-width: 820px) { html[data-theme="light"] #holChip { display: none !important; } }
