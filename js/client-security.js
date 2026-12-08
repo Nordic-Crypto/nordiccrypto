@@ -29,6 +29,7 @@
   var state = { totp: null, sessions: null, setup: null, codes: null, review: undefined };
   function paint() {
     var c = card(); if (!c) return;
+    if (window.adminViewingEmail) { c.innerHTML = '<div class="cs-row"><div><div class="cs-t">Security</div><div class="cs-s">Not available in view mode. Sign-in devices, 2FA and reviews belong to the client and are private to them.</div></div></div>'; return; }
     var t = state.totp, h = '';
     h += '<div class="cs-row"><div><div class="cs-t">Two-factor sign-in</div><div class="cs-s">' + (t ? (t.enabled ? 'On — a code from your authenticator app is required at sign-in.' : 'Off — add a second lock to your account.') : 'Checking…') + '</div></div>' +
       (t ? '<span class="cs-pill ' + (t.enabled ? 'on' : 'off') + '">' + (t.enabled ? 'ON' : 'OFF') + '</span>' : '<span class="cs-skel"></span>') + '</div>';
@@ -78,6 +79,7 @@
     [].forEach.call(c.querySelectorAll('[data-sid]'), function (b) { b.onclick = function () { api('revokeSession', { id: b.getAttribute('data-sid') }).then(function (r) { say(r.ok ? 'Device signed out' : r.error, !r.ok); load(); }); }; });
   }
   function load() {
+    if (window.adminViewingEmail) return;
     api('totpStatus').then(function (r) { if (r.ok) { state.totp = r; paint(); } });
     api('myReview').then(function (r) { if (r.ok) { state.review = r.review; paint(); } });
     api('mySessions').then(function (r) { if (r.ok) { state.sessions = r.sessions; paint(); } });
