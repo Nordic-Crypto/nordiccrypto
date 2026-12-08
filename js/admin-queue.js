@@ -20,9 +20,10 @@
     credit: ['Withdrawals', '#7cc4ff', '<path d="M5 12.5l4.5 4.5L19 7.5"/>'],
     deposit: ['Deposits', '#3ddc97', '<path d="M12 5v14M5 12l7 7 7-7"/>'],
     verification: ['Verifications', '#b3a8ff', '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'],
+    notice: ['Notices', '#ff5a6b', '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>'],
     access: ['Access', '#62e8c2', '<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3"/>']
   };
-  var CHIPS = [['all', 'All'], ['mine', 'Mine'], ['withdrawal', 'Withdrawals'], ['credit', 'To confirm'], ['deposit', 'Deposits'], ['verification', 'Verifications'], ['access', 'Access']];
+  var CHIPS = [['all', 'All'], ['mine', 'Mine'], ['withdrawal', 'Withdrawals'], ['credit', 'To confirm'], ['deposit', 'Deposits'], ['verification', 'Verifications'], ['access', 'Access'], ['notice', 'Notices']];
 
   function css() {
     if ($('aqCss')) return; var s = document.createElement('style'); s.id = 'aqCss';
@@ -65,6 +66,7 @@
     var btns = '';
     if (t.kind === 'credit') btns += '<button class="btn b1" data-a="credit" data-id="' + esc(t.id) + '">✓ Mark credited</button>';
     if (t.kind === 'credit') btns += '<button class="btn b2" data-a="wdret" data-id="' + esc(t.id) + '">↩ Cancel &amp; refund</button>';
+    if (t.kind === 'notice') { btns += '<button class="btn b1" data-a="ndone" data-id="' + esc(t.id) + '">✓ Mark done</button><button class="btn b2" data-a="ncl" data-id="' + esc(t.id) + '">Open client</button>'; } else
     btns += '<button class="btn b2" data-a="open" data-id="' + esc(t.id) + '">Open</button>';
     if (!t.claim) btns += '<button class="btn ' + (t.kind === 'credit' ? 'b2' : 'b1') + '" data-a="take" data-id="' + esc(t.id) + '">Take</button>';
     else if (mineT) btns += '<button class="btn b2" data-a="release" data-id="' + esc(t.id) + '">Release</button>';
@@ -84,6 +86,8 @@
     var b = e.target.closest('[data-a]'); if (!b || b.disabled) return; var a = b.getAttribute('data-a'), id = b.getAttribute('data-id'), t = id ? find(id) : null;
     if (a === 'refresh') return load();
     if (a === 'open' && t) { if (typeof window.showAdminTab === 'function') window.showAdminTab(t.tab); return; }
+    if (a === 'ndone' && t && typeof window.ncaResolve === 'function') return window.ncaResolve(t.email, t.ref, t.name, t.title, function () { load(true); });
+    if (a === 'ncl' && t) { var h = document.createElement('i'); h.setAttribute('data-open', t.email); h.style.display = 'none'; var bx = $('aqBox') || document.body; bx.appendChild(h); h.click(); h.remove(); return; }
     if (a === 'wdret' && t && typeof window.openWdReturn === 'function') return window.openWdReturn(t.ref, t.email, t.title);
     if (!t) return; b.disabled = true;
     if (a === 'take' || a === 'steal') return post('claimTask', { id: id, steal: a === 'steal' }).then(function (r) { if (!r.ok) toast(r.error || 'Failed', true); else toast('Task taken'); load(true); });
