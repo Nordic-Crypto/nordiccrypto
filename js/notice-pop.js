@@ -24,6 +24,11 @@
     close: ['Close', 'Luk', 'Sulje', 'Cerrar', 'Lukk', 'Stäng', 'Fermer', 'Schließen'],
     back: ['All notices', 'Alle meddelelser', 'Kaikki ilmoitukset', 'Todos los avisos', 'Alle meldinger', 'Alla meddelanden', 'Tous les avis', 'Alle Mitteilungen'],
     tap: ['Tap to read', 'Tryk for at læse', 'Napauta lukeaksesi', 'Toca para leer', 'Trykk for å lese', 'Tryck för att läsa', 'Touchez pour lire', 'Zum Lesen tippen'],
+    alldone: ['All done', 'Alt er klaret', 'Kaikki valmista', 'Todo listo', 'Alt er ferdig', 'Allt klart', 'Tout est terminé', 'Alles erledigt'],
+    donedef: ['Thank you. Your request is complete and no further action is needed from you.', 'Tak. Din sag er afsluttet, og du skal ikke gøre mere.', 'Kiitos. Asiasi on valmis, eikä sinun tarvitse tehdä enempää.', 'Gracias. Tu solicitud está completa y no tienes que hacer nada más.', 'Takk. Saken din er ferdig, og du trenger ikke gjøre mer.', 'Tack. Ditt ärende är klart och du behöver inte göra något mer.', "Merci. Votre demande est traitée, aucune autre action n'est nécessaire de votre part.", 'Danke. Ihr Anliegen ist abgeschlossen, Sie müssen nichts weiter tun.'],
+    thanks: ['Great, thanks', 'Tak', 'Kiitos', 'Genial, gracias', 'Flott, takk', 'Tack', 'Parfait, merci', 'Danke'],
+    resolved: ['Resolved', 'Afsluttet', 'Ratkaistu', 'Resuelto', 'Løst', 'Löst', 'Résolu', 'Erledigt'],
+    replyby: ['Reply by', 'Svar senest', 'Vastaa viimeistään', 'Responder antes del', 'Svar innen', 'Svara senast', 'Répondre avant le', 'Antworten bis'],
     today: ['Today', 'I dag', 'Tänään', 'Hoy', 'I dag', 'Idag', "Aujourd'hui", 'Heute']
   };
   function lang() { var l = 'en'; try { l = (window.NCI18N && window.NCI18N.lang) || localStorage.getItem('nc_lang') || localStorage.getItem('lang') || 'en'; } catch (e) { } l = String(l).toLowerCase().slice(0, 2); return LG.indexOf(l) < 0 ? 'en' : l; }
@@ -37,7 +42,7 @@
       .then(function (r) { return r.json(); });
   }
 
-  var queue = [], hist = [], mode = '', barVis = true, cur = null, snooze = {}, busy = false, lastFocus = null;
+  var curDone = null, queue = [], hist = [], mode = '', barVis = true, cur = null, snooze = {}, busy = false, lastFocus = null;
   try { snooze = JSON.parse(sessionStorage.getItem('ncNoticeSnooze') || '{}') || {}; } catch (e) { snooze = {}; }
   function saveSnooze() { try { sessionStorage.setItem('ncNoticeSnooze', JSON.stringify(snooze)); } catch (e) { } }
 
@@ -92,6 +97,13 @@
       'html[data-theme="light"] .ncn .cn-nf{background:#faf5f5;border-top-color:#eddcde}html[data-theme="light"] .ncn .cn-bs{color:#3a1d23;background:#fff;border-color:#e0c3c7}html[data-theme="light"] .ncn .cn-bs:hover{background:#fbf0f1}' +
       'html[data-theme="light"] .ncn .cn-bl{color:#7c5a60}html[data-theme="light"] .ncn .cn-er{color:#b3122a}';
     s.textContent +=
+      '.ncn .cn-nn.green{--a:#22c55e;--a2:#0f8a5f;--glow:rgba(34,197,94,.3);border-color:rgba(34,197,94,.45)}' +
+      '.ncn .cn-nn.green .cn-cl{background:rgba(34,197,94,.08);border-color:rgba(34,197,94,.3);opacity:.85}html[data-theme="light"] .ncn .cn-nn.green .cn-cl{background:#eefaf3;border-color:#a9dfc2;color:#14452f}' +
+      '.ncn .cn-fn{margin:0 0 12px;padding:13px 15px;border-radius:14px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.4);font-size:14.5px;line-height:1.5;overflow-wrap:anywhere}.ncn .cn-fn b{display:block;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#34d399;margin-bottom:4px}' +
+      '.ncn .cn-due{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;font-weight:800;padding:5px 11px;border-radius:99px;background:rgba(255,176,32,.16);color:#ffb020;margin:0 0 4px}' +
+      '.ncn .cn-chip.done{background:rgba(34,197,94,.22);color:#34d399}' +
+      '#ncNoticeBar.g .cn-b{background:rgba(34,197,94,.09);border:1px solid rgba(34,197,94,.4);color:inherit}#ncNoticeBar.g .cn-t b{color:#34d399}#ncNoticeBar.g .cn-d{background:rgba(34,197,94,.2)}#ncNoticeBar.g .cn-d:before{display:none}#ncNoticeBar.g .cn-d svg{stroke:#34d399}#ncNoticeBar.g .cn-go{background:transparent;border:1px solid rgba(34,197,94,.55);color:#34d399;padding:8px 13px}' +
+      'html[data-theme="light"] .ncn .cn-fn{background:#e9f9f0;border-color:#8fd8b0;color:#14452f}html[data-theme="light"] .ncn .cn-fn b{color:#0f8a5f}html[data-theme="light"] .ncn .cn-due{background:#fff3d9;color:#8a5a00}html[data-theme="light"] .ncn .cn-chip.done{background:#dff6ec;color:#0f8a5f}html[data-theme="light"] #ncNoticeBar.g .cn-b{background:#e9f9f0;color:#14452f}html[data-theme="light"] #ncNoticeBar.g .cn-t b{color:#0f8a5f}html[data-theme="light"] #ncNoticeBar.g .cn-go{color:#0f8a5f}' +
       '#ncNoticeBar{display:none;margin:0 0 14px}#ncNoticeBar.on{display:block}' +
       '#ncNoticeBar .cn-b{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;text-align:left;font:inherit;cursor:pointer;color:#fff;border:0;border-radius:16px;padding:12px 14px;min-height:56px;-webkit-tap-highlight-color:transparent}' +
       '#ncNoticeBar.r .cn-b{background:linear-gradient(100deg,#a30f26,#e23a4e 60%,#ff5a6b);box-shadow:0 10px 30px rgba(255,77,94,.35);position:relative;overflow:hidden}' +
@@ -121,6 +133,7 @@
     document.head.appendChild(s);
   }
 
+  var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
   var BELL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
 
   /* plain text → readable blocks: numbered points (1️⃣ / 1.), call-outs (⏳ ⚠️ ❗) and paragraphs */
@@ -146,12 +159,14 @@
 
   function build(n, total, o) {
     o = o || {};
-    var tone = (n.tone === 'amber' || n.tone === 'blue') ? n.tone : '';
+    var tone = (n.resolvedAt && o.view) ? 'green' : ((n.tone === 'amber' || n.tone === 'blue') ? n.tone : '');
     var more = total > 1 ? '<span class="cn-nc">1 ' + esc(t('of')) + ' ' + total + '</span>' : '';
     return '<div class="cn-nn ' + tone + '">' +
       '<div class="cn-nh"><div class="cn-ni">' + BELL + '</div><div class="cn-nk"><div class="cn-nb">' + esc(t('badge')) + '</div><div class="cn-nw">Nordic Crypto · ' + esc(stamp(n.at || Date.now())) + '</div></div>' + more + '</div>' +
       '<div class="cn-nt" id="ncnT">' + esc(n.title) + '</div>' +
-      (o.view && n.ackAt ? '<div style="padding:0 22px"><span class="cn-rd">✓ ' + esc(t('readOn')) + ' · ' + esc(stamp(n.ackAt)) + '</span></div>' : '') +
+      (o.view && n.ackAt ? '<div style="padding:0 22px"><span class="cn-rd">✓ ' + esc(n.resolvedAt ? t('resolved') : t('readOn')) + ' · ' + esc(stamp(n.resolvedAt || n.ackAt)) + '</span></div>' : '') +
+      (o.view && n.resolvedAt ? '<div style="padding:0 22px"><div class="cn-fn"><b>Nordic Crypto</b>' + esc(n.resNote || t('donedef')) + '</div></div>' : '') +
+      (!o.view && n.dueAt ? '<div style="padding:2px 22px 0"><span class="cn-due">⏳ ' + esc(t('replyby')) + ' ' + esc(stamp(n.dueAt)) + '</span></div>' : '') +
       '<div class="cn-ns" tabindex="0">' + renderBody(n.body) + '</div>' +
       '<div class="cn-nf"><div class="cn-er" id="ncnE" role="alert"></div><div class="cn-nr">' +
       (o.view ? '<button type="button" class="cn-bp" data-nn="close" id="ncnOk">' + esc(t('close')) + '</button>' : '<button type="button" class="cn-bp" data-nn="ack" id="ncnOk">' + esc(t('read')) + '</button>') +
@@ -169,6 +184,7 @@
       var b = e.target.closest && e.target.closest('[data-nn]'); if (!b) return;
       var a = b.getAttribute('data-nn');
       if (a === 'ack') done('ack'); else if (a === 'reply') done('reply'); else if (a === 'later') later();
+      else if (a === 'doneok') doneOk();
       else if (a === 'close') hide(); else if (a === 'chat') { hide(); openChat(); }
       else if (a === 'list') openList();
       else if (a === 'open') openOne(b.getAttribute('data-id'), true);
@@ -178,7 +194,7 @@
     document.body.appendChild(p);
     document.addEventListener('keydown', function (e) {
       var on = $('ncNotice').classList.contains('on');
-      if (e.key === 'Escape' && on) { if (mode === 'pop') { if (cur && !cur.force) { e.stopPropagation(); later(); } } else { e.stopPropagation(); hide(); } }
+      if (e.key === 'Escape' && on) { if (mode === 'pop') { if (cur && !cur.force) { e.stopPropagation(); later(); } } else if (mode === 'done') { e.stopPropagation(); doneOk(); } else { e.stopPropagation(); hide(); } }
       if (e.key === 'Tab' && on) {
         var f = $('ncNotice').querySelectorAll('button:not(:disabled)'); if (!f.length) return;
         var first = f[0], last = f[f.length - 1];
@@ -263,7 +279,7 @@
     var items = allItems(); if (!items.length) return;
     var rows = items.map(function (n) {
       var p = !n.ackAt;
-      return '<button type="button" class="cn-row' + (p ? ' p' : '') + '" data-nn="open" data-id="' + esc(n.id) + '"><span class="m"><b>' + esc(n.title) + '</b><small>' + esc(stamp(p ? (n.at || Date.now()) : n.ackAt)) + '</small></span><span class="cn-chip' + (p ? '' : ' ok') + '">' + esc(p ? t('act') : '✓ ' + t('readOn')) + '</span></button>';
+      return '<button type="button" class="cn-row' + (p ? ' p' : '') + '" data-nn="open" data-id="' + esc(n.id) + '"><span class="m"><b>' + esc(n.title) + '</b><small>' + esc(stamp(p ? (n.at || Date.now()) : n.ackAt)) + '</small></span><span class="cn-chip' + (p ? '' : (n.resolvedAt ? ' done' : ' ok')) + '">' + esc(p ? t('act') : '✓ ' + t(n.resolvedAt ? 'resolved' : 'readOn')) + '</span></button>';
     }).join('');
     openShell('<div class="cn-nn"><div class="cn-nh"><div class="cn-ni">' + BELL + '</div><div class="cn-nk"><div class="cn-nb">' + esc(t('all')) + '</div><div class="cn-nw">Nordic Crypto</div></div></div>' +
       '<div class="cn-lst">' + rows + '</div><div class="cn-nf"><div class="cn-nr"><button type="button" class="cn-bp" data-nn="close" id="ncnOk">' + esc(t('close')) + '</button></div></div></div>', 'list');
@@ -290,14 +306,15 @@
     var b = ensureBar(); if (!b) return;
     var q = queue.length, h = hist[0], x = false;
     try { x = sessionStorage.getItem('ncNoticeBarX') === '1'; } catch (e) { }
-    var recent = h && (Date.now() - h.ackAt) < 14 * 86400000;
+    var recent = h && (Date.now() - (h.resolvedAt || h.ackAt)) < 14 * 86400000;
     if (isAdm() || (!q && (!recent || x))) { b.className = ''; b.innerHTML = ''; barVis = true; paintPill(); return; }
     var open = $('ncNotice') && $('ncNotice').classList.contains('on');
     if (q) {
       var n = queue[0];
       b.className = 'on r'; b.innerHTML = '<button type="button" class="cn-b" data-bo="1"><span class="cn-d">' + BELL + '</span><span class="cn-t"><b>' + esc(t('act')) + (q > 1 ? ' (' + q + ')' : '') + '</b><em>' + esc(n.title) + '</em></span><span class="cn-go">' + esc(t('readnow')) + '</span></button>';
     } else {
-      b.className = 'on s'; b.innerHTML = '<div class="cn-w"><button type="button" class="cn-b" data-bo="1"><span class="cn-d">' + BELL + '</span><span class="cn-t"><b>' + esc(t('saved')) + '</b><em>' + esc(h.title) + ' · ' + esc(t('readOn')) + ' ' + esc(stamp(h.ackAt)) + '</em></span><span class="cn-go">' + esc(t('again')) + '</span></button><button type="button" class="cn-x" data-bx="1" aria-label="' + esc(t('close')) + '">×</button></div>';
+      var rs = !!h.resolvedAt;
+      b.className = 'on ' + (rs ? 'g' : 's'); b.innerHTML = '<div class="cn-w"><button type="button" class="cn-b" data-bo="1"><span class="cn-d">' + (rs ? CHECK : BELL) + '</span><span class="cn-t"><b>' + esc(rs ? t('alldone') : t('saved')) + '</b><em>' + esc(h.title) + ' · ' + esc(t(rs ? 'resolved' : 'readOn')) + ' ' + esc(stamp(h.resolvedAt || h.ackAt)) + '</em></span><span class="cn-go">' + esc(t('again')) + '</span></button><button type="button" class="cn-x" data-bx="1" aria-label="' + esc(t('close')) + '">×</button></div>';
     }
     if (open) { /* keep state */ }
   }
@@ -318,6 +335,25 @@
     new MutationObserver(function () { if (!l.querySelector('.cn-nl')) paintBell(); }).observe(l, { childList: true });
   }
 
+  /* ---- admin marked it as done: one green "All done" card ---- */
+  function showDone() {
+    if (isAdm()) return;
+    var d = hist.filter(function (n) { return n.resNew; })[0]; if (!d || mode === 'pop') return;
+    var w = $('ncNotice'); if (w && w.classList.contains('on')) return;
+    openShell('<div class="cn-nn green"><div class="cn-nh"><div class="cn-ni">' + CHECK + '</div><div class="cn-nk"><div class="cn-nb">' + esc(t('alldone')) + '</div><div class="cn-nw">Nordic Crypto · ' + esc(stamp(d.resolvedAt)) + '</div></div></div>' +
+      '<div class="cn-nt" id="ncnT">' + esc(d.title) + '</div><div class="cn-ns" tabindex="0"><div class="cn-fn" style="margin-top:6px"><b>Nordic Crypto</b>' + esc(d.resNote || t('donedef')) + '</div></div>' +
+      '<div class="cn-nf"><div class="cn-nr"><button type="button" class="cn-bp" data-nn="doneok" id="ncnOk">' + esc(t('thanks')) + '</button></div></div></div>', 'done');
+    try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) { }
+    cur = null; curDone = d;
+  }
+  function doneOk() {
+    var d = curDone; curDone = null; if (!d) return hide();
+    d.resNew = false;
+    post('noticeAck', { id: d.id, kind: 'resseen' }).catch(function () { });
+    hide();
+    setTimeout(showDone, 350);
+  }
+
   function merge(list, h) {
     var ids = {}; list.forEach(function (n) { ids[n.id] = 1; });
     queue = list.slice(0, 5); hist = Array.isArray(h) ? h : hist;
@@ -328,7 +364,7 @@
     if (open && mode !== 'pop') return; /* withdrawn by the admin while it was open */
     var due = pending();
     if (!open && due.length) { queue = due.concat(queue.filter(function (n) { return due.indexOf(n) < 0; })); show(); }
-    else if (!open) { cur = null; ensure(); paintPill(); }
+    else if (!open) { cur = null; ensure(); paintPill(); showDone(); }
   }
   var polling = false;
   function poll() {
