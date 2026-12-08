@@ -75,7 +75,7 @@
       '#holLand .hb span{position:absolute;left:calc(var(--s) / -2);top:100%;margin-top:-2px;width:var(--s);height:var(--s);border-radius:50%;box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 -6px 12px rgba(0,0,0,.18)}' +
       '@keyframes holSw{0%,100%{transform:rotate(3.5deg)}50%{transform:rotate(-3.5deg)}}' +
       '#holLand .hd{position:absolute;left:0;right:0;bottom:0;width:100%;height:46px;opacity:.9}' +
-      '#holTree{position:relative;padding:56px 0 20px}#holTree .ht{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}' +
+      '#holTree{position:relative;padding:56px 0 20px;overflow-x:clip}#holTree .ht{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}' +
       '#holTree h2{margin:6px 0 10px;font-size:clamp(26px,4vw,40px);letter-spacing:-.02em}#holTree p{margin:0;max-width:440px;opacity:.75;line-height:1.55}#holTree small.k{font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:12px;opacity:.7}' +
       '#holTree .tr{position:relative;width:min(100%,430px);aspect-ratio:300/390;margin:0 auto}#holTree .tr>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}' +
       '#holTree .tr .gl{position:absolute;left:-12%;right:-12%;top:4%;bottom:-2%;background:radial-gradient(ellipse at 50% 45%,rgba(255,196,92,.20),rgba(255,170,60,.07) 45%,transparent 70%);filter:blur(6px);pointer-events:none}' +
