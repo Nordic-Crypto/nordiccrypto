@@ -6,7 +6,7 @@
   'use strict';
   if (window.NCI18N) return;
 
-  var LANGS = [['en', '🇬🇧', 'English'], ['da', '🇩🇰', 'Dansk'], ['fi', '🇫🇮', 'Suomi'], ['es', '🇪🇸', 'Español'], ['no', '🇳🇴', 'Norsk'], ['sv', '🇸🇪', 'Svenska'], ['fr', '🇫🇷', 'Français'], ['de', '🇩🇪', 'Deutsch']];
+  var LANGS = [['en', '🇬🇧', 'English'], ['da', '🇩🇰', 'Dansk'], ['fi', '🇫🇮', 'Suomi'], ['es', '🇪🇸', 'Español'], ['no', '🇳🇴', 'Norsk'], ['sv', '🇸🇪', 'Svenska'], ['fr', '🇫🇷', 'Français'], ['de', '🇩🇪', 'Deutsch'], ['nl', '🇧🇪', 'Nederlands']];
   var CODES = LANGS.map(function (l) { return l[0]; });
   var MONTHS = {
     en: 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),
@@ -16,7 +16,8 @@
     no: 'jan feb mar apr mai jun jul aug sep okt nov des'.split(' '),
     sv: 'jan feb mar apr maj jun jul aug sep okt nov dec'.split(' '),
     fr: 'janv. févr. mars avr. mai juin juil. août sept. oct. nov. déc.'.split(' '),
-    de: 'Jan Feb Mär Apr Mai Jun Jul Aug Sep Okt Nov Dez'.split(' ')
+    de: 'Jan Feb Mär Apr Mai Jun Jul Aug Sep Okt Nov Dez'.split(' '),
+    nl: 'jan feb mrt apr mei jun jul aug sep okt nov dec'.split(' ')
   };
   var MON_EN = MONTHS.en;
 
@@ -27,12 +28,13 @@
     var s = safeGet('nc_lang'); if (s && CODES.indexOf(s) >= 0) return s;
     var l = (navigator.languages && navigator.languages[0] || navigator.language || 'en').toLowerCase().slice(0, 2);
     if (l === 'nb' || l === 'nn') l = 'no';
+    if (l === 'vl') l = 'nl';
     return CODES.indexOf(l) >= 0 ? l : 'en';
   }
 
   var lang = detect();
   var EXACT = {}, TPL = {}, loaded = {}, cache = {}, missing = {};
-  var VER = '20261208a';
+  var VER = '20261210a';
 
   /* ---------- словарь ---------- */
   function esc(s) { return s.replace(/[.*+?^$()|[\]\\]/g, '\\$&'); }
@@ -75,7 +77,7 @@
     if (!m) return null;
     var mon = MONTHS[lang][MON_EN.indexOf(m[2])];
     var d = lang === 'de' || lang === 'da' || lang === 'no' || lang === 'fi' ? m[1] + '. ' : m[1] + ' ';
-    if (lang === 'fr' || lang === 'es' || lang === 'sv') d = m[1] + ' ';
+    if (lang === 'fr' || lang === 'es' || lang === 'sv' || lang === 'nl') d = m[1] + ' ';
     return d + mon + (m[3] || '') + (m[4] || '');
   }
 
@@ -235,7 +237,7 @@
     if (f && c) f.textContent = c[1]; if (cd) cd.textContent = lang.toUpperCase();
     Array.prototype.forEach.call(document.querySelectorAll('#ncLangMenu [data-l]'), function (o) { o.classList.toggle('on', o.getAttribute('data-l') === lang); });
     Array.prototype.forEach.call(document.querySelectorAll('#ncLangRow [data-l]'), function (o) { o.classList.toggle('on', o.getAttribute('data-l') === lang); });
-    var lb = document.getElementById('ncLangRowLabel'); if (lb) lb.textContent = ({ en: 'Language', da: 'Sprog', fi: 'Kieli', es: 'Idioma', no: 'Språk', sv: 'Språk', fr: 'Langue', de: 'Sprache' })[lang];
+    var lb = document.getElementById('ncLangRowLabel'); if (lb) lb.textContent = ({ en: 'Language', da: 'Sprog', fi: 'Kieli', es: 'Idioma', no: 'Språk', sv: 'Språk', fr: 'Langue', de: 'Sprache', nl: 'Taal' })[lang];
     var bt = document.getElementById('ncLangBtn'); if (bt) bt.title = lb ? lb.textContent : 'Language';
     document.documentElement.lang = lang;
   }
