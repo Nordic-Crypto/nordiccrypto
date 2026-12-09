@@ -172,7 +172,7 @@ window.__atLogout = function () {
     var d = document.createElement('div'); d.className = 'admin-section'; d.setAttribute('data-section', tab); d.id = 'at_' + tab;
     main.appendChild(d);
   }
-  var TAB_PERM = { stats: 'stats', crm: 'clients.view', newsfeed: 'stats', clients: 'clients.view', verifications: 'kyc', chats: 'chat', emailChanges: 'clients.edit', withdrawals: 'withdrawals', deposits: 'deposits', deleted: 'clients.view', kycIncomplete: 'kyc', accessReq: 'kyc', taskQueue: '*' };
+  var TAB_PERM = { stats: 'stats', crm: 'clients.view', newsfeed: 'stats', clients: 'clients.view', verifications: 'kyc', chats: 'chat', emailChanges: 'clients.edit', withdrawals: 'withdrawals', deposits: 'deposits', deleted: 'clients.view', kycIncomplete: 'kyc', accessReq: 'kyc', taskQueue: '*', scanner: '*' };
   function applyStaffNav(nav) {
     var first = null;
     nav.querySelectorAll('.admin-nav-item').forEach(function (n) {
