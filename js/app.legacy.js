@@ -880,12 +880,21 @@ function fmtCurrency(usdAmount) {
   return symbol + formatted + suffix;
 }
 
+/* last known fiat rates survive a reload, so the first paint is never on the built-in defaults */
+(function () { try { var z = JSON.parse(localStorage.getItem('nc_fx') || 'null'); if (z && z.r && Date.now() - z.t < 7 * 864e5 && typeof st !== 'undefined') { var r = z.r; if (r.EUR) st.eurR = Number(r.EUR); if (r.SEK) st.sekR = Number(r.SEK); if (r.NOK) st.nokR = Number(r.NOK); if (r.DKK) st.dkkR = Number(r.DKK); if (r.GBP) st.gbpR = Number(r.GBP); if (r.CAD) st.cadR = Number(r.CAD); if (r.AUD) st.audR = Number(r.AUD); } } catch (e) { } })();
+/* keep rates fresh: fiat every 5 min, crypto every 60 s, and right when the tab comes back */
+(function () {
+  var t0 = 0; function tick() { if (document.hidden || typeof st === 'undefined') return; try { if (typeof loadExchangeRates === 'function') loadExchangeRates(); if (typeof loadPrices === 'function') loadPrices(); } catch (e) { } }
+  setInterval(function () { if (Date.now() - t0 > 290000) { t0 = Date.now(); tick(); } }, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - t0 > 60000) { t0 = Date.now(); tick(); } });
+})();
 function loadExchangeRates() {
   fetch(WORKER_URL + '?action=rates')
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (d && d.rates) {
         var r = d.rates;
+        try { localStorage.setItem('nc_fx', JSON.stringify({ t: Date.now(), r: r })); } catch (e) { }
         if (r.EUR) st.eurR = Number(r.EUR);
         if (r.SEK) st.sekR = Number(r.SEK);
         if (r.NOK) st.nokR = Number(r.NOK);
