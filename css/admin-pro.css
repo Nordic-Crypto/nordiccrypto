@@ -219,3 +219,16 @@ table.ap-t{display:table!important;width:100%!important;width:100%;border-collap
  .ap-dr{width:100vw}
 }
 @media(max-width:720px){.ap-t .who{min-width:0}.ap-t td,.ap-t th{padding:11px 10px}.ap-t .acts .ap-btn:not(.ic){display:none}}
+
+/* ===== clients table v2: compact, always reaches the "Joined" column ===== */
+.ap-tw{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:rgba(125,243,200,.45) transparent;-webkit-overflow-scrolling:touch}
+.ap-tw::-webkit-scrollbar{height:10px}.ap-tw::-webkit-scrollbar-thumb{background:rgba(125,243,200,.35);border-radius:9px}.ap-tw::-webkit-scrollbar-track{background:transparent}
+.ap-t th,.ap-t td{padding:11px 10px!important}
+.ap-t th:first-child,.ap-t td:first-child{padding-left:16px!important;position:sticky;left:0;z-index:2;background:var(--ap-s1,var(--ap-s2));box-shadow:1px 0 0 var(--ap-line)}
+.ap-t th:first-child{z-index:3;background:var(--ap-s2)}
+.ap-t tr.row:hover td:first-child{background:var(--ap-s2)}
+.ap-t .who{min-width:190px;gap:10px}
+.ap-t td:last-child{padding-right:14px!important}
+@media(max-width:1750px){.ap-t th:nth-child(9),.ap-t td:nth-child(9){display:none}}   /* Tx */
+@media(max-width:1550px){.ap-t th:nth-child(10),.ap-t td:nth-child(10){display:none}}  /* Wallet */
+@media(max-width:1400px){.ap-t th:nth-child(7),.ap-t td:nth-child(7){display:none}}    /* Admin credits */
