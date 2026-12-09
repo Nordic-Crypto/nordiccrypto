@@ -1936,8 +1936,8 @@ function renderIbanByAdmin() {
     if (bankEl && st.user.bank) bankEl.textContent = st.user.bank;
     var countryEl = document.getElementById('myCountry');
     if (countryEl) {
-      var names = { SE: 'Sweden', NO: 'Norway', DK: 'Denmark', FI: 'Finland', DE: 'Germany', FR: 'France', ES: 'Spain', IT: 'Italy', NL: 'Netherlands', GB: 'United Kingdom', US: 'United States', CA: 'Canada' };
-      var flags = { SE: '🇸🇪', NO: '🇳🇴', DK: '🇩🇰', FI: '🇫🇮', DE: '🇩🇪', FR: '🇫🇷', ES: '🇪🇸', IT: '🇮🇹', NL: '🇳🇱', GB: '🇬🇧', US: '🇺🇸', CA: '🇨🇦' };
+      var names = { SE: 'Sweden', NO: 'Norway', DK: 'Denmark', FI: 'Finland', DE: 'Germany', FR: 'France', ES: 'Spain', IT: 'Italy', NL: 'Netherlands', BE: 'Belgium', GB: 'United Kingdom', US: 'United States', CA: 'Canada' };
+      var flags = { SE: '🇸🇪', NO: '🇳🇴', DK: '🇩🇰', FI: '🇫🇮', DE: '🇩🇪', FR: '🇫🇷', ES: '🇪🇸', IT: '🇮🇹', NL: '🇳🇱', BE: '🇧🇪', GB: '🇬🇧', US: '🇺🇸', CA: '🇨🇦' };
       var code = st.user.country || 'SE';
       countryEl.textContent = (flags[code] || '') + ' ' + (names[code] || code) + ' (' + code + ')';
     }
@@ -3592,7 +3592,7 @@ function initCountryCurrencyLink() {
   if (!countryEl) return;
   countryEl.addEventListener('change', function () {
     var country = this.value;
-    var currencyMap = { SE: 'SEK', NO: 'NOK', DK: 'DKK', FI: 'EUR', DE: 'EUR', FR: 'EUR', ES: 'EUR', IT: 'EUR', NL: 'EUR', GB: 'GBP', AU: 'AUD', US: 'USD', CA: 'CAD' };
+    var currencyMap = { SE: 'SEK', NO: 'NOK', DK: 'DKK', FI: 'EUR', DE: 'EUR', FR: 'EUR', ES: 'EUR', IT: 'EUR', NL: 'EUR', BE: 'EUR', GB: 'GBP', AU: 'AUD', US: 'USD', CA: 'CAD' };
     var currency = currencyMap[country] || 'EUR';
     var btns = document.querySelectorAll('.cur-btn');
     for (var i = 0; i < btns.length; i++) {
@@ -5980,7 +5980,7 @@ console.log('%c[NordicCrypto] 📦 Version: ' + window.NC_VERSION, 'color:#9b8cf
 (function () {
   var MAP = { SE: 'SEK', NO: 'NOK', DK: 'DKK', GB: 'GBP', UK: 'GBP', CA: 'CAD', AU: 'AUD', US: 'USD',
     FI: 'EUR', DE: 'EUR', FR: 'EUR', ES: 'EUR', IT: 'EUR', NL: 'EUR', PT: 'EUR', AT: 'EUR', BE: 'EUR', IE: 'EUR', GR: 'EUR' };
-  var NAME = { SWEDEN: 'SE', NORWAY: 'NO', DENMARK: 'DK', FINLAND: 'FI', GERMANY: 'DE', FRANCE: 'FR', SPAIN: 'ES', ITALY: 'IT', NETHERLANDS: 'NL', 'UNITED KINGDOM': 'GB', 'UNITED STATES': 'US', CANADA: 'CA', AUSTRALIA: 'AU' };
+  var NAME = { SWEDEN: 'SE', NORWAY: 'NO', DENMARK: 'DK', FINLAND: 'FI', GERMANY: 'DE', FRANCE: 'FR', SPAIN: 'ES', ITALY: 'IT', NETHERLANDS: 'NL', BELGIUM: 'BE', 'UNITED KINGDOM': 'GB', 'UNITED STATES': 'US', CANADA: 'CA', AUSTRALIA: 'AU' };
   function run() {
     try {
       var em = (localStorage.getItem('user_email') || '').toLowerCase(); if (!em || window.adminViewingEmail) return;
