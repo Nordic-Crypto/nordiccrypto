@@ -144,9 +144,28 @@
     return (neg ? '-' : '') + i + (f ? '.' + f : '');
   }
   function num(v, dec) { return parseFloat(fu(v, dec)) || 0; }
-  function usd(x) { return (x && isFinite(x)) ? '≈ $' + nf(x, Math.abs(x) < 100 ? 2 : 0) : ''; }
-  var PR = {};
-  function price(c) { try { var s = window.st || {}; var v = Number(s[c + 'P'] || (s.prices && s.prices[c]) || 0); return v || PR[c] || 0; } catch (e) { return PR[c] || 0; } }
+  /* ---- rates: ONE source, the same live feed as the rest of the site (worker multiPrices + rates).
+     Never reads window.st (that holds a stale 68000 default in the admin panel).
+     Falls back to the chain's own price feed. Display currency: USD or EUR, remembered. ---- */
+  var PR = {}, RT = { usd: {}, eur: 0, ts: 0, ok: false, p: null };
+  var CUR = (function () { try { return localStorage.getItem('nc_scan_cur') === 'EUR' ? 'EUR' : 'USD'; } catch (e) { return 'USD'; } })();
+  function wurl() { return window.WORKER_URL || window.WORKER_LOGIN_URL || 'https://nordic-deposit-checker.otis-790.workers.dev'; }
+  function jf(u, ms) { return Promise.race([fetch(u, { cache: 'no-store' }).then(function (r) { return r.json(); }), new Promise(function (_, rj) { setTimeout(function () { rj(new Error('t')); }, ms || 6000); })]).catch(function () { return null; }); }
+  function loadRates(force) {
+    if (RT.p && !force && Date.now() - RT.ts < 30000) return RT.p;
+    RT.ts = Date.now();
+    RT.p = Promise.all([jf(wurl() + '?action=multiPrices'), jf(wurl() + '?action=rates')]).then(function (r) {
+      var m = r[0], f = r[1];
+      if (m && m.ok && m.coins) m.coins.forEach(function (c) { var v = Number(c.usd); if (v > 0) RT.usd[String(c.symbol).toLowerCase()] = v; });
+      if (f && f.rates && Number(f.rates.EUR) > 0) RT.eur = Number(f.rates.EUR);
+      RT.ok = true; return RT;
+    });
+    return RT.p;
+  }
+  function money(x, d) { var e = CUR === 'EUR' && RT.eur > 0, v = e ? x * RT.eur : x; return (e ? '€' : '$') + nf(v, d != null ? d : (Math.abs(v) < 100 ? 2 : 0)); }
+  function usd(x) { return (x && isFinite(x)) ? '≈ ' + money(x) : ''; }
+  function px(p) { var e = CUR === 'EUR' && RT.eur > 0; return money(p, (e ? p * RT.eur : p) < 10 ? 3 : 0); }
+  function price(c) { return RT.usd[c] || PR[c] || 0; }
   function clsErr(e) { return e && e.nf ? 'nf' : 'err'; }
 
   /* ---- network layer: parallel, cached, de-duplicated ---- */
@@ -243,7 +262,7 @@
         var t = r[0] || []; return { rows: t.map(function (x) { return me.rowOf(c, x, a, r[1]); }), more: t.length >= 25 ? { last: t[t.length - 1].txid } : null };
       });
     },
-    price: function (c) { if (price(c)) return Promise.resolve(); return loose(G(c, '/v1/prices', false, 60000)).then(function (p) { if (p && p.USD) PR[c] = Number(p.USD); }); },
+    price: function (c) { return loadRates().then(function () { if (price(c) && RT.eur) return; return loose(G(c, '/v1/prices', false, 60000)).then(function (p) { if (p && p.USD) { if (!price(c)) PR[c] = Number(p.USD); if (!RT.eur && p.EUR) RT.eur = Number(p.EUR) / Number(p.USD); } }); }); },
     tx: function (c, id) {
       var X = CH[c], me = this;
       return Promise.all([G(c, '/tx/' + id, true, 6000), me.tip(c), me.price(c)]).then(function (r) {
@@ -270,7 +289,7 @@
       return Promise.all([me.tip(c), loose(G(c, '/v1/blocks', false, 10000)), loose(G(c, '/v1/fees/recommended', false, 10000)), loose(G(c, '/mempool', false, 10000)), me.price(c)]).then(function (r) {
         var bl = (r[1] || []).slice(0, 10).map(function (b) { return { h: b.height, id: b.id, ts: b.timestamp, n: b.tx_count, kv: b.extras && b.extras.pool ? b.extras.pool.name : '', fee: b.extras && b.extras.medianFee != null ? Math.round(b.extras.medianFee) + ' sat/vB' : '', fill: b.weight ? Math.min(100, Math.round(b.weight / 40000)) : 0 }; });
         var f = r[2], m = r[3], pr = price(c);
-        return { c: c, tip: r[0], blocks: bl, price: pr ? '$' + nf(pr, pr < 10 ? 3 : 0) : '',
+        return { c: c, tip: r[0], blocks: bl, price: pr ? px(pr) : '',
           stats: [[T('height'), r[0] ? nf(r[0]) : '—'], [T('mem'), m ? nf(m.count) : '—', m ? T('unconf') : '']],
           fees: f ? [[T('fast'), f.fastestFee, 'f1'], [T('med'), f.halfHourFee, 'f2'], [T('low'), f.economyFee || f.hourFee, 'f3']] : null, feeUnit: 'sat/vB' };
       });
@@ -345,7 +364,7 @@
       return Promise.all([loose(G(c, '/stats', false, 10000)), loose(G(c, '/blocks?type=block', false, 10000))]).then(function (r) {
         var s = r[0] || {}, bl = ((r[1] && r[1].items) || []).slice(0, 10), gp = s.gas_prices || {}; if (s.coin_price) PR.eth = Number(s.coin_price);
         var pr = price('eth');
-        return { c: c, tip: bl[0] ? bl[0].height : 0, price: pr ? '$' + nf(pr, 0) : '',
+        return { c: c, tip: bl[0] ? bl[0].height : 0, price: pr ? px(pr) : '',
           blocks: bl.map(function (b) { var n = b.transactions_count != null ? b.transactions_count : b.tx_count; return { h: b.height, id: b.hash, ts: evmTs(b.timestamp), n: n, kv: b.miner ? short(evmHash(b.miner), 6, 4) : '', fee: b.base_fee_per_gas ? fu(b.base_fee_per_gas, 9, 1) + ' Gwei' : '', fill: b.gas_used_percentage != null ? Math.min(100, Math.round(Number(b.gas_used_percentage))) : (b.gas_used && b.gas_limit ? Math.round(b.gas_used / b.gas_limit * 100) : 0) }; }),
           stats: [[T('height'), bl[0] ? nf(bl[0].height) : '—'], [T('ftime'), s.average_block_time ? nf(s.average_block_time / 1000, 1) + ' s' : '—'], [T('totaltx'), s.total_transactions ? nf(s.total_transactions) : '—']],
           fees: gp.average != null ? [[T('fast'), Math.round(gp.fast * 10) / 10, 'f1'], [T('med'), Math.round(gp.average * 10) / 10, 'f2'], [T('low'), Math.round(gp.slow * 10) / 10, 'f3']] : null, feeUnit: 'Gwei' };
@@ -390,7 +409,7 @@
         return { rows: me.rows(a, r[0], r[1]), more: more ? { s: cur.s + 20 } : null };
       });
     },
-    price: function () { if (price('trx')) return Promise.resolve(); return loose(G('trx', '/token/price?token=trx', false, 60000)).then(function (p) { var v = p && (p.priceInUsd || p.price_in_usd || p.usd || p.price); if (Number(v)) PR.trx = Number(v); }); },
+    price: function () { if (price('trx')) return loadRates(); return loose(G('trx', '/token/price?token=trx', false, 60000)).then(function (p) { var v = p && (p.priceInUsd || p.price_in_usd || p.usd || p.price); if (Number(v)) PR.trx = Number(v); }); },
     tx: function (c, id) {
       var me = this;
       return Promise.all([G(c, '/transaction-info?hash=' + encodeURIComponent(id), false, 6000), me.price()]).then(function (r) {
@@ -407,7 +426,7 @@
     },
     blk: function () { var e = new Error('404'); e.nf = true; return Promise.reject(e); },
     home: function (c) {
-      return this.price().then(function () { var pr = price('trx'); return { c: c, tip: 0, price: pr ? '$' + nf(pr, 3) : '', blocks: [], stats: [], fees: null, tronNote: 1 }; });
+      return this.price().then(function () { var pr = price('trx'); return { c: c, tip: 0, price: pr ? px(pr) : '', blocks: [], stats: [], fees: null, tronNote: 1 }; });
     }
   };
   function AF(c) { return AD[CH[c].k]; }
@@ -426,6 +445,7 @@
     '.nsc .sb input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:var(--t);font:15px inherit;font-family:inherit}.nsc .sb input::placeholder{color:var(--m)}.nsc .sb .mini{width:38px;height:38px;border-radius:11px;border:0;background:transparent;color:var(--m);display:grid;place-items:center}.nsc .sb .mini:hover{background:var(--c2);color:var(--t)}' +
     '.nsc .go{height:54px;padding:0 24px;border:0;border-radius:16px;font-weight:800;color:#1b1405;background:linear-gradient(135deg,var(--au2),var(--au));box-shadow:0 10px 26px rgba(217,179,108,.32);transition:transform .15s}.nsc .go:active{transform:scale(.97)}' +
     '.nsc .chips{display:flex;gap:8px;margin-top:14px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}.nsc .chips::-webkit-scrollbar{display:none}' +
+    '.nsc .cu{display:inline-flex;margin-left:10px;padding:3px;border-radius:99px;border:1px solid var(--b);background:rgba(0,0,0,.18);flex:0 0 auto}.nsc.lt .cu{background:#fff}.nsc .cu button{border:0;background:transparent;color:var(--m);font-weight:800;font-size:11.5px;font-family:inherit;letter-spacing:.04em;padding:6px 11px;border-radius:99px;cursor:pointer;transition:.18s}.nsc .cu button.on{background:linear-gradient(135deg,var(--au2),var(--au));color:#1a1405}' +
     '.nsc .chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 6px;border-radius:99px;border:1px solid var(--b);background:var(--c);font-weight:700;font-size:13px;transition:.18s}.nsc .chip:hover{background:var(--c2)}.nsc .chip i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;color:#fff;background:var(--k,var(--au))}.nsc .chip.on{border-color:var(--k,var(--au));background:color-mix(in srgb,var(--k,var(--au)) 18%,transparent);box-shadow:0 0 0 1px var(--k,var(--au)) inset}.nsc .chip.auto i{background:linear-gradient(135deg,var(--au2),var(--au));color:#1b1405}' +
     '.nsc .det{margin-top:10px;font-size:12.5px;color:var(--m);min-height:18px}.nsc .det b{color:var(--ac)}' +
     '.nsc .card{background:var(--c);border:1px solid var(--b);border-radius:20px;padding:18px;margin:0 0 16px;box-shadow:var(--sh);animation:nscIn .3s ease both}@keyframes nscIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}' +
@@ -457,7 +477,7 @@
     '.nsc .vk{padding:13px 15px;border-radius:14px;margin-top:12px;font-weight:700;line-height:1.5}.nsc .vk small{display:block;font-weight:500;color:var(--m);margin-top:2px}.nsc .vk.ok{background:rgba(56,217,138,.13);border:1px solid rgba(56,217,138,.35);color:var(--g)}.nsc .vk.pend{background:rgba(255,180,84,.13);border:1px solid rgba(255,180,84,.35);color:var(--o)}.nsc .vk.bad{background:rgba(255,107,120,.13);border:1px solid rgba(255,107,120,.35);color:var(--r)}.nsc .vk .lk{font-weight:700}' +
     '.nsc .ot{margin-top:14px;font-size:12px;color:var(--m);text-align:center}' +
     '@media(max-width:900px){.nsc .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nsc .io{grid-template-columns:1fr}.nsc .kv{grid-template-columns:110px 1fr}}' +
-    '@media(max-width:560px){.nsc .hd{padding:18px 14px 16px;border-radius:20px}.nsc h1{font-size:24px}.nsc h1 i{width:38px;height:38px}.nsc .tag{display:none}.nsc .go{padding:0 16px}.nsc .big b{font-size:27px}.nsc .rw .am{max-width:52%}.nsc .st b{font-size:19px}}' +
+    '@media(max-width:560px){.nsc .cu{margin-left:auto}.nsc .hd{padding:18px 14px 16px;border-radius:20px}.nsc h1{font-size:24px}.nsc h1 i{width:38px;height:38px}.nsc .tag{display:none}.nsc .go{padding:0 16px}.nsc .big b{font-size:27px}.nsc .rw .am{max-width:52%}.nsc .st b{font-size:19px}}' +
     '@media(prefers-reduced-motion:reduce){.nsc *,.nsc *:after{animation:none!important;transition:none!important}}';
 
   /* ---- a scanner instance (one per host element) ---- */
@@ -475,7 +495,7 @@
     function shell() {
       root = document.createElement('div'); root.className = 'nsc'; root.setAttribute('data-nsc', '1');
       root.innerHTML =
-        '<div class="hd"><h1><i>' + ICO.scan + '</i><span>' + esc(T('title')) + '</span><em class="tag" style="font-style:normal">' + esc(T('live')) + '</em></h1><p class="sub">' + esc(T('sub')) + '</p>' +
+        '<div class="hd"><h1><i>' + ICO.scan + '</i><span>' + esc(T('title')) + '</span><em class="tag" style="font-style:normal">' + esc(T('live')) + '</em><span class="cu" role="group" aria-label="Currency"><button type="button" data-a="cur" data-cur="USD">$ USD</button><button type="button" data-a="cur" data-cur="EUR">€ EUR</button></span></h1><p class="sub">' + esc(T('sub')) + '</p>' +
         '<form class="sb" autocomplete="off"><label>' + ICO.search + '<input type="search" inputmode="text" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="' + esc(T('ph')) + '" aria-label="' + esc(T('title')) + '"><button type="button" class="mini" data-a="paste" title="' + esc(T('paste')) + '" aria-label="' + esc(T('paste')) + '">' + ICO.paste + '</button><button type="button" class="mini" data-a="clear" title="' + esc(T('clear')) + '" aria-label="' + esc(T('clear')) + '" hidden>' + ICO.x + '</button></label><button class="go" type="submit">' + esc(T('search')) + '</button></form>' +
         '<div class="chips" role="tablist"><button type="button" class="chip auto on" data-chip="auto"><i>✦</i>' + esc(T('auto')) + '</button>' + CHIPS.map(function (c) { return '<button type="button" class="chip" data-chip="' + c + '" style="--k:' + CH[c].c + '"><i>' + CH[c].g + '</i>' + CH[c].s + '</button>'; }).join('') + '</div>' +
         '<div class="det" aria-live="polite">' + esc(T('autoh')) + '</div></div><div class="bd0"></div><p class="ot">' + esc(T('pub')) + '</p>';
@@ -633,10 +653,15 @@
     function show(v, push, silent) {
       if (push && S.v && !(S.v.t === 'home' && v.t === 'home')) S.stack.push(S.v);
       S.v = v; if (!silent) root.scrollIntoView && 0;
-      if (v.t === 'home') { S.stack = []; return loadHome(silent); }
-      if (v.t === 'addr') return v.l ? linkView(v.l, 'addr', v.v) : addrView(v.c, v.v, silent);
-      if (v.t === 'tx') return v.l ? linkView(v.l, 'tx', v.v) : txView(v.c, v.v, silent);
-      if (v.t === 'blk') return blkView(v.c, v.v, silent);
+      var run = function () {
+        if (v.t === 'home') { S.stack = []; return loadHome(silent); }
+        if (v.t === 'addr') return v.l ? linkView(v.l, 'addr', v.v) : addrView(v.c, v.v, silent);
+        if (v.t === 'tx') return v.l ? linkView(v.l, 'tx', v.v) : txView(v.c, v.v, silent);
+        if (v.t === 'blk') return blkView(v.c, v.v, silent);
+      };
+      if (RT.ok && Date.now() - RT.ts < 30000) return run();
+      if (!silent) body(S.v.t === 'home' ? skel(3) : backBtn() + skel(5));
+      return loadRates().then(run, run);
     }
     function tryTx(d, i, push) {   /* a 64-hex id may belong to BTC, LTC or TRON: ask each in turn */
       var c = d.c[i], my = S.seq + 1;
@@ -673,15 +698,17 @@
       var a = e.target.closest('[data-a]'); if (!a) return; var act = a.getAttribute('data-a');
       if (act === 'back') { var p = S.stack.pop(); if (p) show(p, false); else show({ t: 'home' }, false); }
       else if (act === 'vf') { [].forEach.call(root.querySelectorAll('[data-vf]'), function (i) { S.vf[i.getAttribute('data-vf')] = i.value; }); vfRun(); }
+      else if (act === 'cur') { CUR = a.getAttribute('data-cur') === 'EUR' ? 'EUR' : 'USD'; try { localStorage.setItem('nc_scan_cur', CUR); } catch (x) { } curUi(); loadRates().then(function () { show(S.v, false); }); }
       else if (act === 'retry') show(S.v, false);
       else if (act === 'more') moreAddr(a);
       else if (act === 'clear') { inp.value = ''; a.hidden = true; preview(); show({ t: 'home' }, false); inp.focus(); }
       else if (act === 'paste') { try { navigator.clipboard.readText().then(function (t) { if (t) { inp.value = t.trim(); $('[data-a="clear"]').hidden = false; preview(); go(inp.value); } }, function () { inp.focus(); }); } catch (x) { inp.focus(); } }
       else if (act === 'copy') { var v = a.getAttribute('data-v'), sp = a.querySelector('span'); try { navigator.clipboard.writeText(v); } catch (x) { } if (sp) { sp.textContent = T('copied'); setTimeout(function () { sp.textContent = T('copy'); }, 1400); } }
     }
+    function curUi() { [].forEach.call(root.querySelectorAll('.cu button'), function (b) { var on = b.getAttribute('data-cur') === CUR; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
     function visible() { return !!root && root.isConnected && root.offsetParent !== null && !document.hidden; }
-    function tick() { if (!visible()) return; if (S.v.t === 'home' || S.v.t === 'addr' || S.v.t === 'tx') show(S.v, false, true); }
-    shell(); accent(''); show({ t: 'home' }, false);
+    function tick() { if (!visible()) return; loadRates(true); if (S.v.t === 'home' || S.v.t === 'addr' || S.v.t === 'tx') show(S.v, false, true); }
+    shell(); curUi(); accent(''); show({ t: 'home' }, false);
     S.timer = setInterval(tick, 30000);
     return { go: function (q, hint) { if (hint && CH[hint]) { var ch = root.querySelector('[data-chip="' + hint + '"]'); if (ch) { S.sel = hint; [].forEach.call(root.querySelectorAll('.chip'), function (b) { b.classList.toggle('on', b === ch); }); } } inp.value = q; $('[data-a="clear"]').hidden = !q; preview(); go(q); }, home: function () { show({ t: 'home' }, false); }, refresh: tick, el: root, destroy: function () { clearInterval(S.timer); } };
   }
