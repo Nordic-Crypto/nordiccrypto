@@ -11,6 +11,7 @@
     wallets: ['My wallets', 'Mine wallets', 'Lompakkoni', 'Mis wallets', 'Mine lommebøker', 'Mina plånböcker', 'Mes wallets', 'Meine Wallets'],
     receive: ['Receive crypto', 'Modtag krypto', 'Vastaanota kryptoa', 'Recibir cripto', 'Motta krypto', 'Ta emot krypto', 'Recevoir des cryptos', 'Krypto empfangen'],
     news: ['News', 'Nyheder', 'Uutiset', 'Noticias', 'Nyheter', 'Nyheter', 'Actualités', 'Nachrichten'],
+    explorer: ['Scanner', 'Scanner', 'Skanneri', 'Escáner', 'Skanner', 'Skanner', 'Scanner', 'Scanner'],
     accounts: ['My accounts', 'Mine konti', 'Tilini', 'Mis cuentas', 'Mine kontoer', 'Mina konton', 'Mes comptes', 'Meine Konten'],
     explore: ['Explore', 'Udforsk', 'Tutustu', 'Explorar', 'Utforsk', 'Utforska', 'Explorer', 'Entdecken'],
     settings: ['Settings', 'Indstillinger', 'Asetukset', 'Ajustes', 'Innstillinger', 'Inställningar', 'Paramètres', 'Einstellungen'],
@@ -55,6 +56,7 @@
     var li = [
       ['receive', by('#navReceive') || by('li[data-p="receive"]')],
       ['wallets', by('#navWallets')],
+      ['explorer', by('#navExplorer')],
       ['news', by('li[data-p="news"]')],
       ['accounts', by('#acxMi')],
       ['order', by('li[data-p="order"]')],
