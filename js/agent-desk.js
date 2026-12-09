@@ -74,6 +74,7 @@
     var d = document.createElement('div'); d.id = 'agd'; d.setAttribute('role', 'application'); d.setAttribute('aria-label', 'Agent desk');
     d.innerHTML =
       '<div class="agd-top"><div class="agd-brand"><i>N</i><div>Nordic Crypto<small>Agent desk</small></div></div><div class="agd-sp"></div>' +
+      '<button class="agd-chip" id="agdScan" type="button" title="Blockchain scanner: check any address, transaction or block"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2"/><path d="M7 12h10"/></svg><span class="tx">Scanner</span></button>' +
       '<button class="agd-chip" id="agdSnd" type="button" title="Sound for new messages"><span class="tx">Sound</span><span id="agdSndI">🔔</span></button>' +
       '<div class="agd-chip" style="cursor:default" title="Connection"><span class="agd-live" id="agdLive"></span><span class="tx" id="agdMe"></span></div>' +
       '<button class="agd-chip" id="agdOut" type="button">Sign out</button></div>' +
@@ -81,6 +82,7 @@
       '<section class="agd-col agd-mid" id="agdMid"></section>' +
       '<aside class="agd-col" id="agdCard"></aside></div>';
     document.body.appendChild(d);
+    $('#agdScan').onclick = function () { if (window.NCScanner && window.NCScanner.openOverlay) window.NCScanner.openOverlay(); else toast('Scanner is loading, try again'); };
     $('#agdRf').onclick = function () { var b = this; b.classList.add('sp'); Promise.all([loadInbox(), pull(true)]).then(function () { setTimeout(function () { b.classList.remove('sp'); }, 400); }); };
     $('#agdQ').addEventListener('input', function () { q = this.value.trim().toLowerCase(); drawList(); });
     $('#agdSnd').onclick = function () { sound = !sound; $('#agdSndI').textContent = sound ? '🔔' : '🔕'; try { localStorage.setItem('agd_sound', sound ? '1' : '0'); } catch (e) { } };
