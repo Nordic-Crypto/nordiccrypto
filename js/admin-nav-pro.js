@@ -10,7 +10,7 @@
     { id: 'work', t: 'Work', tabs: ['stats', 'crm', 'taskQueue'] },
     { id: 'clients', t: 'Clients', tabs: ['clients', 'verifications', 'accessReq', 'emailChanges', 'deleted'] },
     { id: 'money', t: 'Money', tabs: ['withdrawals', 'deposits'] },
-    { id: 'support', t: 'Support', tabs: ['chats', 'concierge', 'reviews', 'news', 'newsfeed'] },
+    { id: 'support', t: 'Support', tabs: ['chats', 'scanner', 'concierge', 'reviews', 'news', 'newsfeed'] },
     { id: 'platform', t: 'Platform', tabs: ['security', 'backups', 'metrics', 'system', 'team', 'myActivity'], fold: true }
   ];
   var HINT = {
@@ -26,6 +26,7 @@
     withdrawals: 'Approve, reject and confirm payouts to clients',
     deposits: 'Deposits waiting to be checked and credited',
     chats: 'Talk to clients in real time',
+    scanner: 'Blockchain scanner: check any address, transaction or block',
     concierge: 'Special requests from premium clients',
     reviews: 'Client reviews waiting for your decision',
     news: 'Send announcements and news to clients',
@@ -39,6 +40,7 @@
   var ICON = {
     stats: '<rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/>',
     crm: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/><path d="M18 3l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/>',
+    scanner: '<path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2"/><path d="M7 12h10"/>',
     newsfeed: '<path d="M4 5h13a1 1 0 011 1v13H6a2 2 0 01-2-2V5z"/><path d="M18 9h2v8a2 2 0 01-2 2"/><path d="M8 9h6M8 13h6M8 16h3"/>',
     taskQueue: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
     clients: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
