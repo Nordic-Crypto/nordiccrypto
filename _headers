@@ -6,7 +6,11 @@
   Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=()
   Cross-Origin-Opener-Policy: same-origin
   Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'
+/app.html
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
 /js/*
-  Cache-Control: public, max-age=600, stale-while-revalidate=3600
+  Cache-Control: no-cache
 /css/*
-  Cache-Control: public, max-age=600, stale-while-revalidate=3600
+  Cache-Control: no-cache
