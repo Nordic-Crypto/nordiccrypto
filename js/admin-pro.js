@@ -258,6 +258,7 @@
           c('New clients', num(td.newClients)) + c('Real deposits', usd(td.real), '#34d399') + c('Admin credits', usd(td.admin), '#fbbf24') + c('Withdrawals paid', usd(td.wdAmt)) +
           c('Withdrawals waiting', num(td.wdPending), td.wdPending ? '#f87171' : '') + c('Deposit requests', num((td.reqPending || 0) + (td.pendingDeps || 0)), (td.reqPending || td.pendingDeps) ? '#fbbf24' : '') + '</div></div>';
       })() +
+      credCard() +
       '<div class="ap-card ap-fade"><div class="ap-card-h"><div><h3>Action center</h3><small>Everything that needs a decision</small></div></div><div class="ap-actions">' +
       act('shield', 'KYC reviews', pv.length, 'verifications', '#fbbf24', 'rgba(245,158,11,.14)') +
       act('out', 'Withdrawals', pw.length, 'withdrawals', '#f87171', 'rgba(239,68,68,.14)') +
@@ -278,6 +279,25 @@
       '<div class="ap-card"><div class="ap-card-h"><div><h3>Recent activity</h3><small>Live from your data</small></div></div>' +
       (feed.length ? '<ul class="ap-feed">' + feed.map(function (f) { return '<li ' + (f.go ? 'data-go="' + f.go + '"' : 'data-open="' + esc(f.email) + '"') + '><i style="--c:' + f.c + ';--tint:' + f.tint + '">' + ic(f.ic) + '</i><div style="min-width:0"><b>' + esc(f.h) + '</b><span>' + esc(f.s) + '</span></div><time>' + ago(f.t) + '</time></li>'; }).join('') + '</ul>' : '<div class="ap-empty">' + ic('pulse') + 'No activity yet</div>') + '</div>' +
       '</div>';
+  }
+  /* credits added by staff (admin or chat agent): who, how much, real money or not */
+  function staffCredits(email) {
+    return (S.txs || []).filter(function (t) { return t && t.by && (!email || String(t.userEmail).toLowerCase() === String(email).toLowerCase()); }).sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+  }
+  function credAmt(t) { return t.coin ? ((t.coinAmt > 0 ? '+' : '') + String(+Number(t.coinAmt).toFixed(8)) + ' ' + t.coin) : ((t.amt > 0 ? '+' : '') + usd(t.amt)); }
+  function credRow(t, withClient) {
+    var real = t.src === 'real', d = t.ts ? new Date(t.ts).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : (t.date || '');
+    return '<div class="ap-cr"><div class="ap-cr-a"><b>' + esc(credAmt(t)) + '</b><span class="ap-cr-p ' + (real ? 'real' : 'demo') + '">' + (real ? 'Real money' : 'Not real') + '</span></div>' +
+      '<div class="ap-cr-m">' + (withClient ? esc(t.userName || t.userEmail) + ' · ' : '') + 'added by <b>' + esc(t.byName || t.by) + '</b> · ' + esc(d) + '</div></div>';
+  }
+  function credCard() {
+    var all = staffCredits(), real = 0, demo = 0, per = {};
+    all.forEach(function (t) { var v = t.coin ? Math.abs(t.coinAmt) * (t.px || 0) : Math.abs(t.amt); if (t.coin && !(t.px > 0)) v = 0; if (t.src === 'real') real += v; else demo += v; var k = t.byName || t.by; per[k] = per[k] || { n: 0, r: 0, d: 0 }; per[k].n++; if (t.src === 'real') per[k].r += v; else per[k].d += v; });
+    var rows = Object.keys(per).sort(function (a, b) { return per[b].n - per[a].n; }).slice(0, 6).map(function (k) { return '<div><span>' + esc(k) + ' <small style="opacity:.6">· ' + per[k].n + '</small></span><b><span style="color:#34d399">' + usd(per[k].r) + '</span> / <span style="color:#fbbf24">' + usd(per[k].d) + '</span></b></div>'; }).join('');
+    return '<div class="ap-card ap-fade"><div class="ap-card-h"><div><h3>Funds added by staff</h3><small>Who added what, and whether it was real money</small></div><span class="ap-pill">' + all.length + ' credits</span></div>' +
+      (all.length ? '<div class="ap-stats" style="padding:16px 16px 6px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"><div class="ap-stat"><small>Real money</small><b style="color:#34d399">' + usd(real) + '</b></div><div class="ap-stat"><small>Not real</small><b style="color:#fbbf24">' + usd(demo) + '</b></div></div>' +
+        (rows ? '<div class="ap-kv" style="margin:8px 16px">' + rows + '</div><div class="ap-mute" style="font-size:11px;margin:0 16px 8px">Per person: real / not real (USD value)</div>' : '') +
+        '<div class="ap-crl">' + all.slice(0, 12).map(function (t) { return credRow(t, true); }).join('') + '</div>' : '<div class="ap-mute" style="padding:18px 16px;font-size:13px">No credits yet. New ones appear here with the name of the person who added them.</div>') + '</div>';
   }
   function kpi(i, l, v, d, sp, c, t) { return '<div class="ap-card ap-kpi"><div class="l"><i style="--c:' + c + ';--tint:' + t + '">' + ic(i) + '</i>' + l + '</div><div class="v">' + v + '</div><div class="d">' + d + '</div>' + sp + '</div>'; }
   function act(i, l, n, go, c, t) { return '<button class="ap-act ' + (n ? 'hot' : '') + '" data-go="' + go + '"><i style="--c:' + c + ';--tint:' + t + '">' + ic(i, 'lg') + '</i><div><b>' + n + '</b><span>' + l + '</span></div></button>'; }
@@ -392,6 +412,7 @@
       (v ? '<div><span>Document</span><b>' + esc(v.docType || '—') + '</b></div><div><span>Submitted</span><b>' + dt(parseT(v.submittedAt)) + '</b></div>' + ((v.docsPresent != null) ? '<div><span>Files in storage</span><b>' + (v.docsPresent === 0 ? '<span style="color:#ff8a8a">0 — missing!</span>' : v.docsPresent + ' / ' + (v.docsExpected || v.docsPresent)) + '</b></div>' : '') + (v.reason ? '<div><span>Reason</span><b>' + esc(v.reason) + '</b></div>' : '') : '') + '</div>' +
       '<div class="ap-agrid" style="margin-top:8px"><button class="ap-btn" data-act="resaddr" data-e="' + esc(e) + '">' + ic('eye') + ' Edit address</button>' + (v && (v.docKeys && v.docKeys.length) ? '<button class="ap-btn" data-act="docs" data-e="' + esc(e) + '">' + ic('eye') + ' View documents</button>' : '') + (ks !== 'approved' ? '<button class="ap-btn pri" data-act="approve" data-e="' + esc(e) + '">' + ic('check') + ' Approve' + (ks === 'none' ? ' manually' : '') + '</button>' : '') + (ks !== 'rejected' && ks !== 'none' ? '<button class="ap-btn bad" data-act="reject" data-e="' + esc(e) + '">' + ic('x') + ' Reject</button>' : '') + (ks === 'rejected' ? '<button class="ap-btn" data-act="resend" data-e="' + esc(e) + '">Resend email</button>' : '') + '</div>' + (ks === 'none' ? '<div class="ap-mute" style="font-size:11px;margin-top:6px">Client has no submission on file — “Approve manually” verifies them directly.</div>' : '') + '</div>' +
       (wds.length ? '<div class="ap-sec"><h4>Withdrawals</h4><div class="ap-kv">' + wds.map(function (w) { return '<div><span>' + ago(w.createdAt) + ' · ' + esc(w.method || '') + '</span><b>' + usd(w.amount) + ' <span class="ap-pill ' + (w.status === 'approved' ? 'ok' : w.status === 'rejected' ? 'bad' : 'warn') + '">' + esc(w.status) + '</span></b></div>'; }).join('') + '</div></div>' : '') +
+      (function () { var c = staffCredits(e).slice(0, 8); return c.length ? '<div class="ap-sec"><h4>Funds added by staff</h4><div class="ap-crl">' + c.map(function (t) { return credRow(t, false); }).join('') + '</div></div>' : ''; })() +
       (txs.length ? '<div class="ap-sec"><h4>Latest transactions</h4><div class="ap-kv">' + txs.map(function (t) { return '<div><span>' + esc(t.title || t.type || t.name || 'Transaction') + '</span><b>' + (t.amount != null ? esc(typeof t.amount === 'number' ? usd(t.amount) : t.amount) : '') + '</b></div>'; }).join('') + '</div></div>' : '') +
       '</div>';
     requestAnimationFrame(function () { overlay.classList.add('on'); drawer.classList.add('on'); });
