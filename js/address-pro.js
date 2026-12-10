@@ -39,7 +39,8 @@
   }
   function close() { var m = document.getElementById('ncAdr'); if (m) m.remove(); }
   function open() {
-    css(); close(); var v = info(), cur = BY[String(v.country || '').toUpperCase()] || v.country || '';
+    css(); close(); try { var sm = document.getElementById('settingsMask'); if (sm) { sm.classList.remove('on'); sm.style.display = ''; } } catch (e) { }
+    var v = info(), cur = BY[String(v.country || '').toUpperCase()] || v.country || '';
     var list = NAMES.slice(); if (cur && list.indexOf(cur) < 0) list.unshift(cur);
     var m = document.createElement('div'); m.id = 'ncAdr'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
     m.innerHTML = '<div class="b"><h3>' + esc(T(K[0])) + '</h3><p>' + esc(T(K[9])) + '</p>' +
