@@ -220,24 +220,37 @@
     var em = cur; if (!em) return; var old = $('#agdFm'); if (old) old.remove();
     var m = document.createElement('div'); m.id = 'agdFm'; m.style.cssText = 'position:fixed;inset:0;z-index:100050;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,8,15,.7);backdrop-filter:blur(8px)';
     m.innerHTML = '<div style="width:100%;max-width:360px;border-radius:22px;padding:22px;background:var(--p1,#111823);color:var(--tx,#e9eef6);border:1px solid var(--ln,rgba(255,255,255,.1));box-shadow:0 30px 80px rgba(0,0,0,.5)"><h3 style="margin:0 0 4px;font-size:18px">Add funds</h3><div style="font-size:12px;opacity:.65;margin-bottom:14px">' + esc(em) + '</div>' +
-      '<label style="font-size:11px;opacity:.65;text-transform:uppercase;letter-spacing:.06em">Amount (USD)</label><input id="agdFa" type="number" min="1" max="5000" step="0.01" inputmode="decimal" style="width:100%;height:46px;margin:5px 0 12px;border-radius:12px;border:1px solid var(--ln);background:var(--p2);color:inherit;padding:0 14px;font-size:16px">' +
+      '<label style="font-size:11px;opacity:.65;text-transform:uppercase;letter-spacing:.06em">Currency</label><div id="agdFc" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:5px 0 12px">' + [['USD', '$'], ['BTC', '₿'], ['ETH', 'Ξ'], ['USDT', '₮']].map(function (c, i) { return '<button type="button" class="agd-act' + (i ? '' : ' ok') + '" data-c="' + c[0] + '" style="height:40px;font-size:13px">' + c[1] + ' ' + c[0] + '</button>'; }).join('') + '</div>' +
+      '<label id="agdFal" style="font-size:11px;opacity:.65;text-transform:uppercase;letter-spacing:.06em">Amount (USD)</label><input id="agdFa" type="number" min="1" max="5000" step="0.01" inputmode="decimal" style="width:100%;height:46px;margin:5px 0 12px;border-radius:12px;border:1px solid var(--ln);background:var(--p2);color:inherit;padding:0 14px;font-size:16px">' +
       '<label style="font-size:11px;opacity:.65;text-transform:uppercase;letter-spacing:.06em">Type</label><select id="agdFt" style="width:100%;height:46px;margin:5px 0 12px;border-radius:12px;border:1px solid var(--ln);background:var(--p2);color:inherit;padding:0 12px;font-size:15px">' + Object.keys(FT).map(function (k) { return '<option value="' + k + '">' + FT[k][0] + ' ' + FT[k][1] + '</option>'; }).join('') + '</select>' +
       '<label style="font-size:11px;opacity:.65;text-transform:uppercase;letter-spacing:.06em">Source of funds</label><select id="agdFs" style="width:100%;height:46px;margin:5px 0 12px;border-radius:12px;border:1px solid var(--ln);background:var(--p2);color:inherit;padding:0 12px;font-size:15px"><option value="admin">🛠 Added by staff (not real money)</option><option value="real">✅ Real money received from client</option></select>' +
       '<label style="font-size:11px;opacity:.65;text-transform:uppercase;letter-spacing:.06em">Note (optional)</label><input id="agdFn" maxlength="80" style="width:100%;height:46px;margin:5px 0 16px;border-radius:12px;border:1px solid var(--ln);background:var(--p2);color:inherit;padding:0 14px;font-size:15px">' +
       '<div style="display:flex;gap:10px"><button type="button" class="agd-act" id="agdFx" style="flex:.6;height:44px">Cancel</button><button type="button" class="agd-act ok" id="agdFg" style="flex:1;height:44px;font-size:14px">Add funds</button></div></div>';
     m.addEventListener('mousedown', function (e) { if (e.target === m) m.remove(); });
     ($('#agd') || document.body).appendChild(m); $('#agdFx').onclick = function () { m.remove(); }; setTimeout(function () { $('#agdFa').focus(); }, 50);
+    var coin = 'USD', fa = $('#agdFa'), tsel = $('#agdFt');
+    [].forEach.call(m.querySelectorAll('#agdFc button'), function (cb) {
+      cb.onclick = function () {
+        coin = cb.getAttribute('data-c'); [].forEach.call(m.querySelectorAll('#agdFc button'), function (x) { x.classList.toggle('ok', x === cb); });
+        $('#agdFal').textContent = 'Amount (' + coin + ')'; fa.step = coin === 'USD' ? '0.01' : '0.00000001'; fa.removeAttribute('max'); fa.placeholder = coin === 'USD' ? 'up to 5,000' : coin === 'BTC' ? 'e.g. 0.05' : coin === 'ETH' ? 'e.g. 1.5' : 'e.g. 100';
+        tsel.closest ? 0 : 0; tsel.style.display = coin === 'USD' ? '' : 'none'; var tl = tsel.previousElementSibling; if (tl) tl.style.display = coin === 'USD' ? '' : 'none';
+      };
+    });
     $('#agdFg').onclick = function () {
-      var amt = Number($('#agdFa').value), t = $('#agdFt').value, f = FT[t] || FT.bonus, note = $('#agdFn').value.trim();
-      if (!(amt > 0)) { toast('Enter a valid amount'); return; } if (amt > 5000) { toast('Up to 5,000 USD at a time'); return; }
-      var b = this; b.disabled = true; b.textContent = '…';
-      api('updateUserBalance', { email: em, amount: amt, type: t, source: $('#agdFs').value === 'real' ? 'real' : 'admin', note: note && note.toLowerCase() !== f[1].toLowerCase() ? f[1] + ' — ' + note : f[1] }).then(function (r) {
-        if (!r || !r.ok) { b.disabled = false; b.textContent = 'Add funds'; toast((r && r.error) || 'Could not add funds'); return; }
-        api('sendMessage', { email: em, text: f[0] + ' ' + f[1] + ': +' + amt + ' USD', icon: f[0] });
-        m.remove(); toast('✓ ' + amt + ' USD added'); reloadCard();
+      var amt = Number(fa.value), t = coin === 'USD' ? tsel.value : 'crypto', f = FT[t] || FT.bonus, note = $('#agdFn').value.trim(), real = $('#agdFs').value === 'real';
+      if (!(amt > 0)) { toast('Enter a valid amount'); fa.focus(); return; }
+      if (coin === 'USD' && amt > 5000) { toast('Up to 5,000 USD at a time'); return; }
+      var lab = coin === 'USD' ? f[1] : 'Crypto deposit', nt = note && note.toLowerCase() !== lab.toLowerCase() ? lab + ' — ' + note : lab, shown = coin === 'USD' ? amt + ' USD' : amt + ' ' + coin;
+      m.remove(); toast('Adding ' + shown + '…');
+      var p = coin === 'USD' ? api('updateUserBalance', { email: em, amount: amt, type: t, source: real ? 'real' : 'admin', note: nt }) : api('creditCrypto', { email: em, symbol: coin, amount: amt, source: real ? 'real' : 'admin', note: nt });
+      p.then(function (r) {
+        if (!r || !r.ok) { toast('✗ ' + ((r && r.error) || 'Could not add funds')); return; }
+        if (coin === 'USD') api('sendMessage', { email: em, text: f[0] + ' ' + f[1] + ': +' + amt + ' USD', icon: f[0] });
+        toast('✓ ' + shown + ' added · ' + (real ? 'real money' : 'not real money')); reloadCard();
       });
     };
   }
+  function mark(id, st) { try { (card.ops || []).forEach(function (x) { if (String(x.id) === String(id)) x.status = st; }); drawCard(); } catch (e) { } }
   var RR = { rejectDep: ['Transaction not found on the blockchain', 'Amount does not match', 'Wrong network or address', 'Please contact support'], rejectWd: ['Please contact support', 'Verification required', 'Destination not confirmed', 'Requested by client'] };
   function rejectModal(op, id, em) {
     var old = $('#agdRm'); if (old) old.remove(); var dep = op === 'rejectDep';
@@ -252,9 +265,10 @@
     $('#agdRx').onclick = function () { m.remove(); };
     $('#agdRg').onclick = function () {
       var reason = ta.value.trim(); if (!reason) { toast('Please write a reason'); ta.focus(); return; }
-      var bt = this; bt.disabled = true; bt.textContent = '…';
+      var rid = id; m.remove(); mark(rid, 'rejected');
       var call = dep ? api('rejectPendingDeposit', { userEmail: em, depositId: id, reason: reason }) : api('updateWithdrawal', { userEmail: em, withdrawalId: id, status: 'rejected', reason: reason });
-      call.then(function (r) { if (r && r.ok) { m.remove(); toast(dep ? 'Deposit rejected' : 'Withdrawal rejected'); reloadCard(); } else { bt.disabled = false; bt.textContent = 'Reject'; toast((r && r.error) || 'Could not complete this action'); } });
+      toast(dep ? 'Deposit rejected' : 'Withdrawal rejected');
+      call.then(function (r) { if (!r || !r.ok) { toast('✗ ' + ((r && r.error) || 'Could not complete this action')); } reloadCard(); });
     };
   }
   function reloadCard() { var email = cur; if (!email) return; api('agentClientCard', { email: email }).then(function (r) { if (email !== cur) return; card = r && r.ok ? Object.assign({}, r.client, { payments: r.payments || {}, ops: r.ops || [] }) : card; drawCard(); }); }
@@ -288,10 +302,8 @@
       b.onclick = function () {
         var op = b.getAttribute('data-op'), id = b.getAttribute('data-id'), em = cur;
         if (op !== 'approveDep') { rejectModal(op, id, em); return; }
-        if (!b.getAttribute('data-arm')) { var t0 = b.textContent; b.setAttribute('data-arm', '1'); b.textContent = 'Confirm?'; b.classList.add('arm'); setTimeout(function () { if (b.isConnected && b.getAttribute('data-arm')) { b.removeAttribute('data-arm'); b.textContent = t0; b.classList.remove('arm'); } }, 4000); return; }
-        b.disabled = true; b.textContent = '…';
-        var call = api('approvePendingDeposit', { userEmail: em, depositId: id });
-        call.then(function (r) { if (r && r.ok) { toast(op === 'approveDep' ? 'Deposit approved' : op === 'rejectDep' ? 'Deposit rejected' : 'Withdrawal rejected'); } else { toast((r && r.error) || 'Could not complete this action'); } reloadCard(); });
+        mark(id, 'approved'); toast('Approving…');
+        api('approvePendingDeposit', { userEmail: em, depositId: id }).then(function (r) { toast(r && r.ok ? '✓ Deposit approved' : '✗ ' + ((r && r.error) || 'Could not complete this action')); reloadCard(); });
       };
     });
     [].forEach.call(box.querySelectorAll('[data-rev]'), function (b) {
@@ -382,7 +394,7 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var d = $('#agd'); if (d && d.classList.contains('cardopen')) d.classList.remove('cardopen'); } });
     var panel = document.getElementById('adminPanel'); if (panel) panel.style.setProperty('display', 'none', 'important');
     window.__atGate = function () { };                                                    // the admin panel is not used here: no "access required" pop-ups from its background polls
-    var OK = /^(adminMe|adminMyActivity|logout|login|changePassword|session|staffRequestAccess|agentInbox|agentClientCard|agentReveal|holidayConfig|getChat|sendChatMessage|markChatRead|setTyping|sendChatImage|getChatImage|chatTrGet|translateText|newsFeed|ssSignal|ssPoll|ssCaps|ssTurn|approvePendingDeposit|rejectPendingDeposit|updateWithdrawal|updateUserBalance|sendMessage)$/, _f = window.fetch;
+    var OK = /^(adminMe|adminMyActivity|logout|login|changePassword|session|staffRequestAccess|agentInbox|agentClientCard|agentReveal|holidayConfig|getChat|sendChatMessage|markChatRead|setTyping|sendChatImage|getChatImage|chatTrGet|translateText|newsFeed|ssSignal|ssPoll|ssCaps|ssTurn|approvePendingDeposit|rejectPendingDeposit|updateWithdrawal|updateUserBalance|creditCrypto|sendMessage)$/, _f = window.fetch;
     window.fetch = function (u, o) {                                                       // legacy admin pollers would only be refused by the server: do not even send them
       try { var m = typeof u === 'string' && u.indexOf(BASE) === 0 && /[?&]action=([A-Za-z_]+)/.exec(u); if (m && !OK.test(m[1])) return Promise.resolve(new Response(JSON.stringify({ ok: false, error: 'Not available for agents' }), { status: 200, headers: { 'Content-Type': 'application/json' } })); } catch (e) { }
       return _f.apply(this, arguments);
