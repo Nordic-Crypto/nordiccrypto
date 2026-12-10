@@ -53,6 +53,9 @@
     miner: ['Miner', 'Miner', 'Kaivaja', 'Minero', 'Miner', 'Miner', 'Mineur', 'Miner'],
     totfees: ['Total fees', 'Gebyrer i alt', 'Kulut yhteensä', 'Comisiones totales', 'Gebyrer totalt', 'Avgifter totalt', 'Frais totaux', 'Gebühren gesamt'],
     back: ['Back', 'Tilbage', 'Takaisin', 'Atrás', 'Tilbake', 'Tillbaka', 'Retour', 'Zurück'],
+    qr: ['QR code', 'QR-kode', 'QR-koodi', 'Código QR', 'QR-kode', 'QR-kod', 'QR code', 'QR-Code'],
+    qrsave: ['Save image', 'Gem billede', 'Tallenna kuva', 'Guardar imagen', 'Lagre bilde', 'Spara bild', 'Enregistrer', 'Bild speichern'],
+    qrhint: ['Scan with a wallet app to copy this address', 'Scan med en wallet-app for at kopiere adressen', 'Skannaa lompakkosovelluksella kopioidaksesi osoitteen', 'Escanea con una app de wallet para copiar la dirección', 'Skann med en lommebokapp for å kopiere adressen', 'Skanna med en plånboksapp för att kopiera adressen', "Scannez avec une app de wallet pour copier l'adresse", 'Mit einer Wallet-App scannen, um die Adresse zu kopieren'],
     copy: ['Copy', 'Kopiér', 'Kopioi', 'Copiar', 'Kopier', 'Kopiera', 'Copier', 'Kopieren'],
     copied: ['Copied', 'Kopieret', 'Kopioitu', 'Copiado', 'Kopiert', 'Kopierat', 'Copié', 'Kopiert'],
     none: ['Nothing found. Check the address, transaction id or block number.', 'Intet fundet. Tjek adressen, transaktions-id eller blokummer.', 'Ei löytynyt. Tarkista osoite, siirron tunnus tai lohkon numero.', 'No se encontró nada. Revisa la dirección, el id de transacción o el número de bloque.', 'Ingenting funnet. Sjekk adressen, transaksjons-ID eller blokknummer.', 'Inget hittades. Kontrollera adressen, transaktions-id eller blocknummer.', "Rien trouvé. Vérifiez l'adresse, l'identifiant de transaction ou le numéro de bloc.", 'Nichts gefunden. Prüfen Sie Adresse, Transaktions-ID oder Blocknummer.'],
@@ -220,7 +223,7 @@
   }
 
   var ICO = {
-    back: '<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>', copy: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>',
+    back: '<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>', qr: '<svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/></svg>', copy: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>',
     search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>', ext: '<svg viewBox="0 0 24 24"><path d="M14 3h7v7M10 14L21 3M21 14v5a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h5"/></svg>',
     in: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>', out: '<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>', self: '<svg viewBox="0 0 24 24"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 01-4 4H3"/></svg>',
     arrow: '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>', cube: '<svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
@@ -445,6 +448,9 @@
     '.nsc .sb input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:var(--t);font:15px inherit;font-family:inherit}.nsc .sb input::placeholder{color:var(--m)}.nsc .sb .mini{width:38px;height:38px;border-radius:11px;border:0;background:transparent;color:var(--m);display:grid;place-items:center}.nsc .sb .mini:hover{background:var(--c2);color:var(--t)}' +
     '.nsc .go{height:54px;padding:0 24px;border:0;border-radius:16px;font-weight:800;color:#1b1405;background:linear-gradient(135deg,var(--au2),var(--au));box-shadow:0 10px 26px rgba(217,179,108,.32);transition:transform .15s}.nsc .go:active{transform:scale(.97)}' +
     '.nsc .chips{display:flex;gap:8px;margin-top:14px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}.nsc .chips::-webkit-scrollbar{display:none}' +
+    '.nsc .qrm{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,7,12,.72);backdrop-filter:blur(8px)}.nsc .qrb{position:relative;width:100%;max-width:340px;border-radius:24px;padding:22px 20px;text-align:center;background:var(--c);border:1px solid var(--b);box-shadow:0 30px 80px rgba(0,0,0,.55);animation:qrIn .3s cubic-bezier(.2,1.1,.3,1) both}@keyframes qrIn{from{opacity:0;transform:translateY(12px) scale(.96)}}' +
+    '.nsc .qrx{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:1px solid var(--b);background:rgba(255,255,255,.06);color:var(--m);cursor:pointer}.nsc .qrh{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px;font-size:16px}' +
+    '.nsc .qrc{display:inline-block;padding:10px;border-radius:18px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35)}.nsc .qrc canvas{display:block;width:216px;height:216px;border-radius:10px}.nsc .qra{margin:14px 0 4px;font:600 12px ui-monospace,monospace;overflow-wrap:anywhere;color:var(--t)}.nsc .qrt{font-size:11.5px;color:var(--m);margin-bottom:14px}.nsc .qrf{display:flex;gap:8px;justify-content:center}' +
     '.nsc .cu{display:inline-flex;margin-left:10px;padding:3px;border-radius:99px;border:1px solid var(--b);background:rgba(0,0,0,.18);flex:0 0 auto}.nsc.lt .cu{background:#fff}.nsc .cu button{border:0;background:transparent;color:var(--m);font-weight:800;font-size:11.5px;font-family:inherit;letter-spacing:.04em;padding:6px 11px;border-radius:99px;cursor:pointer;transition:.18s}.nsc .cu button.on{background:linear-gradient(135deg,var(--au2),var(--au));color:#1a1405}' +
     '.nsc .chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 6px;border-radius:99px;border:1px solid var(--b);background:var(--c);font-weight:700;font-size:13px;transition:.18s}.nsc .chip:hover{background:var(--c2)}.nsc .chip i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;color:#fff;background:var(--k,var(--au))}.nsc .chip.on{border-color:var(--k,var(--au));background:color-mix(in srgb,var(--k,var(--au)) 18%,transparent);box-shadow:0 0 0 1px var(--k,var(--au)) inset}.nsc .chip.auto i{background:linear-gradient(135deg,var(--au2),var(--au));color:#1b1405}' +
     '.nsc .det{margin-top:10px;font-size:12.5px;color:var(--m);min-height:18px}.nsc .det b{color:var(--ac)}' +
@@ -607,7 +613,7 @@
       if (!silent) { S.ok = false; body(backBtn() + skel(5)); }
       AF(c).addr(c, a).then(function (d) {
         if (my !== S.seq) return; S.ok = true; S.data = d;
-        var h = backBtn() + vfCard('addr') + '<div class="card"><h2>' + esc(X.n) + ' · ' + esc(T('addr')) + '</h2><div class="addr"><span>' + esc(a) + '</span>' + copyBtn(a) + extLink(c, 'addr', a) + '</div>' +
+        var h = backBtn() + vfCard('addr') + '<div class="card"><h2>' + esc(X.n) + ' · ' + esc(T('addr')) + '</h2><div class="addr"><span>' + esc(a) + '</span>' + copyBtn(a) + '<button type="button" class="ib" data-a="qr" data-v="' + esc(a) + '" data-c="' + esc(c) + '">' + ICO.qr + '<span>' + esc(T('qr')) + '</span></button>' + extLink(c, 'addr', a) + '</div>' +
           '<div class="big"><div><b>' + esc(d.bal) + ' <small>' + esc(d.sym) + '</small></b>' + (d.balUsd ? '<em>' + esc(d.balUsd) + '</em>' : '') + '</div></div>' +
           '<div class="grid" style="margin:14px 0 0;grid-template-columns:repeat(' + Math.min(3, d.stats.length) + ',minmax(0,1fr))">' + d.stats.map(function (s) { return '<div class="st"><small>' + esc(s[0]) + '</small><b style="font-size:17px">' + esc(s[1]) + '</b></div>'; }).join('') + '</div>' +
           (d.tokens && d.tokens.length ? '<div class="tk">' + d.tokens.map(function (t) { return '<span>' + esc(t.v) + ' <small>' + esc(t.s) + '</small></span>'; }).join('') + '</div>' : '') + '</div>' +
@@ -703,7 +709,26 @@
       else if (act === 'more') moreAddr(a);
       else if (act === 'clear') { inp.value = ''; a.hidden = true; preview(); show({ t: 'home' }, false); inp.focus(); }
       else if (act === 'paste') { try { navigator.clipboard.readText().then(function (t) { if (t) { inp.value = t.trim(); $('[data-a="clear"]').hidden = false; preview(); go(inp.value); } }, function () { inp.focus(); }); } catch (x) { inp.focus(); } }
+      else if (act === 'qr') { openQr(a.getAttribute('data-v'), a.getAttribute('data-c')); }
       else if (act === 'copy') { var v = a.getAttribute('data-v'), sp = a.querySelector('span'); try { navigator.clipboard.writeText(v); } catch (x) { } if (sp) { sp.textContent = T('copied'); setTimeout(function () { sp.textContent = T('copy'); }, 1400); } }
+    }
+    /* ---- QR code of a wallet address: drawn on a canvas, can be saved as a PNG ---- */
+    function qrLib() {
+      if (window.QRious) return Promise.resolve();
+      if (!qrLib.p) qrLib.p = new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+      return qrLib.p;
+    }
+    function openQr(addr, c) {
+      var X = CH[c] || { n: '', c: '#c9a24a', g: '' }, old = root.querySelector('.qrm'); if (old) old.remove();
+      var m = document.createElement('div'); m.className = 'qrm';
+      m.innerHTML = '<div class="qrb" role="dialog" aria-modal="true"><button type="button" class="qrx" data-a="qrx" aria-label="Close">✕</button>' +
+        '<div class="qrh"><span class="gl" style="--k:' + X.c + '">' + (X.g || '') + '</span><b>' + esc(X.n) + '</b></div>' +
+        '<div class="qrc"><canvas width="240" height="240"></canvas></div>' +
+        '<div class="qra">' + esc(addr) + '</div><div class="qrt">' + esc(T('qrhint')) + '</div>' +
+        '<div class="qrf"><button type="button" class="ib" data-a="copy" data-v="' + esc(addr) + '">' + ICO.copy + '<span>' + esc(T('copy')) + '</span></button><button type="button" class="ib" data-a="qrdl">' + esc(T('qrsave')) + '</button></div></div>';
+      m.addEventListener('click', function (e) { var t = e.target; if (t === m || (t.closest && t.closest('[data-a="qrx"]'))) m.remove(); else if (t.closest && t.closest('[data-a="qrdl"]')) { var cv = m.querySelector('canvas'), l = document.createElement('a'); l.href = cv.toDataURL('image/png'); l.download = 'wallet-' + String(addr).slice(0, 10) + '.png'; root.appendChild(l); l.click(); l.remove(); } });
+      root.appendChild(m);
+      qrLib().then(function () { var cv = m.querySelector('canvas'); new window.QRious({ element: cv, value: addr, size: 240, padding: 12, level: 'M', background: '#ffffff', foreground: '#0b0f18' }); }, function () { var q = m.querySelector('.qrc'); if (q) q.innerHTML = '<div style="padding:30px 10px;color:#111">QR unavailable</div>'; });
     }
     function curUi() { [].forEach.call(root.querySelectorAll('.cu button'), function (b) { var on = b.getAttribute('data-cur') === CUR; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
     function visible() { return !!root && root.isConnected && root.offsetParent !== null && !document.hidden; }
