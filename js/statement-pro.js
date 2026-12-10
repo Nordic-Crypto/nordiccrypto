@@ -149,7 +149,7 @@
     var NAMES = { BE: 'Belgium', DK: 'Denmark', FI: 'Finland', ES: 'Spain', NO: 'Norway', SE: 'Sweden', FR: 'France', DE: 'Germany', NL: 'Netherlands', GB: 'United Kingdom', CA: 'Canada', AU: 'Australia', IT: 'Italy', IE: 'Ireland', US: 'United States' };
     if (NAMES[cn.toUpperCase()]) cn = NAMES[cn.toUpperCase()];
     var parts = [v.street, [v.zip, v.city].filter(Boolean).join(' '), cn].map(function (x) { return String(x || '').trim(); }).filter(Boolean);
-    var addr = String(u.address || '').trim() || parts.join(', ');
+    var addr = FA || String(u.address || '').trim() || parts.join(', ');
     return { name: name || email, address: addr, email: email, iban: u.iban || '', bic: u.swift || '', bank: u.bank || '', country: u.country || '', type: u.accountType === 'exchange' ? 'Exchange account' : 'Banking account' };
   }
   function refId() { return 'NC-' + ymd(new Date()).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 8).toUpperCase(); }
@@ -323,7 +323,19 @@
       '<div><small>Period</small><b>' + fmtDate(d.from) + ' – ' + fmtDate(d.to) + '</b></div><div><small>Transactions</small><b>' + d.rows.length + '</b></div><div><small>Money out</small><b>' + money(-d.out, d.cur).replace('-', '') + '</b></div><div><small>Money in</small><b>' + money(d.inn, d.cur) + '</b></div>';
     $('ncsGo').disabled = bad;
   }
+  /* the address is always taken fresh from the server at download time, so an edit made by the client or by support is never missed */
+  var FA = null;
+  function freshAddr() {
+    var tk = typeof window.getSessionToken === 'function' ? window.getSessionToken() : localStorage.getItem('session_token');
+    var u = window.WORKER_URL || window.WORKER_LOGIN_URL || 'https://nordic-deposit-checker.otis-790.workers.dev';
+    return Promise.race([fetch(u + '?action=getAddress', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: tk, email: window.adminViewingEmail || undefined }), cache: 'no-store' }).then(function (r) { return r.json(); }), new Promise(function (_, j) { setTimeout(j, 5000); })])
+      .then(function (d) { if (d && d.ok && d.address) { FA = d.address; var s = S(); if (d.personalInfo) { if (!s.verification) s.verification = {}; s.verification.personalInfo = d.personalInfo; } if (s.user) s.user.address = d.address; } }).catch(function () { });
+  }
   function go() {
+    var gb = $('ncsGo'); if (gb) gb.disabled = true;
+    freshAddr().then(function () { if (gb) gb.disabled = false; go2(); });
+  }
+  function go2() {
     var d = compute(O); if (d.from > d.to) return;
     var base = 'NordicCrypto-statement-' + ymd(new Date(d.from)) + '_' + ymd(new Date(d.to));
     try { if (O.fmt === 'pdf') save(buildPdf(d), base + '.pdf'); else save(buildCsv(d), base + '.csv'); toast('Statement downloaded'); close(); }
