@@ -54,7 +54,8 @@
       var b = this, a = { street: document.getElementById('adrStreet').value.trim(), zip: document.getElementById('adrZip').value.trim(), city: document.getElementById('adrCity').value.trim(), country: document.getElementById('adrCountry').value };
       if (!a.street || !a.zip || !a.city || !a.country) { say(K[7], true); return; }
       b.disabled = true;
-      fetch((window.WORKER_URL || window.WORKER_LOGIN_URL || 'https://nordic-deposit-checker.otis-790.workers.dev') + '?action=updateAddress', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ token: tok() }, a)) })
+      var vw = window.adminViewingEmail ? String(window.adminViewingEmail) : '';
+      fetch((window.WORKER_URL || window.WORKER_LOGIN_URL || 'https://nordic-deposit-checker.otis-790.workers.dev') + '?action=' + (vw ? 'adminUpdateAddress' : 'updateAddress'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ token: tok() }, vw ? { email: vw } : {}, a)) })
         .then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: 'Connection problem. Please try again.' }; })
         .then(function (d) {
           b.disabled = false;
