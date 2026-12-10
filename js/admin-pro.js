@@ -80,8 +80,13 @@
       S.deps = (r[3].ok && r[3].deposits) || [];
       S.verBy = {}; S.vers.forEach(function (v) { S.verBy[String(v.email).toLowerCase()] = v; });
       S.loaded = true; S.ts = Date.now();
-      return Promise.all(S.users.map(function (u) { return post('getUserState', { email: u.email }).then(function (d) { return { u: u, d: d }; }); }));
+      return post('adminOverview').then(function (o) {
+        if (o && o.ok) { S.agents = o.agents || []; return { fast: o }; }
+        S.agents = [];
+        return Promise.all(S.users.map(function (u) { return post('getUserState', { email: u.email }).then(function (d) { return { u: u, d: d }; }); }));   // older worker: one request per client
+      });
     }).then(function (rows) {
+      if (rows && rows.fast) { S.wds = rows.fast.withdrawals || []; S.txs = rows.fast.txs || []; _inflight = null; renderAll(); return S; }
       var wds = [], txs = [];
       rows.forEach(function (x) {
         var d = x.d || {};
@@ -258,7 +263,6 @@
           c('New clients', num(td.newClients)) + c('Real deposits', usd(td.real), '#34d399') + c('Admin credits', usd(td.admin), '#fbbf24') + c('Withdrawals paid', usd(td.wdAmt)) +
           c('Withdrawals waiting', num(td.wdPending), td.wdPending ? '#f87171' : '') + c('Deposit requests', num((td.reqPending || 0) + (td.pendingDeps || 0)), (td.reqPending || td.pendingDeps) ? '#fbbf24' : '') + '</div></div>';
       })() +
-      credCard() +
       '<div class="ap-card ap-fade"><div class="ap-card-h"><div><h3>Action center</h3><small>Everything that needs a decision</small></div></div><div class="ap-actions">' +
       act('shield', 'KYC reviews', pv.length, 'verifications', '#fbbf24', 'rgba(245,158,11,.14)') +
       act('out', 'Withdrawals', pw.length, 'withdrawals', '#f87171', 'rgba(239,68,68,.14)') +
@@ -276,6 +280,7 @@
       (top.length ? top.map(function (u) { return '<div class="r" style="cursor:pointer" data-open="' + esc(u.email) + '"><span class="n">' + esc(u.name || u.email) + '</span><span class="t"><i style="width:' + Math.max(3, (u.balance || 0) / mx * 100) + '%"></i></span><b>' + usdC(u.balance) + '</b></div>'; }).join('') : '<div class="ap-mute">No data</div>') + '</div></div>' +
       '<div class="ap-card"><div class="ap-card-h"><div><h3>KYC funnel</h3><small>Verification status</small></div></div><div class="ap-donut">' + donut([{ v: kv.approved, c: '#10b981' }, { v: kv.pending, c: '#f59e0b' }, { v: kv.rejected, c: '#ef4444' }, { v: kv.none, c: '#475569' }]) +
       '<div class="ap-legend"><div><i style="background:#10b981"></i>Verified<b>' + kv.approved + '</b></div><div><i style="background:#f59e0b"></i>Pending<b>' + kv.pending + '</b></div><div><i style="background:#ef4444"></i>Rejected<b>' + kv.rejected + '</b></div><div><i style="background:#475569"></i>Not started<b>' + kv.none + '</b></div></div></div></div>' +
+      credCard() +
       '<div class="ap-card"><div class="ap-card-h"><div><h3>Recent activity</h3><small>Live from your data</small></div></div>' +
       (feed.length ? '<ul class="ap-feed">' + feed.map(function (f) { return '<li ' + (f.go ? 'data-go="' + f.go + '"' : 'data-open="' + esc(f.email) + '"') + '><i style="--c:' + f.c + ';--tint:' + f.tint + '">' + ic(f.ic) + '</i><div style="min-width:0"><b>' + esc(f.h) + '</b><span>' + esc(f.s) + '</span></div><time>' + ago(f.t) + '</time></li>'; }).join('') + '</ul>' : '<div class="ap-empty">' + ic('pulse') + 'No activity yet</div>') + '</div>' +
       '</div>';
@@ -290,18 +295,27 @@
     return '<div class="ap-cr"><div class="ap-cr-a"><b>' + esc(credAmt(t)) + '</b><span class="ap-cr-p ' + (real ? 'real' : 'demo') + '">' + (real ? 'Real money' : 'Not real') + '</span></div>' +
       '<div class="ap-cr-m">' + (withClient ? esc(t.userName || t.userEmail) + ' · ' : '') + 'added by <b>' + esc(t.byName || t.by) + '</b> · ' + esc(d) + '</div></div>';
   }
+  function foldGet(k) { try { return (JSON.parse(localStorage.getItem('nc_fold') || '{}'))[k] === 1; } catch (e) { return false; } }
+  document.addEventListener('click', function (e) { var h = e.target.closest && e.target.closest('.ap-fold>.ap-card-h'); if (!h || e.target.closest('button,a,input')) return; var c = h.parentNode, k = c.getAttribute('data-fold'); c.classList.toggle('shut'); try { var o = JSON.parse(localStorage.getItem('nc_fold') || '{}'); if (c.classList.contains('shut')) o[k] = 1; else delete o[k]; localStorage.setItem('nc_fold', JSON.stringify(o)); } catch (x) { } });
+  function agDot(a) {
+    var ago = a.lastSeen ? Date.now() - a.lastSeen : Infinity, on = ago < 10 * 60000;
+    var txt = on ? 'active now' : a.lastSeen ? 'last action ' + new Date(a.lastSeen).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : 'no activity today';
+    return '<i class="ap-dot ' + (on ? 'on' : '') + '" title="' + txt + '"></i>';
+  }
   function credCard() {
     var all = staffCredits(), real = 0, demo = 0, per = {};
     function P(k, em) { return per[k] || (per[k] = { em: em, n: 0, r: 0, d: 0, rej: 0, apr: 0, last: 0 }); }
     all.forEach(function (t) { var v = t.coin ? (t.px > 0 ? Math.abs(t.coinAmt) * t.px : 0) : Math.abs(t.amt); if (t.src === 'real') real += v; else demo += v; var p = P(t.byName || t.by, t.by); p.n++; if (t.src === 'real') p.r += v; else p.d += v; p.last = Math.max(p.last, t.ts || 0); });
     (S.wds || []).forEach(function (w) { if (w && w.reviewedByAgent && w.reviewedBy) { var p = P(w.reviewedByName || w.reviewedBy, w.reviewedBy); if (w.status === 'rejected') p.rej++; else if (w.status === 'approved') p.apr++; p.last = Math.max(p.last, w.reviewedAt || 0); } });
+    (S.agents || []).forEach(function (a) { P(a.name, a.email); });
     var names = Object.keys(per).sort(function (a, b) { return per[b].last - per[a].last; });
     var rows = names.slice(0, 8).map(function (k) {
       var p = per[k];
-      return '<div class="ap-ag"><div class="ap-ag-h"><b>' + esc(k) + '</b><button type="button" class="ap-ag-b" data-agrep="' + esc(p.em || '') + '">Full report →</button></div>' +
-        '<div class="ap-ag-g"><span>Credits<b>' + p.n + '</b></span><span>Real<b style="color:#34d399">' + usd(p.r) + '</b></span><span>Not real<b style="color:#fbbf24">' + usd(p.d) + '</b></span><span>Rejected<b style="color:#f87171">' + p.rej + '</b></span></div></div>';
+      var ag = (S.agents || []).filter(function (x) { return x.email === p.em; })[0];
+      return '<div class="ap-ag"><div class="ap-ag-h"><b>' + (ag ? agDot(ag) : '') + esc(k) + '</b><button type="button" class="ap-ag-b" data-agrep="' + esc(p.em || '') + '">Full report →</button></div>' +
+        '<div class="ap-ag-g"><span>Credits<b>' + p.n + '</b></span><span>Real<b style="color:#34d399">' + usd(p.r) + '</b></span><span>Not real<b style="color:#fbbf24">' + usd(p.d) + '</b></span><span>Rejected<b style="color:#f87171">' + p.rej + '</b></span></div>' + (ag ? '<div class="ap-ag-f">' + ag.assigned + ' clients assigned · ' + ag.actionsToday + ' actions today' + (ag.deniedToday ? ' · <span style="color:#f87171">' + ag.deniedToday + ' refused</span>' : '') + (ag.disabled ? ' · disabled' : '') + '</div>' : '') + '</div>';
     }).join('');
-    return '<div class="ap-card ap-fade"><div class="ap-card-h"><div><h3>Agent monitor</h3><small>Funds added by staff and decisions on withdrawals, per person</small></div><span class="ap-pill">' + all.length + ' credits</span></div>' +
+    return '<div class="ap-card ap-fade ap-fold' + (foldGet('agents') ? ' shut' : '') + '" data-fold="agents"><div class="ap-card-h"><div><h3>Agent monitor</h3><small>Funds added by staff and decisions on withdrawals, per person</small></div><span class="ap-pill">' + all.length + ' credits</span></div>' +
       (all.length || rows ? '<div class="ap-stats" style="padding:16px 16px 6px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"><div class="ap-stat"><small>Real money</small><b style="color:#34d399">' + usd(real) + '</b></div><div class="ap-stat"><small>Not real</small><b style="color:#fbbf24">' + usd(demo) + '</b></div></div>' +
         (rows ? '<div class="ap-agl">' + rows + '</div>' : '') +
         (all.length ? '<div class="ap-mute" style="font-size:11px;margin:4px 16px 0">Latest credits</div><div class="ap-crl">' + all.slice(0, 10).map(function (t) { return credRow(t, true); }).join('') + '</div>' : '') : '<div class="ap-mute" style="padding:18px 16px;font-size:13px">No activity yet. Credits and decisions by agents will appear here with their names.</div>') + '</div>';
