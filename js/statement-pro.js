@@ -144,7 +144,13 @@
     var s = S(), u = s.user || {};
     var name = u.name || localStorage.getItem('user_name') || '';
     var email = localStorage.getItem('user_email') || u.email || '';
-    return { name: name || email, email: email, iban: u.iban || '', bic: u.swift || '', bank: u.bank || '', country: u.country || '', type: u.accountType === 'exchange' ? 'Exchange account' : 'Banking account' };
+    var v = (s.verification && s.verification.personalInfo) || (u.verification && u.verification.personalInfo) || {};
+    var cn = String(v.country || u.country || '').trim();
+    var NAMES = { BE: 'Belgium', DK: 'Denmark', FI: 'Finland', ES: 'Spain', NO: 'Norway', SE: 'Sweden', FR: 'France', DE: 'Germany', NL: 'Netherlands', GB: 'United Kingdom', CA: 'Canada', AU: 'Australia', IT: 'Italy', IE: 'Ireland', US: 'United States' };
+    if (NAMES[cn.toUpperCase()]) cn = NAMES[cn.toUpperCase()];
+    var parts = [v.street, [v.zip, v.city].filter(Boolean).join(' '), cn].map(function (x) { return String(x || '').trim(); }).filter(Boolean);
+    var addr = parts.length ? parts.join(', ') : String(u.address || '').trim();
+    return { name: name || email, address: addr, email: email, iban: u.iban || '', bic: u.swift || '', bank: u.bank || '', country: u.country || '', type: u.accountType === 'exchange' ? 'Exchange account' : 'Banking account' };
   }
   function refId() { return 'NC-' + ymd(new Date()).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 8).toUpperCase(); }
 
@@ -175,11 +181,15 @@
     function kv(x, y0, k, v, bold) { doc.text(x, y0, k.toUpperCase(), { size: 7, bold: true, color: MUT }); doc.text(x, y0 + 13, v || '-', { size: 10, bold: !!bold }); }
     kv(L, y, 'Account holder', h.name, true);
     kv(Rc, y, 'Statement date', fmtDate(Date.now()));
-    kv(L, y + 38, 'E-mail', h.email);
-    kv(Rc, y + 38, 'Reference', ref);
-    kv(L, y + 76, 'Account', h.type + ' · ' + d.cur);
-    kv(Rc, y + 76, 'Currency', d.cur + (d.cur === 'USD' ? '' : '  (1 USD = ' + d.rate.toFixed(4) + ' ' + d.cur + ')'));
-    var yy = y + 114;
+    doc.text(L, y + 38, 'RESIDENTIAL ADDRESS', { size: 7, bold: true, color: MUT });
+    var al = h.address ? doc.wrap(h.address, 520, 10, false).slice(0, 2) : ['Not provided - complete identity verification to show it here'];
+    al.forEach(function (ln, i) { doc.text(L, y + 51 + i * 12, ln, { size: 10, color: h.address ? INK : MUT }); });
+    var ay = (al.length > 1 ? 12 : 0);
+    kv(L, y + 76 + ay, 'E-mail', h.email);
+    kv(Rc, y + 76 + ay, 'Reference', ref);
+    kv(L, y + 114 + ay, 'Account', h.type + ' · ' + d.cur);
+    kv(Rc, y + 114 + ay, 'Currency', d.cur + (d.cur === 'USD' ? '' : '  (1 USD = ' + d.rate.toFixed(4) + ' ' + d.cur + ')'));
+    var yy = y + 152 + ay;
     if (h.iban) { kv(L, yy, 'IBAN', h.iban); kv(Rc, yy, 'BIC / SWIFT', h.bic); yy += 38; }
 
     yy += 8;
@@ -262,7 +272,8 @@
   function buildCsv(d) {
     var q = function (v) { v = String(v == null ? '' : v); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     var f = function (c) { return (c / 100).toFixed(2); };
-    var lines = [['Date', 'Description', 'Money out', 'Money in', 'Balance', 'Currency', 'Status'].map(T)];
+    var hh = holder(), lines = [['Account holder', hh.name], ['Residential address', hh.address || 'Not provided'], ['E-mail', hh.email], ['Period', new Date(d.from).toISOString().slice(0, 10) + ' - ' + new Date(d.to).toISOString().slice(0, 10)], []];
+    lines.push(['Date', 'Description', 'Money out', 'Money in', 'Balance', 'Currency', 'Status'].map(T));
     d.rows.slice().reverse().forEach(function (t) { lines.push([new Date(t.ts).toISOString().slice(0, 19).replace('T', ' '), t.desc, t.c < 0 ? f(-t.c) : '', t.c > 0 ? f(t.c) : '', f(t.bal), d.cur, 'Completed']); });
     d.pending.slice().reverse().forEach(function (t) { lines.push([new Date(t.ts).toISOString().slice(0, 19).replace('T', ' '), t.desc, t.c < 0 ? f(-t.c) : '', t.c > 0 ? f(t.c) : '', '', d.cur, t.status]); });
     return new Blob(['﻿' + lines.map(function (r) { return r.map(q).join(','); }).join('\r\n')], { type: 'text/csv;charset=utf-8' });
