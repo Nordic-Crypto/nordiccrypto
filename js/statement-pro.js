@@ -149,7 +149,7 @@
     var NAMES = { BE: 'Belgium', DK: 'Denmark', FI: 'Finland', ES: 'Spain', NO: 'Norway', SE: 'Sweden', FR: 'France', DE: 'Germany', NL: 'Netherlands', GB: 'United Kingdom', CA: 'Canada', AU: 'Australia', IT: 'Italy', IE: 'Ireland', US: 'United States' };
     if (NAMES[cn.toUpperCase()]) cn = NAMES[cn.toUpperCase()];
     var parts = [v.street, [v.zip, v.city].filter(Boolean).join(' '), cn].map(function (x) { return String(x || '').trim(); }).filter(Boolean);
-    var addr = parts.length ? parts.join(', ') : String(u.address || '').trim();
+    var addr = String(u.address || '').trim() || parts.join(', ');
     return { name: name || email, address: addr, email: email, iban: u.iban || '', bic: u.swift || '', bank: u.bank || '', country: u.country || '', type: u.accountType === 'exchange' ? 'Exchange account' : 'Banking account' };
   }
   function refId() { return 'NC-' + ymd(new Date()).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 8).toUpperCase(); }
