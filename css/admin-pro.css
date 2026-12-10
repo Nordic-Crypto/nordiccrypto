@@ -232,3 +232,12 @@ table.ap-t{display:table!important;width:100%!important;width:100%;border-collap
 @media(max-width:1750px){.ap-t th:nth-child(9),.ap-t td:nth-child(9){display:none}}   /* Tx */
 @media(max-width:1550px){.ap-t th:nth-child(10),.ap-t td:nth-child(10){display:none}}  /* Wallet */
 @media(max-width:1400px){.ap-t th:nth-child(7),.ap-t td:nth-child(7){display:none}}    /* Admin credits */
+
+.ap-crl{display:flex;flex-direction:column;gap:8px;padding:6px 16px 16px}
+.ap-cr{padding:10px 12px;border:1px solid var(--ap-line);border-radius:12px;background:rgba(255,255,255,.025)}
+.ap-cr-a{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+.ap-cr-m{font-size:12px;opacity:.7;margin-top:3px}
+.ap-cr-p{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;letter-spacing:.02em}
+.ap-cr-p.real{background:rgba(16,185,129,.16);color:#34d399}
+.ap-cr-p.demo{background:rgba(245,158,11,.16);color:#fbbf24}
+.ap-sec .ap-crl{padding:0}
