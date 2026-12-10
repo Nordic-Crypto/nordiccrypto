@@ -215,6 +215,47 @@
   }
   function toast(m) { var t = document.createElement('div'); t.className = 'agd-toast'; t.textContent = m; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3200); }
 
+  var FT = { bonus: ['🎁', 'Bonus'], bank: ['🏦', 'Bank deposit'], crypto: ['₿', 'Crypto deposit'], card: ['💳', 'Card deposit'] };
+  function addFunds() {
+    var em = cur; if (!em) return; var old = $('#agdFm'); if (old) old.remove();
+    var m = document.createElement('div'); m.id = 'agdFm'; m.style.cssText = 'position:fixed;inset:0;z-index:100050;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,8,15,.7);backdrop-filter:blur(8px)';
+    m.innerHTML = '<div style="width:100%;max-width:360px;border-radius:22px;padding:22px;background:var(--p1,#111823);color:var(--tx,#e9eef6);border:1px solid var(--ln,rgba(255,255,255,.1));box-shadow:0 30px 80px rgba(0,0,0,.5)"><h3 style="margin:0 0 4px;font-size:18px">Add funds</h3><div style="font-size:12px;opacity:.65;margin-bottom:14px">' + esc(em) + '</div>' +
+      '<label style="font-size:11px;opacity:.65;text-transform:uppercase;letter-spacing:.06em">Amount (USD)</label><input id="agdFa" type="number" min="1" max="5000" step="0.01" inputmode="decimal" style="width:100%;height:46px;margin:5px 0 12px;border-radius:12px;border:1px solid var(--ln);background:var(--p2);color:inherit;padding:0 14px;font-size:16px">' +
+      '<label style="font-size:11px;opacity:.65;text-transform:uppercase;letter-spacing:.06em">Type</label><select id="agdFt" style="width:100%;height:46px;margin:5px 0 12px;border-radius:12px;border:1px solid var(--ln);background:var(--p2);color:inherit;padding:0 12px;font-size:15px">' + Object.keys(FT).map(function (k) { return '<option value="' + k + '">' + FT[k][0] + ' ' + FT[k][1] + '</option>'; }).join('') + '</select>' +
+      '<label style="font-size:11px;opacity:.65;text-transform:uppercase;letter-spacing:.06em">Note (optional)</label><input id="agdFn" maxlength="80" style="width:100%;height:46px;margin:5px 0 16px;border-radius:12px;border:1px solid var(--ln);background:var(--p2);color:inherit;padding:0 14px;font-size:15px">' +
+      '<div style="display:flex;gap:10px"><button type="button" class="agd-act" id="agdFx" style="flex:.6;height:44px">Cancel</button><button type="button" class="agd-act ok" id="agdFg" style="flex:1;height:44px;font-size:14px">Add funds</button></div></div>';
+    m.addEventListener('mousedown', function (e) { if (e.target === m) m.remove(); });
+    ($('#agd') || document.body).appendChild(m); $('#agdFx').onclick = function () { m.remove(); }; setTimeout(function () { $('#agdFa').focus(); }, 50);
+    $('#agdFg').onclick = function () {
+      var amt = Number($('#agdFa').value), t = $('#agdFt').value, f = FT[t] || FT.bonus, note = $('#agdFn').value.trim();
+      if (!(amt > 0)) { toast('Enter a valid amount'); return; } if (amt > 5000) { toast('Up to 5,000 USD at a time'); return; }
+      var b = this; b.disabled = true; b.textContent = '…';
+      api('updateUserBalance', { email: em, amount: amt, note: note || f[1] }).then(function (r) {
+        if (!r || !r.ok) { b.disabled = false; b.textContent = 'Add funds'; toast((r && r.error) || 'Could not add funds'); return; }
+        api('sendMessage', { email: em, text: f[0] + ' ' + f[1] + ': +' + amt + ' USD', icon: f[0] });
+        m.remove(); toast('✓ ' + amt + ' USD added'); reloadCard();
+      });
+    };
+  }
+  var RR = { rejectDep: ['Transaction not found on the blockchain', 'Amount does not match', 'Wrong network or address', 'Please contact support'], rejectWd: ['Please contact support', 'Verification required', 'Destination not confirmed', 'Requested by client'] };
+  function rejectModal(op, id, em) {
+    var old = $('#agdRm'); if (old) old.remove(); var dep = op === 'rejectDep';
+    var m = document.createElement('div'); m.id = 'agdRm'; m.style.cssText = 'position:fixed;inset:0;z-index:100050;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,8,15,.7);backdrop-filter:blur(8px)';
+    m.innerHTML = '<div style="width:100%;max-width:380px;border-radius:22px;padding:22px;background:var(--p1,#111823);color:var(--tx,#e9eef6);border:1px solid var(--ln,rgba(255,255,255,.1));box-shadow:0 30px 80px rgba(0,0,0,.5)"><h3 style="margin:0 0 4px;font-size:18px">' + (dep ? 'Reject deposit' : 'Reject withdrawal') + '</h3><div style="font-size:12px;opacity:.65;margin-bottom:14px">' + esc(em) + ' · the client will see this reason</div>' +
+      '<div id="agdRq" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">' + RR[op].map(function (t) { return '<button type="button" class="agd-act" style="height:32px;font-size:12px">' + esc(t) + '</button>'; }).join('') + '</div>' +
+      '<textarea id="agdRt" maxlength="300" rows="3" placeholder="Reason for rejection" style="width:100%;border-radius:12px;border:1px solid var(--ln);background:var(--p2);color:inherit;padding:12px 14px;font-size:15px;font-family:inherit;resize:none;margin-bottom:14px"></textarea>' +
+      '<div style="display:flex;gap:10px"><button type="button" class="agd-act" id="agdRx" style="flex:.6;height:44px">Cancel</button><button type="button" class="agd-act no" id="agdRg" style="flex:1;height:44px;font-size:14px">Reject</button></div></div>';
+    m.addEventListener('mousedown', function (e) { if (e.target === m) m.remove(); });
+    ($('#agd') || document.body).appendChild(m); var ta = $('#agdRt'); setTimeout(function () { ta.focus(); }, 50);
+    [].forEach.call(m.querySelectorAll('#agdRq button'), function (q) { q.onclick = function () { ta.value = q.textContent; ta.focus(); }; });
+    $('#agdRx').onclick = function () { m.remove(); };
+    $('#agdRg').onclick = function () {
+      var reason = ta.value.trim(); if (!reason) { toast('Please write a reason'); ta.focus(); return; }
+      var bt = this; bt.disabled = true; bt.textContent = '…';
+      var call = dep ? api('rejectPendingDeposit', { userEmail: em, depositId: id, reason: reason }) : api('updateWithdrawal', { userEmail: em, withdrawalId: id, status: 'rejected', reason: reason });
+      call.then(function (r) { if (r && r.ok) { m.remove(); toast(dep ? 'Deposit rejected' : 'Withdrawal rejected'); reloadCard(); } else { bt.disabled = false; bt.textContent = 'Reject'; toast((r && r.error) || 'Could not complete this action'); } });
+    };
+  }
   function reloadCard() { var email = cur; if (!email) return; api('agentClientCard', { email: email }).then(function (r) { if (email !== cur) return; card = r && r.ok ? Object.assign({}, r.client, { payments: r.payments || {}, ops: r.ops || [] }) : card; drawCard(); }); }
   function openChat(email) {
     cur = email; msgs = []; lastSig = ''; card = null; typingNow = false; $('#agd').classList.add('chat'); $('#agd').classList.remove('cardopen');
@@ -241,13 +282,14 @@
       '<div class="agd-note">You can chat with this client and approve or reject their pending deposits and withdrawals. Everything is logged.</div></div>';
     $('#agdCp').onclick = function () { try { navigator.clipboard.writeText(c.email); toast('E-mail copied'); } catch (e) { } };
     [].forEach.call(box.querySelectorAll('[data-cp]'), function (b) { b.onclick = function () { try { navigator.clipboard.writeText(b.getAttribute('data-cp')); toast('Copied'); } catch (e) { } }; });
+    var af = $('#agdAddF'); if (af) af.onclick = addFunds;
     [].forEach.call(box.querySelectorAll('[data-op]'), function (b) {
       b.onclick = function () {
+        var op = b.getAttribute('data-op'), id = b.getAttribute('data-id'), em = cur;
+        if (op !== 'approveDep') { rejectModal(op, id, em); return; }
         if (!b.getAttribute('data-arm')) { var t0 = b.textContent; b.setAttribute('data-arm', '1'); b.textContent = 'Confirm?'; b.classList.add('arm'); setTimeout(function () { if (b.isConnected && b.getAttribute('data-arm')) { b.removeAttribute('data-arm'); b.textContent = t0; b.classList.remove('arm'); } }, 4000); return; }
-        var op = b.getAttribute('data-op'), id = b.getAttribute('data-id'), em = cur; b.disabled = true; b.textContent = '…';
-        var call = op === 'approveDep' ? api('approvePendingDeposit', { userEmail: em, depositId: id })
-          : op === 'rejectDep' ? api('rejectPendingDeposit', { userEmail: em, depositId: id, reason: 'Rejected by support' })
-          : api('updateWithdrawal', { userEmail: em, withdrawalId: id, status: 'rejected', reason: 'Rejected by support' });
+        b.disabled = true; b.textContent = '…';
+        var call = api('approvePendingDeposit', { userEmail: em, depositId: id });
         call.then(function (r) { if (r && r.ok) { toast(op === 'approveDep' ? 'Deposit approved' : op === 'rejectDep' ? 'Deposit rejected' : 'Withdrawal rejected'); } else { toast((r && r.error) || 'Could not complete this action'); } reloadCard(); });
       };
     });
@@ -274,8 +316,9 @@
   }
   var OPL = { withdrawal: 'Withdrawal', crypto_deposit: 'Crypto deposit', deposit: 'Deposit' }, STL = { pending: 'Awaiting confirmation', hold: 'On 24h hold', completed: 'Completed', rejected: 'Rejected' };
   function opsBlock(c) {
-    var o = c.ops || []; if (!o.length) return '<div class="agd-sec"><h4>Recent activity</h4><div class="agd-hint">No deposits or withdrawals yet.</div></div>';
-    return '<div class="agd-sec"><h4>Recent activity</h4>' + o.map(function (x) {
+    var fb = '<div class="agd-sec"><h4>Balance</h4><button type="button" class="agd-act ok" id="agdAddF" style="width:100%;height:38px">+ Add funds</button><small class="agd-hint">Adds money to this client\'s balance (up to 5,000 USD at a time). Logged under your name.</small></div>';
+    var o = c.ops || []; if (!o.length) return fb + '<div class="agd-sec"><h4>Recent activity</h4><div class="agd-hint">No deposits or withdrawals yet.</div></div>';
+    return fb + '<div class="agd-sec"><h4>Recent activity</h4>' + o.map(function (x) {
       var amt = x.kind === 'crypto_deposit' ? coin(x.amount) + ' ' + esc(x.cur) + (x.usd ? ' <small>≈ ' + esc(money(x.usd, c)) + '</small>' : '') : esc(money(x.amount, c));
       var meta = (x.method ? esc(x.method) + ' · ' : '') + (x.at ? esc(new Date(x.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : '') + (x.status === 'hold' && x.holdUntil ? ' · until ' + esc(new Date(x.holdUntil).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : '');
       var acts = '';
