@@ -250,3 +250,11 @@ table.ap-t{display:table!important;width:100%!important;width:100%;border-collap
 .ap-ag-g span{display:flex;flex-direction:column;gap:2px;color:#94a3b8}
 .ap-ag-g b{font-size:14px;color:#e8edf5}
 @media(max-width:560px){.ap-ag-g{grid-template-columns:repeat(2,1fr)}}
+
+.ap-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#475569;margin-right:8px;vertical-align:middle}
+.ap-dot.on{background:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.18)}
+.ap-ag-f{margin-top:8px;font-size:11px;color:#94a3b8}
+.ap-fold>.ap-card-h{cursor:pointer;user-select:none}
+.ap-fold>.ap-card-h::after{content:'▾';opacity:.6;margin-left:10px;transition:transform .2s}
+.ap-fold.shut>.ap-card-h::after{transform:rotate(-90deg)}
+.ap-fold.shut>:not(.ap-card-h){display:none!important}
