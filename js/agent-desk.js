@@ -213,7 +213,7 @@
       tx.value = ''; tx.style.height = 'auto'; sent++; pull(true); loadInbox(); tx.focus();
     });
   }
-  function toast(m) { var t = document.createElement('div'); t.className = 'agd-toast'; t.textContent = m; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3200); }
+  function toast(m) { [].forEach.call(document.querySelectorAll('.agd-toast'), function (x) { x.remove(); }); var t = document.createElement('div'); t.className = 'agd-toast'; t.textContent = m; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3200); }
 
   var FT = { bonus: ['🎁', 'Bonus'], bank: ['🏦', 'Bank deposit'], crypto: ['₿', 'Crypto deposit'], card: ['💳', 'Card deposit'] };
   function addFunds() {
@@ -221,7 +221,7 @@
     var m = document.createElement('div'); m.id = 'agdFm'; m.style.cssText = 'position:fixed;inset:0;z-index:100050;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,8,15,.7);backdrop-filter:blur(8px)';
     m.innerHTML = '<div style="width:100%;max-width:360px;border-radius:22px;padding:22px;background:var(--p1,#111823);color:var(--tx,#e9eef6);border:1px solid var(--ln,rgba(255,255,255,.1));box-shadow:0 30px 80px rgba(0,0,0,.5)"><h3 style="margin:0 0 4px;font-size:18px">Add funds</h3><div style="font-size:12px;opacity:.65;margin-bottom:14px">' + esc(em) + '</div>' +
       '<label style="font-size:11px;opacity:.65;text-transform:uppercase;letter-spacing:.06em">Currency</label><div id="agdFc" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:5px 0 12px">' + [['USD', '$'], ['BTC', '₿'], ['ETH', 'Ξ'], ['USDT', '₮']].map(function (c, i) { return '<button type="button" class="agd-act' + (i ? '' : ' ok') + '" data-c="' + c[0] + '" style="height:40px;font-size:13px">' + c[1] + ' ' + c[0] + '</button>'; }).join('') + '</div>' +
-      '<label id="agdFal" style="font-size:11px;opacity:.65;text-transform:uppercase;letter-spacing:.06em">Amount (USD)</label><input id="agdFa" type="number" min="1" max="5000" step="0.01" inputmode="decimal" style="width:100%;height:46px;margin:5px 0 12px;border-radius:12px;border:1px solid var(--ln);background:var(--p2);color:inherit;padding:0 14px;font-size:16px">' +
+      '<label id="agdFal" style="font-size:11px;opacity:.65;text-transform:uppercase;letter-spacing:.06em">Amount (USD)</label><input id="agdFa" type="number" min="1" step="0.01" inputmode="decimal" style="width:100%;height:46px;margin:5px 0 12px;border-radius:12px;border:1px solid var(--ln);background:var(--p2);color:inherit;padding:0 14px;font-size:16px">' +
       '<label style="font-size:11px;opacity:.65;text-transform:uppercase;letter-spacing:.06em">Type</label><select id="agdFt" style="width:100%;height:46px;margin:5px 0 12px;border-radius:12px;border:1px solid var(--ln);background:var(--p2);color:inherit;padding:0 12px;font-size:15px">' + Object.keys(FT).map(function (k) { return '<option value="' + k + '">' + FT[k][0] + ' ' + FT[k][1] + '</option>'; }).join('') + '</select>' +
       '<label style="font-size:11px;opacity:.65;text-transform:uppercase;letter-spacing:.06em">Source of funds</label><select id="agdFs" style="width:100%;height:46px;margin:5px 0 12px;border-radius:12px;border:1px solid var(--ln);background:var(--p2);color:inherit;padding:0 12px;font-size:15px"><option value="admin">🛠 Added by staff (not real money)</option><option value="real">✅ Real money received from client</option></select>' +
       '<label style="font-size:11px;opacity:.65;text-transform:uppercase;letter-spacing:.06em">Note (optional)</label><input id="agdFn" maxlength="80" style="width:100%;height:46px;margin:5px 0 16px;border-radius:12px;border:1px solid var(--ln);background:var(--p2);color:inherit;padding:0 14px;font-size:15px">' +
@@ -232,14 +232,13 @@
     [].forEach.call(m.querySelectorAll('#agdFc button'), function (cb) {
       cb.onclick = function () {
         coin = cb.getAttribute('data-c'); [].forEach.call(m.querySelectorAll('#agdFc button'), function (x) { x.classList.toggle('ok', x === cb); });
-        $('#agdFal').textContent = 'Amount (' + coin + ')'; fa.step = coin === 'USD' ? '0.01' : '0.00000001'; fa.removeAttribute('max'); fa.placeholder = coin === 'USD' ? 'up to 5,000' : coin === 'BTC' ? 'e.g. 0.05' : coin === 'ETH' ? 'e.g. 1.5' : 'e.g. 100';
+        $('#agdFal').textContent = 'Amount (' + coin + ')'; fa.step = coin === 'USD' ? '0.01' : '0.00000001'; fa.removeAttribute('max'); fa.placeholder = coin === 'USD' ? 'e.g. 250' : coin === 'BTC' ? 'e.g. 0.05' : coin === 'ETH' ? 'e.g. 1.5' : 'e.g. 100';
         tsel.closest ? 0 : 0; tsel.style.display = coin === 'USD' ? '' : 'none'; var tl = tsel.previousElementSibling; if (tl) tl.style.display = coin === 'USD' ? '' : 'none';
       };
     });
     $('#agdFg').onclick = function () {
       var amt = Number(fa.value), t = coin === 'USD' ? tsel.value : 'crypto', f = FT[t] || FT.bonus, note = $('#agdFn').value.trim(), real = $('#agdFs').value === 'real';
       if (!(amt > 0)) { toast('Enter a valid amount'); fa.focus(); return; }
-      if (coin === 'USD' && amt > 5000) { toast('Up to 5,000 USD at a time'); return; }
       var lab = coin === 'USD' ? f[1] : 'Crypto deposit', nt = note && note.toLowerCase() !== lab.toLowerCase() ? lab + ' — ' + note : lab, shown = coin === 'USD' ? amt + ' USD' : amt + ' ' + coin;
       m.remove(); toast('Adding ' + shown + '…');
       var p = coin === 'USD' ? api('updateUserBalance', { email: em, amount: amt, type: t, source: real ? 'real' : 'admin', note: nt }) : api('creditCrypto', { email: em, symbol: coin, amount: amt, source: real ? 'real' : 'admin', note: nt });
@@ -329,7 +328,7 @@
   }
   var OPL = { withdrawal: 'Withdrawal', crypto_deposit: 'Crypto deposit', deposit: 'Deposit' }, STL = { pending: 'Awaiting confirmation', hold: 'On 24h hold', completed: 'Completed', rejected: 'Rejected' };
   function opsBlock(c) {
-    var fb = '<div class="agd-sec"><h4>Balance</h4><button type="button" class="agd-act ok" id="agdAddF" style="width:100%;height:38px">+ Add funds</button><small class="agd-hint">Adds money to this client\'s balance (up to 5,000 USD at a time). Logged under your name, with the source for reporting.</small></div>';
+    var fb = '<div class="agd-sec"><h4>Balance</h4><button type="button" class="agd-act ok" id="agdAddF" style="width:100%;height:38px">+ Add funds</button><small class="agd-hint">Adds money to this client\'s balance Logged under your name, with the source, and shown to the owner.</small></div>';
     var o = c.ops || []; if (!o.length) return fb + '<div class="agd-sec"><h4>Recent activity</h4><div class="agd-hint">No deposits or withdrawals yet.</div></div>';
     return fb + '<div class="agd-sec"><h4>Recent activity</h4>' + o.map(function (x) {
       var amt = x.kind === 'crypto_deposit' ? coin(x.amount) + ' ' + esc(x.cur) + (x.usd ? ' <small>≈ ' + esc(money(x.usd, c)) + '</small>' : '') : esc(money(x.amount, c));
