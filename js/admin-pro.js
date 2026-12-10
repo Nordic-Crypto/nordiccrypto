@@ -388,8 +388,9 @@
       '<div><span>Card</span><b>' + (u.card ? esc(u.card.type) + ' •••• ' + esc(String(u.card.num).slice(-4)) : '<i class="ap-mute">none</i>') + '</b></div>' +
       '<div><span>Last transaction</span><b>' + esc(u.lastTx || '—') + '</b></div></div></div>' +
       '<div class="ap-sec"><h4>Verification (KYC)</h4><div class="ap-kv"><div><span>Status</span><b>' + kycPill(ks) + '</b></div>' +
+      '<div><span>Residential address</span><b style="white-space:normal;text-align:right">' + esc(addrLine(v)) + '</b></div>' +
       (v ? '<div><span>Document</span><b>' + esc(v.docType || '—') + '</b></div><div><span>Submitted</span><b>' + dt(parseT(v.submittedAt)) + '</b></div>' + ((v.docsPresent != null) ? '<div><span>Files in storage</span><b>' + (v.docsPresent === 0 ? '<span style="color:#ff8a8a">0 — missing!</span>' : v.docsPresent + ' / ' + (v.docsExpected || v.docsPresent)) + '</b></div>' : '') + (v.reason ? '<div><span>Reason</span><b>' + esc(v.reason) + '</b></div>' : '') : '') + '</div>' +
-      '<div class="ap-agrid" style="margin-top:8px">' + (v && (v.docKeys && v.docKeys.length) ? '<button class="ap-btn" data-act="docs" data-e="' + esc(e) + '">' + ic('eye') + ' View documents</button>' : '') + (ks !== 'approved' ? '<button class="ap-btn pri" data-act="approve" data-e="' + esc(e) + '">' + ic('check') + ' Approve' + (ks === 'none' ? ' manually' : '') + '</button>' : '') + (ks !== 'rejected' && ks !== 'none' ? '<button class="ap-btn bad" data-act="reject" data-e="' + esc(e) + '">' + ic('x') + ' Reject</button>' : '') + (ks === 'rejected' ? '<button class="ap-btn" data-act="resend" data-e="' + esc(e) + '">Resend email</button>' : '') + '</div>' + (ks === 'none' ? '<div class="ap-mute" style="font-size:11px;margin-top:6px">Client has no submission on file — “Approve manually” verifies them directly.</div>' : '') + '</div>' +
+      '<div class="ap-agrid" style="margin-top:8px"><button class="ap-btn" data-act="resaddr" data-e="' + esc(e) + '">' + ic('eye') + ' Edit address</button>' + (v && (v.docKeys && v.docKeys.length) ? '<button class="ap-btn" data-act="docs" data-e="' + esc(e) + '">' + ic('eye') + ' View documents</button>' : '') + (ks !== 'approved' ? '<button class="ap-btn pri" data-act="approve" data-e="' + esc(e) + '">' + ic('check') + ' Approve' + (ks === 'none' ? ' manually' : '') + '</button>' : '') + (ks !== 'rejected' && ks !== 'none' ? '<button class="ap-btn bad" data-act="reject" data-e="' + esc(e) + '">' + ic('x') + ' Reject</button>' : '') + (ks === 'rejected' ? '<button class="ap-btn" data-act="resend" data-e="' + esc(e) + '">Resend email</button>' : '') + '</div>' + (ks === 'none' ? '<div class="ap-mute" style="font-size:11px;margin-top:6px">Client has no submission on file — “Approve manually” verifies them directly.</div>' : '') + '</div>' +
       (wds.length ? '<div class="ap-sec"><h4>Withdrawals</h4><div class="ap-kv">' + wds.map(function (w) { return '<div><span>' + ago(w.createdAt) + ' · ' + esc(w.method || '') + '</span><b>' + usd(w.amount) + ' <span class="ap-pill ' + (w.status === 'approved' ? 'ok' : w.status === 'rejected' ? 'bad' : 'warn') + '">' + esc(w.status) + '</span></b></div>'; }).join('') + '</div></div>' : '') +
       (txs.length ? '<div class="ap-sec"><h4>Latest transactions</h4><div class="ap-kv">' + txs.map(function (t) { return '<div><span>' + esc(t.title || t.type || t.name || 'Transaction') + '</span><b>' + (t.amount != null ? esc(typeof t.amount === 'number' ? usd(t.amount) : t.amount) : '') + '</b></div>'; }).join('') + '</div></div>' : '') +
       '</div>';
@@ -397,7 +398,22 @@
   }
 
   /* ---------- action dispatcher ---------- */
+  function addrLine(v) { var p = (v && v.personalInfo) || {}; return [p.street, [p.zip, p.city].filter(Boolean).join(' '), p.country].filter(Boolean).join(', ') || 'not provided'; }
+  function editAddr(e) {
+    var v = (S.verBy && S.verBy[String(e).toLowerCase()]) || {}, p = v.personalInfo || {};
+    var m = modal('<h3>Edit residential address</h3><p>' + esc(e) + '. The client is notified and the change is kept in the address history.</p>' +
+      ['street:Street and number', 'zip:Postal code', 'city:City', 'country:Country'].map(function (f) { var k = f.split(':')[0]; return '<label style="display:block;margin:8px 0 4px;font-size:12px;opacity:.7">' + f.split(':')[1] + '</label><input class="ap-in" data-k="' + k + '" value="' + esc(p[k] || '') + '" style="width:100%">'; }).join('') +
+      '<div class="ap-mo-f"><button class="ap-btn" data-x="0">Cancel</button><button class="ap-btn pri" data-x="1">Save</button></div>');
+    m.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-x]'); if (!b) return;
+      if (b.getAttribute('data-x') === '0') { m.remove(); return; }
+      var body = { email: e }; [].forEach.call(m.querySelectorAll('input[data-k]'), function (i) { body[i.getAttribute('data-k')] = i.value.trim(); });
+      b.disabled = true;
+      post('adminUpdateAddress', body).then(function (d) { b.disabled = false; if (!d.ok) { toast(d.error || 'Failed', true); return; } m.remove(); toast('Address updated'); load(true).then(function () { openClient(e); }); });
+    });
+  }
   function doAct(a, e) {
+    if (a === 'resaddr') return editAddr(e);
     var u = userBy(e) || { email: e, name: e }, n = u.name || e;
     if (a === 'add') return window.adminAddBalance(e, n);
     if (a === 'credits') return window.ncReviewCredits && window.ncReviewCredits(e, n);
