@@ -1,9 +1,10 @@
-/* NordicCrypto service worker v2
+/* NordicCrypto service worker v3
    Shows push notifications and opens the app when one is tapped.
    The server sends an empty push (no private data travels through the push service); this worker then asks the
    server for the short text for THIS device (action pushPeek) and shows it. If that fails it still shows a
    neutral message, because browsers require a visible notification for every push.
-   No offline caching: pages and scripts always come from the network / the normal browser cache. */
+   Offline: only one small page (/offline.html) is kept, and shown instead of the browser's error screen when a page
+   cannot be loaded. Everything else (pages, scripts, API) always comes from the network / the normal browser cache. */
 'use strict';
 var API = 'https://nordic-deposit-checker.otis-790.workers.dev/';
 var FALLBACK = {
@@ -12,8 +13,29 @@ var FALLBACK = {
   fr: ['Nordic Crypto', 'Vous avez une nouvelle notification'], de: ['Nordic Crypto', 'Sie haben eine neue Benachrichtigung'], nl: ['Nordic Crypto', 'U heeft een nieuwe melding']
 };
 
-self.addEventListener('install', function () { self.skipWaiting(); });
-self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
+var OFF = 'nc-offline-v1';
+self.addEventListener('install', function (e) {
+  self.skipWaiting();
+  /* some hosts redirect /offline.html -> /offline; a redirected response cannot answer a page load, so rebuild it clean */
+  e.waitUntil(caches.open(OFF).then(function (c) {
+    return fetch('/offline.html', { cache: 'reload' }).then(function (r) {
+      if (!r.ok) return;
+      return r.blob().then(function (b) { return c.put('/offline.html', new Response(b, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } })); });
+    });
+  }).catch(function () { }));
+});
+self.addEventListener('activate', function (e) {
+  e.waitUntil(Promise.all([
+    self.clients.claim(),
+    caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== OFF; }).map(function (k) { return caches.delete(k); })); })
+  ]));
+});
+/* page loads only: if the network fails, show the offline page. Nothing else is touched. */
+self.addEventListener('fetch', function (event) {
+  var r = event.request;
+  if (r.mode !== 'navigate' || r.method !== 'GET') return;
+  event.respondWith(fetch(r).catch(function () { return caches.match('/offline.html').then(function (m) { return m || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } }); }); }));
+});
 
 function fallback() {
   var l = 'en'; try { l = String((self.navigator && self.navigator.language) || 'en').slice(0, 2).toLowerCase(); } catch (e) { }
