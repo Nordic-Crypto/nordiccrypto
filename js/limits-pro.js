@@ -200,6 +200,10 @@
       '<div id="nclGeoList" style="max-height:220px;overflow:auto;margin-top:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 10px;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px"></div>' +
       '<div style="display:flex;gap:10px;align-items:center;margin-top:12px"><div id="nclGeoMsg" style="font-size:12px;min-height:16px"></div><button class="ncl-btn" id="nclGeoSave" style="width:auto;padding:10px 20px;margin-left:auto">Save</button></div>';
     sec.insertBefore(box, sec.firstChild);
+    try {
+      if (!document.getElementById('nclFoldCss')) { var st = document.createElement('style'); st.id = 'nclFoldCss'; st.textContent = '#nclGeo>h3{cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0}#nclGeo>h3:after{content:"\\25BE";opacity:.6;transition:transform .2s}#nclGeo.open>h3:after{transform:rotate(180deg)}#nclGeo:not(.open)>*:not(h3){display:none!important}'; document.head.appendChild(st); }
+      var h3 = box.querySelector('h3'); if (h3) h3.addEventListener('click', function () { box.classList.toggle('open'); });
+    } catch (e) {}
     var sel = {}, names = geoNames(), mine = '';
     function msg(t, bad) { var m = $('nclGeoMsg'); m.textContent = t; m.style.color = bad ? '#ff6b86' : '#34d399'; }
     function nm(c) { for (var i = 0; i < names.length; i++) if (names[i][0] === c) return names[i][1]; return c; }
