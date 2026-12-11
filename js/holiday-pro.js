@@ -106,7 +106,7 @@
       '.hol-count{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;font:600 12px/1 inherit;color:#62e8c2;background:rgba(98,232,194,.1);border:1px solid rgba(98,232,194,.25);white-space:nowrap}' +
       'html[data-theme="light"] .hol-count{color:#086a4b;background:rgba(11,138,98,.1);border-color:rgba(11,138,98,.3)}' +
       '#holToast{position:fixed;left:50%;top:34px;transform:translate(-50%,-14px);z-index:100100;max-width:min(92vw,440px);padding:12px 18px;border-radius:16px;font:600 14px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f1a05;background:linear-gradient(135deg,#9bf5dc,#45cfa8);box-shadow:0 12px 40px rgba(0,0,0,.35);opacity:0;transition:opacity .35s,transform .35s;text-align:center}' +
-      '#holToast.on{opacity:1;transform:translate(-50%,0)}#holToast.bt{top:auto;bottom:28px;transform:translate(-50%,14px)}#holToast.bt.on{transform:translate(-50%,0)}' +
+      '#holToast.on{opacity:1;transform:translate(-50%,0)}#holToast.bt{top:auto;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,14px)}#holToast.bt.on{transform:translate(-50%,0)}' +
       '.hol-card{border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px 18px;margin:0 0 18px;background:rgba(255,255,255,.03)}' +
       'html[data-theme="light"] .hol-card{border-color:rgba(15,23,42,.12);background:#fff}' +
       '.hol-card h3{margin:0 0 4px;font-size:15px}.hol-card p{margin:0 0 12px;font-size:12px;opacity:.7}' +
@@ -253,8 +253,8 @@
     if (isStaffView()) return; var key = 'nc_hol_greet', today = new Date().toDateString(); if (LS.get(key) === today) return;
     var nm = (LS.get('user_name') || '').split(' ')[0], n = daysToNY();
     var msg = CFG.greeting || (function () { var pt = pillTxt(); return pt[0] + (nm ? ', ' + nm : '') + '! 🎄' + (/\d/.test(pt[1]) ? ' ' + pt[1].charAt(0).toUpperCase() + pt[1].slice(1) + '.' : ''); })();
-    var t = document.createElement('div'); t.id = 'holToast'; t.textContent = msg; document.body.appendChild(t); LS.set(key, today);
-    setTimeout(function () { t.classList.add('on'); }, 400); setTimeout(function () { t.classList.remove('on'); }, 5200); setTimeout(function () { t.remove(); }, 5800);
+    var t = document.createElement('div'); t.id = 'holToast'; if (window.innerWidth < 700) t.className = 'bt'; t.textContent = msg; document.body.appendChild(t); LS.set(key, today);
+    setTimeout(function () { t.classList.add('on'); }, 400); setTimeout(function () { t.classList.remove('on'); }, 4200); setTimeout(function () { t.remove(); }, 5800);
   }
   function chip() {
     var c = $('#holChip'); if (!c) { c = document.createElement('button'); c.id = 'holChip'; c.type = 'button'; c.title = 'Turn the holiday effects on or off'; document.body.appendChild(c); c.onclick = function () { try { if (window.__holFx && window.__holFx.open && window.__holFx.open()) return; } catch (e) { } LS.set('nc_hol_off', userOff() ? '' : '1'); apply(); }; }
