@@ -70,10 +70,12 @@
   function sub() { var e = document.getElementById('ncAdrRow'); if (e) { var s = e.querySelector('small'); if (s) s.textContent = line(); } }
   function inject() {
     var ref = document.getElementById('btnChangeEmail'); if (!ref || document.getElementById('ncAdrRow')) return;
-    var b = document.createElement('button'); b.id = 'ncAdrRow'; b.type = 'button'; b.className = ref.className;
-    b.innerHTML = '<span>📍 ' + esc(T(K[0])) + '<small style="display:block;opacity:.55;font-size:11.5px;margin-top:3px;font-weight:500;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(line()) + '</small></span><span>→</span>';
+    var b = document.createElement('button'); b.id = 'ncAdrRow'; b.type = 'button'; b.className = ref.className; b.setAttribute('data-sv', ref.getAttribute('data-sv') || 'sec');
+    var pin = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>', chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>';
+    b.innerHTML = '<span class="sv-ri">' + pin + '</span><span style="min-width:0"><b style="display:block;font-weight:650">' + esc(T(K[0])) + '</b><small style="display:block;font-size:12px;color:#93a39e;font-weight:500;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(line()) + '</small></span><span class="sv-ch">' + chev + '</span>';
     b.onclick = open; ref.parentNode.insertBefore(b, ref.nextSibling);
   }
+  (function () { var st = document.createElement('style'); st.textContent = 'html[data-theme="light"] #settingsMask .cs-t,html[data-theme="light"] #settingsMask .cs-card b{color:#0c111b!important}html[data-theme="light"] #settingsMask .cs-s{color:#5b6475!important}'; document.head.appendChild(st); })();
   window.NCAddress = { open: open, close: close };
   reg(); setInterval(function () { inject(); sub(); }, 1500); document.addEventListener('DOMContentLoaded', inject);
 })();
