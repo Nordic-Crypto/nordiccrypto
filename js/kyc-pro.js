@@ -1,99 +1,286 @@
-/* NC KYC PRO v1 — load AFTER the page's own styles */
-#verifyScreen .slot{cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s}
-#verifyScreen .slot:hover{border-color:rgba(125,243,200,.6)!important;background:rgba(125,243,200,.04)!important}
-#verifyScreen .slot.drag{border-color:#7df3c8!important;background:rgba(125,243,200,.1)!important;box-shadow:0 0 0 4px rgba(125,243,200,.15)}
-/* scan line: GPU-driven, sits between the corner brackets */
-#verifyScreen .slot:not(.has):not(.round)::after{display:none!important}
-.kp-scan{position:absolute;left:14px;right:14px;top:14px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#7df3c8,transparent);box-shadow:0 0 16px 2px rgba(125,243,200,.7);z-index:2;pointer-events:none;animation:kpScan 2.8s ease-in-out infinite}
-@keyframes kpScan{0%,100%{transform:translateY(0);opacity:0}12%,88%{opacity:1}50%{transform:translateY(var(--kp-h,120px))}}
-#verifyScreen .slot{--kp-h:clamp(80px,16vw,150px)}
-#verifyScreen .slot.has .kp-scan,#verifyScreen .slot.round .kp-scan{display:none}
-/* preview: show the WHOLE photo, never crop it */
-#verifyScreen .slot-img{object-fit:contain!important;background:#05080f!important;border-radius:12px!important}
-#verifyScreen .slot.round .slot-img{object-fit:cover!important}
-#verifyScreen .slot.has{border-style:solid!important;border-color:#7df3c8!important;background:#05080f!important}
-#verifyScreen .slot.has::after{display:none!important}
-#verifyScreen .slot.has .upload-inner{opacity:0!important}
-#verifyScreen .slot.kp-nopreview .upload-inner{opacity:1!important}
-#verifyScreen .slot.kp-nopreview .upload-text::after{content:" ✓ selected";color:#7df3c8}
-.kp-bar{position:absolute;left:8px;right:8px;top:8px;display:none;align-items:center;gap:6px;z-index:4}
-#verifyScreen .slot.has .kp-bar{display:flex}
-.kp-tag{margin-right:auto;font-size:11px;font-weight:700;letter-spacing:.04em;padding:4px 9px;border-radius:99px;background:rgba(6,16,31,.78);color:#7df3c8;border:1px solid rgba(125,243,200,.4);backdrop-filter:blur(6px)}
-.kp-btn{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;padding:0;border:1px solid rgba(255,255,255,.18);background:rgba(6,16,31,.78);color:#fff;cursor:pointer;backdrop-filter:blur(6px);transition:.15s}
-.kp-btn:hover{background:#fff;color:#06101f;transform:scale(1.08)}
-.kp-btn[data-kp=del]:hover{background:#ef4444;color:#fff;border-color:#ef4444}
-.kp-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#verifyScreen .slot.round .kp-bar{top:auto;bottom:12px;justify-content:center}
-#verifyScreen .slot.round .kp-tag{display:none}
-.kp-busy::before{content:"";position:absolute;inset:0;z-index:5;background:rgba(5,8,15,.7)}
-.kp-busy::after{content:"";position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;border:3px solid rgba(125,243,200,.25);border-top-color:#7df3c8;z-index:6;animation:kpSpin .8s linear infinite;display:block!important}
-@keyframes kpSpin{to{transform:rotate(360deg)}}
-/* file info row stays visible under the photo */
-#verifyScreen .slotw:has(.slot.has) .uploaded-file{display:flex!important;flex-wrap:wrap}
-#verifyScreen .uploaded-file .file-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
-.kp-q{flex-basis:100%;font-size:12px;margin-top:-2px}
-.kp-q.ok{color:#7df3c8}.kp-q.warn{color:#fbbf24}.kp-q.mute{color:#94a3b8}
-.kp-need{min-height:18px;margin:12px 0 -4px;text-align:center;font-size:12.5px;color:#fbbf24}
-/* two-sides layout */
-#verifyScreen .docslots[data-sides="2"]{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important}
-#verifyScreen .docslots[data-sides="2"] #slotBack{display:flex!important}
-@media(max-width:540px){#verifyScreen .docslots[data-sides="2"]{grid-template-columns:1fr!important}}
-/* lightbox */
-.kp-lb{position:fixed;inset:0;z-index:200000;background:rgba(3,6,12,.92);display:grid;place-items:center;padding:24px;cursor:zoom-out;animation:kpIn .2s}
-.kp-lb img{max-width:100%;max-height:100%;border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
-.kp-lb button{position:absolute;top:18px;right:22px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:26px;cursor:pointer}
-@keyframes kpIn{from{opacity:0}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){.kp-scan,.kp-busy::after{animation:none}}
-/* round selfie frame (beats the generic .slot width/ratio rules) */
-#verifyScreen .slot.round{width:210px!important;max-width:100%!important;aspect-ratio:1!important;border-radius:50%!important;margin:0 auto!important}
-#verifyScreen .slot.round .slot-img{border-radius:50%!important;object-fit:cover!important}
-#verifyScreen .slotw:has(.slot.round){align-items:center}
-#verifyScreen .slotw:has(.slot.round) .uploaded-file{max-width:420px}
-/* file info row */
-#verifyScreen .uploaded-file .file-name{flex:1 1 0!important;min-width:60px;max-width:none!important}
-#verifyScreen .uploaded-file .file-size{flex:none;white-space:nowrap}
+/* ============================================================
+   NC KYC PRO v1.0 — document / selfie upload screen
+   Fixes:  • Driver's license / National ID now show BOTH sides
+           • the uploaded photo is shown (full image, tap to zoom)
+           • replace / remove, drag & drop, file info, quality hint
+           • window.NCVerify.getDocs() is provided (front + back are
+             uploaded; photos are auto-resized before upload)
+   Load AFTER app.legacy.js (before </body>). Needs css/kyc-pro.css.
+   ============================================================ */
+(function () {
+  'use strict';
+  if (window.__kpLoaded) return; window.__kpLoaded = true;
+  try { var __kf = document.createElement('script'); __kf.src = 'js/kyc-flow-pro.js?v=1'; document.head.appendChild(__kf); } catch (e) { }
 
-/* celebration after approval */
-.kp-cele{position:fixed;inset:0;z-index:300000;display:grid;place-items:center;padding:24px;background:radial-gradient(900px 500px at 50% 30%,rgba(125,243,200,.18),rgba(5,8,15,.94));backdrop-filter:blur(8px);overflow:hidden;animation:kpIn .35s}
-.kp-cele.out{opacity:0;transition:opacity .35s}
-.kp-cele-box{position:relative;z-index:2;text-align:center;max-width:420px;padding:36px 30px;border-radius:26px;background:linear-gradient(160deg,rgba(24,32,48,.96),rgba(10,15,25,.96));border:1px solid rgba(125,243,200,.35);box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 60px rgba(125,243,200,.12);color:#e8f1ff;animation:kpPop .5s cubic-bezier(.2,1.3,.3,1)}
-.kp-cele-box h2{margin:18px 0 8px;font-size:26px;letter-spacing:-.02em}
-.kp-cele-box p{margin:0 0 24px;color:#9fb3c8;line-height:1.55;font-size:14.5px}
-.kp-cele-box p b{color:#7df3c8}
-.kp-cele-box .btn{width:100%;justify-content:center;height:48px;font-size:15px}
-.kp-ring{width:84px;height:84px;margin:0 auto}
-.kp-ring svg{width:100%;height:100%;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.kp-ring circle{stroke:#7df3c8;stroke-width:2.5;stroke-dasharray:151;stroke-dashoffset:151;animation:kpDraw .7s .15s ease forwards;filter:drop-shadow(0 0 8px rgba(125,243,200,.6))}
-.kp-ring path{stroke:#7df3c8;stroke-width:3.2;stroke-dasharray:40;stroke-dashoffset:40;animation:kpDraw .4s .7s ease forwards}
-@keyframes kpDraw{to{stroke-dashoffset:0}}
-@keyframes kpPop{from{transform:scale(.88) translateY(16px);opacity:0}to{transform:none;opacity:1}}
-.kp-cele>i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;opacity:.9;animation:kpFall linear infinite}
-@keyframes kpFall{to{transform:translateY(110vh) rotate(540deg)}}
-@media(prefers-reduced-motion:reduce){.kp-cele>i{display:none}}
+  function $(id) { return document.getElementById(id); }
+  var MAX_BYTES = 15 * 1024 * 1024, MAX_SIDE = 2000, MIN_W = 700;
+  var SLOTS = [
+    { key: 'front', zone: 'docUpload', input: 'docFile', thumb: 'docThumb', row: 'docUploaded', name: 'docFileName', size: 'docFileSize', label: 'Front' },
+    { key: 'back', zone: 'docUploadBack', input: 'docFileBack', thumb: 'docThumbBack', row: 'docUploadedBack', name: 'docFileNameBack', size: 'docFileSizeBack', label: 'Back' },
+    { key: 'selfie', zone: 'selfieUpload', input: 'selfieFile', thumb: 'selfieThumb', row: 'selfieUploaded', name: 'selfieFileName', size: 'selfieFileSize', label: 'Selfie', round: true }
+  ];
+  var store = { front: null, back: null, selfie: null };   // processed Files
+  var meta = {};
 
-/* ===== Verified celebration v2: premium look, always visible even if animations are paused ===== */
-.kp-cele{background:radial-gradient(700px 480px at 50% 22%,rgba(98,232,194,.22),transparent 70%),radial-gradient(600px 420px at 85% 90%,rgba(139,123,255,.18),transparent 70%),rgba(5,8,15,.9)!important;backdrop-filter:blur(14px) saturate(1.2)!important}
-.kp-cele-box{width:100%;max-width:400px!important;padding:34px 26px 26px!important;border-radius:30px!important;border:0!important;background:linear-gradient(165deg,#161f30,#0b111c 70%)!important;box-shadow:0 40px 110px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.07),0 0 90px rgba(98,232,194,.14)!important;animation:kpPop .6s cubic-bezier(.2,1.2,.3,1) both!important;overflow:hidden}
-.kp-cele-box::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:linear-gradient(150deg,rgba(125,243,200,.8),rgba(139,123,255,.35) 45%,rgba(77,225,255,.5));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
-.kp-cele-box::after{content:"";position:absolute;left:50%;top:-90px;width:300px;height:220px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(98,232,194,.3),transparent);pointer-events:none}
-.kp-cele-box>*{position:relative;z-index:1}
-.kp-ring{width:96px!important;height:96px!important;position:relative;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(125,243,200,.22),rgba(125,243,200,.04) 70%)}
-.kp-ring::before,.kp-ring::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(125,243,200,.45);animation:kpPulse 2.4s ease-out infinite both}
-.kp-ring::after{animation-delay:1.2s}
-@keyframes kpPulse{from{transform:scale(1);opacity:.7}to{transform:scale(1.7);opacity:0}}
-.kp-ring svg{position:relative;z-index:1;padding:10px}
-.kp-ring circle{stroke-dashoffset:0!important;animation:kpDraw2 .8s .15s ease both!important}
-.kp-ring path{stroke-dashoffset:0!important;animation:kpDraw3 .45s .7s ease both!important}
-@keyframes kpDraw2{from{stroke-dashoffset:151}to{stroke-dashoffset:0}}
-@keyframes kpDraw3{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
-.kp-cele-box .kf-badge{margin-top:16px!important}
-.kp-cele-box h2{font-family:Sora,Inter,sans-serif;font-size:27px!important;font-weight:800;margin:12px 0 8px!important;background:linear-gradient(180deg,#fff,#bfeadb);-webkit-background-clip:text;background-clip:text;color:transparent}
-.kp-cele-box p{margin:0 0 18px!important;font-size:14.5px!important}
-.kp-cele-box .kf-list{margin:0 0 22px!important;gap:7px!important}
-.kp-cele-box .kf-list li{opacity:1!important;transform:none!important;animation:kpRise .5s both!important;padding:10px 14px!important;border-radius:14px!important;background:linear-gradient(90deg,rgba(98,232,194,.12),rgba(98,232,194,.03))!important;border:1px solid rgba(98,232,194,.18)!important}
-@keyframes kpRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.kp-cele-box .btn.b1{height:52px!important;border-radius:16px!important;font-weight:800;font-size:15.5px!important;border:0!important;background:linear-gradient(135deg,#8af8da,#4fe0b4 55%,#2fc79c)!important;color:#05241b!important;box-shadow:0 14px 34px rgba(79,224,180,.35),inset 0 1px rgba(255,255,255,.6)!important;position:relative;overflow:hidden}
-.kp-cele-box .btn.b1::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation:kpShine 3s 1.2s ease-in-out infinite}
-@keyframes kpShine{to{left:120%}}
-@media(max-width:420px){.kp-cele-box{padding:28px 20px 22px!important}.kp-cele-box h2{font-size:24px!important}}
-@media(prefers-reduced-motion:reduce){.kp-ring::before,.kp-ring::after,.kp-cele-box .btn.b1::after{animation:none}}
+  function fmt(b) { return b < 1024 ? b + ' B' : b < 1048576 ? Math.round(b / 1024) + ' KB' : (b / 1048576).toFixed(1) + ' MB'; }
+  function toast(m, w) { if (typeof window.toast === 'function') window.toast(m, w); }
+  function slotsEl() { return $('docSlots'); }
+  function curType() { var b = document.querySelector('#verifyScreen .vtype-btn.on'); return b ? b.getAttribute('data-type') : 'Passport'; }
+  function sides() { return curType() === 'Passport' ? 1 : 2; }
+
+  function inFile(id) { var i = $(id); return i && i.files && i.files[0] ? i.files[0] : null; }
+  function docs() {
+    var s = sides();
+    var front = store.front || inFile('docFile'), back = store.back || inFile('docFileBack'), selfie = store.selfie || inFile('selfieFile');
+    return { type: curType(), sides: s, front: front, back: s === 2 ? back : null, selfie: selfie, ok: !!front && (s === 1 || !!back) };
+  }
+
+  /* ---------- image processing ---------- */
+  function load(file) {
+    return new Promise(function (res, rej) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () { res({ img: im, url: url }); };
+      im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('decode')); };
+      im.src = url;
+    });
+  }
+  function shrink(file, im) {
+    return new Promise(function (res) {
+      var w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, MAX_SIDE / Math.max(w, h));
+      if (k === 1 && file.size < 2.5 * 1048576 && /jpe?g/i.test(file.type)) return res(file);
+      var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      c.toBlob(function (b) {
+        if (!b || (b.size >= file.size && k === 1)) return res(file);
+        var name = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+        try { res(new File([b], name, { type: 'image/jpeg', lastModified: Date.now() })); } catch (e) { res(file); }
+      }, 'image/jpeg', 0.88);
+    });
+  }
+
+  /* ---------- per-slot UI ---------- */
+  function ensureUi(s) {
+    var z = $(s.zone); if (!z || z.getAttribute('data-kp')) return;
+    z.setAttribute('data-kp', '1');
+    var scan = document.createElement('div'); scan.className = 'kp-scan'; z.appendChild(scan);
+    var bar = document.createElement('div'); bar.className = 'kp-bar';
+    bar.innerHTML = '<span class="kp-tag">' + s.label + '</span><button type="button" class="kp-btn" data-kp="zoom" title="View full size" aria-label="View full size"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg></button><button type="button" class="kp-btn" data-kp="del" title="Remove" aria-label="Remove photo"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+    z.appendChild(bar);
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-kp]'); if (!b) return;
+      e.preventDefault(); e.stopPropagation();
+      if (b.getAttribute('data-kp') === 'del') clear(s); else zoom(s);
+    });
+    var row = $(s.row);
+    if (row && !row.querySelector('.kp-q')) { var q = document.createElement('span'); q.className = 'kp-q'; row.appendChild(q); }
+    // drag & drop
+    ['dragenter', 'dragover'].forEach(function (t) { z.addEventListener(t, function (e) { e.preventDefault(); z.classList.add('drag'); }); });
+    ['dragleave', 'drop'].forEach(function (t) { z.addEventListener(t, function (e) { e.preventDefault(); z.classList.remove('drag'); }); });
+    z.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) accept(s, f); });
+  }
+
+  /* quick on-device photo check: too dark / too bright / blurry (nothing is uploaded for this) */
+  function quality(im) {
+    try {
+      var W = 200, k = W / Math.max(im.naturalWidth, im.naturalHeight), w = Math.max(16, Math.round(im.naturalWidth * k)), h = Math.max(16, Math.round(im.naturalHeight * k));
+      var c = document.createElement('canvas'); c.width = w; c.height = h; var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, w, h);
+      var d = x.getImageData(0, 0, w, h).data, g = new Float32Array(w * h), sum = 0, i, j;
+      for (i = 0, j = 0; i < d.length; i += 4, j++) { g[j] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; sum += g[j]; }
+      var mean = sum / g.length, lap = 0, n = 0, bright = 0;
+      for (var yy = 1; yy < h - 1; yy++) for (var xx = 1; xx < w - 1; xx++) { var o = yy * w + xx, l = 4 * g[o] - g[o - 1] - g[o + 1] - g[o - w] - g[o + w]; lap += l * l; n++; }
+      for (j = 0; j < g.length; j++) if (g[j] > 245) bright++;
+      lap = lap / n;
+      if (mean < 55) return { m: 'Too dark — move to a brighter place and retake', w: 1 };
+      if (bright / g.length > 0.2) return { m: 'Strong glare — tilt the document to avoid reflections', w: 1 };
+      if (lap < 60) return { m: 'Looks blurry — hold steady and retake', w: 1 };
+      return null;
+    } catch (e) { return null; }
+  }
+  function accept(s, file) {
+    var inp = $(s.input);
+    if (!/^image\//.test(file.type) && !/\.(heic|heif|jpe?g|png|webp)$/i.test(file.name)) { toast('Please choose a photo (JPG, PNG or HEIC)', true); resetInput(inp); return; }
+    if (file.size > MAX_BYTES) { toast('Photo is too large (' + fmt(file.size) + '). Max 15 MB.', true); resetInput(inp); return; }
+    var z = $(s.zone); z.classList.add('kp-busy');
+    load(file).then(function (r) {
+      var w = r.img.naturalWidth, h = r.img.naturalHeight;
+      return shrink(file, r.img).then(function (out) {
+        store[s.key] = out; meta[s.key] = { w: w, h: h, orig: file.size, size: out.size, q: quality(r.img) };
+        show(s, r.url, out, w, h);
+      });
+    }).catch(function () {
+      // e.g. HEIC the browser can't decode: keep the original, show a neutral preview
+      store[s.key] = file; meta[s.key] = { w: 0, h: 0, orig: file.size, size: file.size };
+      show(s, null, file, 0, 0);
+    }).then(function () { z.classList.remove('kp-busy'); refresh(); });
+  }
+  function resetInput(inp) { try { inp.value = ''; } catch (e) { } }
+
+  function show(s, url, file, w, h) {
+    var z = $(s.zone), t = $(s.thumb), row = $(s.row);
+    if (t) { if (url) { t.src = url; t.hidden = false; t.style.display = 'block'; } else { t.hidden = true; } }
+    z.classList.add('has'); z.classList.toggle('kp-nopreview', !url); z.style.display = '';
+    if (row) {
+      row.style.display = 'flex';
+      var n = $(s.name), sz = $(s.size); if (n) n.textContent = file.name; if (sz) sz.textContent = fmt(file.size) + (w ? ' · ' + w + '×' + h : '');
+      var q = row.querySelector('.kp-q'); if (q) { var low = w && w < MIN_W, mq = (meta[s.key] || {}).q; q.textContent = !w ? 'Preview unavailable' : mq ? mq.m : low ? 'Low resolution — retake if text is hard to read' : 'Looks good'; q.className = 'kp-q ' + (!w ? 'mute' : (mq || low) ? 'warn' : 'ok'); }
+    }
+  }
+  function clear(s) {
+    store[s.key] = null; delete meta[s.key];
+    var z = $(s.zone), t = $(s.thumb), row = $(s.row), inp = $(s.input);
+    resetInput(inp); if (t) { t.hidden = true; t.removeAttribute('src'); }
+    z.classList.remove('has'); z.classList.remove('kp-nopreview'); z.style.display = ''; if (row) row.style.display = 'none';
+    refresh();
+  }
+
+  /* ---------- lightbox ---------- */
+  function zoom(s) {
+    var t = $(s.thumb); if (!t || !t.src) return;
+    var o = document.createElement('div'); o.className = 'kp-lb';
+    o.innerHTML = '<img alt=""><button type="button" aria-label="Close">×</button>'; o.querySelector('img').src = t.src;
+    o.onclick = function () { o.remove(); }; document.body.appendChild(o);
+    var esc = function (e) { if (e.key === 'Escape') { o.remove(); document.removeEventListener('keydown', esc); } }; document.addEventListener('keydown', esc);
+  }
+
+  /* ---------- steps / type ---------- */
+  function refresh() {
+    var d = docs(), n1 = $('verifyNext1'), n2 = $('verifyNext2');
+    if (n1) { n1.disabled = false; n1.style.opacity = d.ok ? '' : '.5'; n1.style.pointerEvents = ''; }
+    if (n2) { n2.disabled = false; n2.style.opacity = d.selfie ? '' : '.5'; }
+    var hint = $('kpNeed'); if (hint) hint.textContent = d.ok ? '' : (!d.front ? (d.sides === 1 ? 'Upload the photo page to continue' : 'Upload the front side to continue') : 'Now upload the back side');
+  }
+  function applyType() {
+    var two = sides() === 2, el = slotsEl(); if (!el) return;
+    el.setAttribute('data-sides', two ? '2' : '1');
+    var cap = $('capFront'); if (cap) cap.textContent = two ? 'Front side' : 'Photo page';
+    var tag = document.querySelector('#docUpload .kp-tag'); if (tag) tag.textContent = two ? 'Front' : 'Photo page';
+    refresh();
+  }
+
+  function init() {
+    if (!$('docSlots')) return;
+    SLOTS.forEach(ensureUi);
+    // note under the slots
+    if (!$('kpNeed')) { var n = document.createElement('div'); n.id = 'kpNeed'; n.className = 'kp-need'; var nx = $('verifyNext1'); if (nx) nx.parentNode.insertBefore(n, nx); }
+    applyType();
+  }
+
+  // Take over the file inputs before the older handlers run (they hid the zone and never showed the photo)
+  document.addEventListener('change', function (e) {
+    var id = e.target && e.target.id, s = SLOTS.filter(function (x) { return x.input === id; })[0];
+    if (!s) return;
+    e.stopImmediatePropagation();
+    var f = e.target.files && e.target.files[0];
+    if (f) accept(s, f); else clear(s);
+  }, true);
+  /* ---------- step navigation (self-contained, does not depend on older onclick bindings) ---------- */
+  function goStep(n) {
+    try { if (typeof window.showVerifyStep === 'function') window.showVerifyStep(n); else throw 0; }
+    catch (e) {
+      var st = document.querySelectorAll('#verifyScreen .verify-step');
+      for (var i = 0; i < st.length; i++) st[i].classList.remove('on');
+      var t = document.getElementById('verifyStep' + n); if (t) t.classList.add('on');
+    }
+    var sc = document.getElementById('verifyScreen'); if (sc) { try { sc.scrollTo(0, 0); } catch (e2) { } }
+    try { window.scrollTo(0, 0); } catch (e3) { }
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('#verifyNext1,#verifyNext2,#verifyBack2,#verifyBack3') : null;
+    if (!t && typeof e.clientX === 'number' && e.clientX + e.clientY > 0 && document.getElementById('verifyScreen') && document.getElementById('verifyScreen').classList.contains('on')) {
+      // something invisible sits on top of a nav button: route the click by position
+      var ids = ['verifyNext1', 'verifyNext2', 'verifyBack2', 'verifyBack3'];
+      for (var k = 0; k < ids.length; k++) {
+        var bt = document.getElementById(ids[k]); if (!bt || bt.disabled || !bt.offsetParent) continue;
+        var r = bt.getBoundingClientRect();
+        if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) { t = bt; break; }
+      }
+    }
+    if (!t) return;
+    var id = t.id;
+    if (id === 'verifyNext1') {
+      e.preventDefault(); e.stopImmediatePropagation();
+      var d = docs();
+      if (!d.ok) { toast(!d.front ? (d.sides === 1 ? 'Upload the photo page to continue' : 'Upload the front side to continue') : 'Now upload the back side', true); return; }
+      goStep(2);
+    } else if (id === 'verifyNext2') {
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (!docs().selfie) { toast('Upload your selfie to continue', true); return; }
+      goStep(3);
+    } else if (id === 'verifyBack2') { e.preventDefault(); e.stopImmediatePropagation(); goStep(1); }
+    else if (id === 'verifyBack3') { e.preventDefault(); e.stopImmediatePropagation(); goStep(2); }
+  }, true);
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#verifyScreen .vtype-btn'); if (b) setTimeout(applyType, 0);
+  }, true);
+
+
+  /* ============================================================
+     LIVE KYC STATUS — no more "Check status" clicking.
+     While the Pending / Rejected screen is open we poll the server;
+     the moment the admin decides, the client is moved on:
+       approved → celebration card → the right dashboard
+                  (Banking or Exchange, as chosen by the admin)
+       rejected → the "rejected" screen with the reason
+     ============================================================ */
+  var live = { busy: false, done: false, t: 0 };
+  function vis(id) { var e = $(id); return !!e && (e.classList.contains('on') || e.style.display === 'flex') && e.style.display !== 'none'; }
+  function waiting() { return (vis('pendingScreen') || vis('rejectedScreen')) && localStorage.getItem('user_role') !== 'admin' && !window.adminViewingEmail; }
+  function api(action) {
+    var base = window.WORKER_URL || window.WORKER_LOGIN_URL, tk = typeof window.getSessionToken === 'function' ? window.getSessionToken() : localStorage.getItem('session_token');
+    if (!base || !tk) return Promise.resolve(null);
+    return fetch(base + '?action=' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: tk }) }).then(function (r) { return r.json(); }).catch(function () { return null; });
+  }
+  function celebrate(type, done) {
+    var old = $('kpCele'); if (old) old.remove();
+    var bank = type !== 'exchange', o = document.createElement('div'); o.id = 'kpCele'; o.className = 'kp-cele';
+    o.innerHTML = '<div class="kp-cele-box"><div class="kp-ring"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M14 27l8 8 16-17"/></svg></div>' +
+      '<div class="kf-badge"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Verified</div><h2>You are verified!</h2><p>' + (bank ? 'Your <b>Banking</b> account is ready: card, IBAN and crypto in one place.' : 'Your <b>Exchange</b> account is ready: deposit and trade crypto instantly.') + '</p>' +
+      '<ul class="kf-list">' + ['Identity confirmed', 'Documents approved', 'Account activated'].map(function (t, i) { var K = window.NCKF; return '<li style="animation-delay:' + (0.5 + i * 0.25) + 's"><span class="kf-dot">' + (K ? K.ic(K.CHK, 14) : '\u2713') + '</span><span>' + (K ? K.T(t) : t) + '</span></li>'; }).join('') + '</ul>' + '<button type="button" class="btn b1" id="kpCeleGo">' + (bank ? 'Open my account' : 'Start trading') + '</button></div>';
+    for (var i = 0; i < 26; i++) { var c = document.createElement('i'); c.style.cssText = 'left:' + (Math.random() * 100) + '%;background:' + ['#7df3c8', '#9b8cff', '#47dcff', '#fbbf24', '#f472b6'][i % 5] + ';animation-delay:' + (Math.random() * .6) + 's;animation-duration:' + (1.6 + Math.random() * 1.4) + 's'; o.appendChild(c); }
+    document.body.appendChild(o);
+    var go = function () { if (!o.parentNode) return; o.classList.add('out'); setTimeout(function () { o.remove(); }, 350); done(); };
+    $('kpCeleGo').onclick = go; setTimeout(go, 6000);
+    try { if (typeof window.playChime === 'function') window.playChime(); } catch (e) { }
+  }
+  function openApp(type) {
+    var fin = function () {
+      ['pendingScreen', 'rejectedScreen', 'verifyScreen'].forEach(function (id) { var e = $(id); if (e) { e.classList.remove('on'); e.style.cssText = 'display:none'; } });
+      var side = $('sideBar'), main = $('mainApp'); if (side) side.style.display = 'flex'; if (main) main.style.display = 'flex';
+      if (window.st) { window.st.verification = Object.assign({}, window.st.verification || {}, { status: 'approved' }); window.st.user = window.st.user || {}; window.st.user.verified = true; if (type) window.st.user.accountType = type; }
+      window._lastAppliedAccountType = null; if (document.body) document.body.dataset.acctApplied = '0';
+      try { if (typeof window.render === 'function') window.render(); } catch (e) { }
+      try { if (typeof window.applyAccountType === 'function') window.applyAccountType(); } catch (e) { }
+      var nav = document.querySelector('[data-p="dash"]'); try { if (nav) nav.click(); } catch (e) { }
+      live.done = false;
+    };
+    if (typeof window.loadFromServer === 'function') { var called = false; var once = function () { if (called) return; called = true; fin(); }; try { window.loadFromServer(once); } catch (e) { once(); } setTimeout(once, 4000); } else fin();
+  }
+  function poll() {
+    if (live.busy || live.done || !waiting()) return;
+    live.busy = true;
+    api('getUserState').then(function (d) {
+      live.busy = false; if (!d || d.error) return;
+      var v = d.verification || null; if (!v) return;
+      if (v.status === 'approved') {
+        live.done = true;
+        var type = v.accountType || (d.user && d.user.accountType) || (window.st && window.st.user && window.st.user.accountType) || 'banking';
+        try { var em = localStorage.getItem('user_email'); if (em) localStorage.setItem('nc_kyc_approved_' + em, '1'); } catch (e) { }
+        celebrate(type, function () { openApp(type); });
+      } else if (v.status === 'rejected' && vis('pendingScreen')) {
+        live.done = true; setTimeout(function () { live.done = false; }, 3000);
+        if (typeof window.toast === 'function') window.toast('Verification was not approved', true);
+        if (typeof window.showRejectedScreen === 'function') window.showRejectedScreen(v.reason);
+      }
+    }).catch(function () { live.busy = false; });
+  }
+  setInterval(poll, 4000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
+  window.addEventListener('online', poll); window.addEventListener('focus', poll);
+  // make the old button instant too
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#btnCheckKycStatus')) setTimeout(poll, 50); }, true);
+
+  window.NCVerify = { getDocs: docs, reset: function () { SLOTS.forEach(clear); applyType(); } };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  setInterval(function () { init(); }, 1500);   // the screen may be re-rendered; init is idempotent
+})();
