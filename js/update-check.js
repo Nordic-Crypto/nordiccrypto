@@ -16,7 +16,8 @@
     if (shown || document.hidden) return;
     fetch(location.pathname + '?_=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
       if (!t) return; var d = new DOMParser().parseFromString(t, 'text/html'), s = sig(d);
-      if (mine === null) { mine = sig(document); }
+      /* baseline = the server's own page the first time we look (scripts added at run time by other modules must not count as a new version) */
+      if (mine === null) { mine = s; return; }
       if (s && mine && s !== mine && Date.now() - dismissed > 600000) show();
     }).catch(function () { });
   }
@@ -36,10 +37,10 @@
     if (shown) return; shown = true; css(); var t = L[lang()];
     var d = document.createElement('div'); d.id = 'ncUpd'; d.setAttribute('role', 'status');
     d.innerHTML = '<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></span><span>' + t[0] + '</span><button class="go" type="button">' + t[1] + '</button><button class="no" type="button" aria-label="' + t[2] + '">✕</button>';
-    d.querySelector('.go').onclick = function () { this.disabled = true; fetch(location.pathname, { cache: 'reload' }).catch(function () { }).then(function () { location.reload(); }); };
+    d.querySelector('.go').onclick = function () { this.disabled = true; try { sessionStorage.setItem('nc_upd_done', '1'); } catch (e) {} fetch(location.pathname, { cache: 'reload' }).catch(function () { }).then(function () { location.reload(); }); };
     d.querySelector('.no').onclick = function () { dismissed = Date.now(); shown = false; d.classList.remove('on'); setTimeout(function () { d.remove(); }, 500); };
     document.body.appendChild(d); requestAnimationFrame(function () { requestAnimationFrame(function () { d.classList.add('on'); }); });
   }
-  function start() { mine = sig(document); setTimeout(check, 4000); setInterval(check, 120000); document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); }); }
+  function start() { setTimeout(check, 4000); setInterval(check, 120000); document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
