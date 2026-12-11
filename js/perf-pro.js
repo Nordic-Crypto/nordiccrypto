@@ -93,3 +93,37 @@
 
   window.NCPerf = { fast: fast, fastStop: fastStop, lite: function (on) { setLite(!!on, true); try { localStorage.removeItem('nc_lite_auto'); } catch (e) {} }, auto: function () { try { localStorage.removeItem('nc_lite'); localStorage.removeItem('nc_lite_auto'); } catch (e) {} } };
 })();
+
+/* PERF PRO · network layer — fewer, smarter requests (no change to what the old code sees)
+   1) Admin-only calls are not sent for ordinary clients (they were only refused by the server).
+   2) The same request made twice at once is sent once; both callers get their own copy of the answer.
+   3) Public data (prices, rates, maintenance, holiday) is reused for a few seconds. */
+(function () {
+  'use strict';
+  if (window.__ncNet) return; window.__ncNet = 1;
+  var _f = window.fetch; if (typeof _f !== 'function') return;
+  var ADMIN = /^(listUsers|listVerifications|getStats|listPendingDeposits|getUsersBatch|adminOverview|listDeletedUsers|crmClients|listTasks|adminTeamList|adminTeamActivity|adminAuditLog|adminMyActivity)$/;
+  var SHARE = /^(multiPrices|prices|rates|cg|wallets|ncState|getUserState|holidayConfig|getMaintenanceStatus|getRewards|noticeMine|newsFeed|myAccess|getAvatar|ssCaps)$/;
+  var TTL = { multiPrices: 4000, prices: 4000, rates: 8000, cg: 4000, holidayConfig: 15000, getMaintenanceStatus: 8000 };
+  var live = {}, memo = {};
+  function isAdm() { try { return localStorage.getItem('user_role') === 'admin'; } catch (e) { return false; } }
+  window.fetch = function (u, o) {
+    try {
+      var url = typeof u === 'string' ? u : (u && u.url) || '';
+      if (url.indexOf('workers.dev') < 0) return _f.apply(this, arguments);
+      var m = /[?&]action=([A-Za-z_]+)/.exec(url); if (!m) return _f.apply(this, arguments);
+      var a = m[1];
+      if (ADMIN.test(a) && !isAdm()) return Promise.resolve(new Response(JSON.stringify({ ok: false, error: 'Admin access required' }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+      if (!SHARE.test(a)) return _f.apply(this, arguments);
+      var body = o && typeof o.body === 'string' ? o.body : (o && o.body ? null : '');
+      if (body === null) return _f.apply(this, arguments);
+      var key = (o && o.method || 'GET') + ' ' + url + ' ' + body, now = Date.now(), hit = memo[key];
+      if (hit && now - hit.t < (TTL[a] || 0)) return hit.p.then(function (r) { return r.clone(); });
+      if (live[key]) return live[key].then(function (r) { return r.clone(); });
+      var p = _f.apply(this, arguments);
+      live[key] = p; var done = function () { if (live[key] === p) delete live[key]; };
+      p.then(function (r) { done(); if (TTL[a] && r && r.ok) memo[key] = { t: Date.now(), p: Promise.resolve(r.clone()) }; }, done);
+      return p.then(function (r) { return r.clone(); });
+    } catch (e) { return _f.apply(this, arguments); }
+  };
+})();
