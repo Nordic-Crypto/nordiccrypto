@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07080c">
+<meta name="robots" content="noindex">
+<title>System status · NordicCrypto</title>
+<link rel="icon" href="logo-32.png">
+<style>
+:root{--bg:#070b12;--card:rgba(255,255,255,.05);--line:rgba(255,255,255,.1);--fg:#e8eef7;--mu:#8e98ad;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--ac:#62e8c2}
+html[data-theme="light"]{--bg:#f4f7f6;--card:#fff;--line:rgba(15,23,42,.1);--fg:#0c111b;--mu:#5b6678;--ok:#059669;--warn:#b45309;--bad:#dc2626;--ac:#0a7a56}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{min-height:100vh;padding:calc(20px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));background:radial-gradient(800px 420px at 15% -10%,rgba(98,232,194,.1),transparent 60%),var(--bg)}
+.w{max-width:720px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.lg{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#62e8c2,#4de1ff);color:#06231b;font-weight:900;font-size:20px;flex:none}
+.top h1{margin:0;font-size:1.15rem}.top small{display:block;color:var(--mu);font-size:.8rem;margin-top:2px}
+.sp{flex:1}.tg{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:18px;cursor:pointer}
+.hero{border-radius:22px;padding:22px 20px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.hero .d{width:18px;height:18px;border-radius:50%;flex:none;background:var(--mu);box-shadow:0 0 0 6px rgba(142,152,173,.15)}
+.hero.ok .d{background:var(--ok);box-shadow:0 0 0 6px rgba(52,211,153,.18);animation:pu 2.4s ease-in-out infinite}.hero.warn .d{background:var(--warn);box-shadow:0 0 0 6px rgba(251,191,36,.18)}.hero.bad .d{background:var(--bad);box-shadow:0 0 0 6px rgba(248,113,113,.18)}
+@keyframes pu{50%{box-shadow:0 0 0 11px rgba(52,211,153,.05)}}
+.hero h2{margin:0;font-size:1.3rem;letter-spacing:-.01em}.hero p{margin:4px 0 0;color:var(--mu);font-size:.88rem}
+.note{border-radius:16px;padding:14px 16px;border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.1);margin-bottom:18px;font-size:.92rem;line-height:1.45}.note b{display:block;margin-bottom:3px}
+.list{border-radius:20px;border:1px solid var(--line);background:var(--card);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:15px 16px;border-top:1px solid var(--line)}.row:first-child{border-top:0}
+.row .n{flex:1;min-width:0}.row .n b{display:block;font-size:.95rem}.row .n span{display:block;color:var(--mu);font-size:.78rem;margin-top:2px}
+.bars{display:flex;gap:2px;align-items:flex-end;height:22px;flex:none}.bars i{width:4px;border-radius:2px;background:var(--ok);height:100%}.bars i.w{background:var(--warn)}.bars i.b{background:var(--bad)}.bars i.e{background:var(--line)}
+.st{flex:none;min-width:84px;text-align:right;font-size:.82rem;font-weight:700}.st.ok{color:var(--ok)}.st.warn{color:var(--warn)}.st.bad{color:var(--bad)}.st.ld{color:var(--mu)}
+.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px;color:var(--mu);font-size:.8rem}
+.foot a{color:var(--ac);text-decoration:none;font-weight:600}
+@media(max-width:480px){.bars{display:none}.st{min-width:70px}}
+@media(prefers-reduced-motion:reduce){.hero.ok .d{animation:none}}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="top"><div class="lg">N</div><div><h1>NordicCrypto status</h1><small id="up">Checking…</small></div><div class="sp"></div><button class="tg" id="tg" type="button" aria-label="Switch theme"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 010 18z" fill="currentColor"/></svg></button></div>
+  <div id="hero" class="hero"><div class="d"></div><div><h2 id="ht">Checking our systems…</h2><p id="hp">This takes a few seconds.</p></div></div>
+  <div id="note" class="note" hidden></div>
+  <div class="list" id="list"></div>
+  <div class="foot"><span id="auto">Updates every 30 seconds</span><span><a href="/app">Open the app</a> · <a href="/">Home</a></span></div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var API = 'https://nordic-deposit-checker.otis-790.workers.dev/';
+  var HK = 'nc_status_hist', MAXH = 30;
+  var root = document.documentElement;
+  try { var th = localStorage.getItem('nc_theme') || localStorage.getItem('theme'); if (th === 'light' || th === 'dark') root.setAttribute('data-theme', th); else if (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) root.setAttribute('data-theme', 'light'); } catch (e) {}
+  document.getElementById('tg').onclick = function () { var n = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light'; root.setAttribute('data-theme', n); try { localStorage.setItem('nc_theme', n); } catch (e) {} };
+  function el(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function timed(url, opt, ms) {
+    var t0 = performance.now(), ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function () { try { ctl && ctl.abort(); } catch (e) {} }, ms || 8000);
+    opt = Object.assign({ cache: 'no-store' }, opt || {}); if (ctl) opt.signal = ctl.signal;
+    return fetch(url, opt).then(function (r) { return r.text().then(function (txt) { clearTimeout(to); var j = null; try { j = JSON.parse(txt); } catch (e) {} return { ok: r.ok, status: r.status, ms: Math.round(performance.now() - t0), json: j }; }); })
+      .catch(function () { clearTimeout(to); return { ok: false, status: 0, ms: Math.round(performance.now() - t0), json: null }; });
+  }
+  var COMP = [
+    { id: 'web', name: 'Website', desc: 'nordiccrypto.net', run: function () { return timed('/manifest.json?_=' + Date.now(), {}, 8000).then(function (r) { return { ok: r.ok, ms: r.ms }; }); } },
+    { id: 'api', name: 'Account services', desc: 'Sign-in, balances, transfers', run: function () { return timed(API + '?action=ping&_=' + Date.now(), {}, 8000).then(function (r) { return { ok: r.ok && r.json && r.json.ok !== false, ms: r.ms }; }); } },
+    { id: 'db', name: 'Secure data storage', desc: 'Accounts and records', run: function () { return timed(API + '?action=getMaintenanceStatus&_=' + Date.now(), {}, 8000).then(function (r) { return { ok: r.ok && r.json && r.json.ok === true, ms: r.ms, m: r.json && r.json.maintenance }; }); } },
+    { id: 'px', soft: true, name: 'Market prices', desc: 'Live crypto rates', run: function () { return timed(API + '?action=prices&_=' + Date.now(), {}, 9000).then(function (r) { return { ok: r.ok && r.json && r.json.ok !== false, ms: r.ms }; }); } }
+  ];
+  function hist() { try { return JSON.parse(localStorage.getItem(HK)) || {}; } catch (e) { return {}; } }
+  function save(h) { try { localStorage.setItem(HK, JSON.stringify(h)); } catch (e) {} }
+  function level(r, c) { if (!r.ok) return c && c.soft ? 'warn' : 'bad'; return r.ms > 2500 ? 'warn' : 'ok'; }
+  var H = hist();
+  function draw(res, maint) {
+    var html = '', worst = 'ok';
+    COMP.forEach(function (c) {
+      var r = res[c.id], lv = r ? level(r, c) : 'ld';
+      if (lv === 'bad') worst = 'bad'; else if (lv === 'warn' && worst !== 'bad') worst = 'warn';
+      var arr = (H[c.id] || []).slice(-MAXH), pad = MAXH - arr.length, bars = '';
+      for (var i = 0; i < pad; i++) bars += '<i class="e" style="height:35%"></i>';
+      arr.forEach(function (v) { bars += '<i class="' + (v === 2 ? 'b' : v === 1 ? 'w' : '') + '"></i>'; });
+      var label = lv === 'ok' ? 'Operational' : lv === 'warn' ? (r && !r.ok ? 'Degraded' : 'Slow') : lv === 'bad' ? 'Unavailable' : 'Checking…';
+      html += '<div class="row"><div class="n"><b>' + esc(c.name) + '</b><span>' + esc(c.desc) + (r && r.ms ? ' · ' + r.ms + ' ms' : '') + '</span></div><div class="bars" title="Last checks on this device">' + bars + '</div><div class="st ' + lv + '">' + label + '</div></div>';
+    });
+    el('list').innerHTML = html;
+    var hero = el('hero'), m = maint && maint.active;
+    if (m) worst = 'warn';
+    hero.className = 'hero ' + worst;
+    el('ht').textContent = m ? 'Scheduled maintenance' : worst === 'ok' ? 'All systems operational' : worst === 'warn' ? 'Some systems are degraded' : 'We are having a problem';
+    el('hp').textContent = m ? 'Some features may be unavailable for a short time.' : worst === 'ok' ? 'Everything is working normally.' : worst === 'warn' ? 'Core services work. Some parts may be slower or limited.' : 'Our team has been notified and is working on it. Your money is safe.';
+    var n = el('note');
+    if (m) { n.hidden = false; var t = (maint.title || maint.message || maint.text || '').toString().slice(0, 300); n.innerHTML = '<b>' + esc(maint.title && maint.message ? maint.title : 'Maintenance in progress') + '</b>' + esc(maint.message || t || 'We are improving the service and will be back shortly.') + (maint.until ? '<br><small>Expected until ' + esc(new Date(maint.until).toLocaleString()) + '</small>' : ''); } else n.hidden = true;
+    el('up').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+  var busy = false;
+  function check() {
+    if (busy) return; busy = true;
+    var res = {}; draw(res, null);
+    Promise.all(COMP.map(function (c) { return c.run().then(function (r) { res[c.id] = r; (H[c.id] = H[c.id] || []).push(r.ok ? (r.ms > 2500 ? 1 : 0) : (c.soft ? 1 : 2)); H[c.id] = H[c.id].slice(-MAXH); }); })).then(function () {
+      save(H); busy = false; draw(res, res.db && res.db.m);
+    });
+  }
+  draw({}, null); check(); setInterval(check, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+})();
+</script>
+</body>
+</html>
