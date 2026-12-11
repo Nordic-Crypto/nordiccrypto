@@ -236,7 +236,7 @@
     var req = fetch(WORKER + '?action=withdraw', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(asset ? { token: token, amount: usd, method: 'crypto', source: asset, assetAmount: coinAmt, details: details } : { token: token, amount: usd, method: 'crypto', details: details }) })
       .then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: 'Connection error. Please try again.' }; });
 
-    Promise.all([req, sleep(1300).then(function () { setStep(0, 'done'); setStep(1, 'act'); return sleep(1200); }).then(function () { setStep(1, 'done'); setStep(2, 'act'); return sleep(1100); })])
+    Promise.all([req, sleep(450).then(function () { setStep(0, 'done'); setStep(1, 'act'); return sleep(400); }).then(function () { setStep(1, 'done'); setStep(2, 'act'); return sleep(350); })])
       .then(function (res) {
         var d = res[0];
         if (!d || !d.ok) {
@@ -247,7 +247,7 @@
         var s = S(); if (!s.withdrawals) s.withdrawals = [];
         if (d.withdrawal && !s.withdrawals.some(function (w) { return w.id === d.withdrawal.id; })) s.withdrawals.unshift(d.withdrawal);
         try { if (typeof window.closeWithdraw === 'function') window.closeWithdraw(); if (typeof window.render === 'function') window.render(); } catch (e) {}
-        return sleep(450).then(function () {
+        return sleep(200).then(function () {
           overlay('<div class="ncw-ok"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div><h3>Request submitted</h3><p>Your withdrawal is under review. We will notify you once it is sent.</p>' +
             '<div class="ncw-sum"><div><span>Debited</span><b>' + (asset ? nf(coinAmt, dp(c)) + ' ' + esc(c) + ' (≈ $' + nf(usd, 2) + ')' : '$' + nf(usd, 2) + (cur === 'FIAT' && fiatCode !== 'USD' ? ' (' + nf(v, 2) + ' ' + esc(fiatCode) + ')' : '')) + '</b></div><div><span>You receive</span><b>' + (asset ? '' : '≈ ') + nf(coinAmt, dp(c)) + ' ' + esc(c) + '</b></div>' +
             '<div><span>Network</span><b>' + esc(NETN[net] || net) + '</b></div><div><span>To</span><b>' + esc(short(addr)) + '</b></div><div><span>Status</span><b style="color:#fbbf24">Under review</b></div></div>' +
