@@ -13,6 +13,8 @@
     news: ['News', 'Nyheder', 'Uutiset', 'Noticias', 'Nyheter', 'Nyheter', 'Actualités', 'Nachrichten'],
     explorer: ['Scanner', 'Scanner', 'Skanneri', 'Escáner', 'Skanner', 'Skanner', 'Scanner', 'Scanner'],
     accounts: ['My accounts', 'Mine konti', 'Tilini', 'Mis cuentas', 'Mine kontoer', 'Mina konton', 'Mes comptes', 'Meine Konten'],
+    plans: ['Plans', 'Abonnementer', 'Tilaukset', 'Planes', 'Abonnement', 'Abonnemang', 'Formules', 'Tarife'],
+    abook: ['Address book', 'Adressebog', 'Osoitekirja', 'Libreta de direcciones', 'Adressebok', 'Adressbok', 'Carnet d\'adresses', 'Adressbuch'],
     explore: ['Explore', 'Udforsk', 'Tutustu', 'Explorar', 'Utforsk', 'Utforska', 'Explorer', 'Entdecken'],
     settings: ['Settings', 'Indstillinger', 'Asetukset', 'Ajustes', 'Innstillinger', 'Inställningar', 'Paramètres', 'Einstellungen'],
     support: ['Support', 'Support', 'Tuki', 'Soporte', 'Støtte', 'Support', 'Assistance', 'Support'],
@@ -60,6 +62,8 @@
       ['news', by('li[data-p="news"]')],
       ['accounts', by('#acxMi')],
       ['order', by('li[data-p="order"]')],
+      ['plans', by('#navPlans')],
+      ['abook', by('#navAbook')],
       ['explore', by('li[data-p="explore"]')],
       ['settings', [].filter.call(side.querySelectorAll('li.mi'), function (x) { return x.getAttribute('title') === 'Settings'; })[0]],
       ['support', [].filter.call(side.querySelectorAll('li.mi'), function (x) { return x.getAttribute('title') === 'Support'; })[0]]
