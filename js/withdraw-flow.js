@@ -208,6 +208,9 @@
   // ============================================================
   // 🏦 IBAN FLOW
   // ============================================================
+  var WD_SPEED = 0.3;                                                   // the “processing” steps are a short visual, not a real wait
+  function T(ms) { return Math.round(ms * WD_SPEED); }
+  function wdAfter(fn) { var pd = window.__wdPending; window.__wdPending = null; if (!pd) return fn(); pd.then(function (res) { if (res && res.ok) fn(); }); }
   function processIban(amount, details) {
     var processing = document.querySelector('.wd-processing');
     if (!processing) return;
@@ -251,7 +254,7 @@
         activateStep(stepsEl, i, false);
         if (i > 0) activateStep(stepsEl, i - 1, true);
       }, totalMs);
-      totalMs += s.duration;
+      totalMs += T(s.duration);
     });
 
     setTimeout(function () {
@@ -262,11 +265,11 @@
           '<div class="wd-live-row"><span class="wd-live-label">Method</span><span class="wd-live-value">Bank Transfer (SEPA)</span></div>' +
           '<div class="wd-live-row"><span class="wd-live-label">Reference</span><span class="wd-live-value muted">Generated on send</span></div>';
       }
-    }, 1500);
+    }, T(1500));
 
     setTimeout(function () {
       activateStep(stepsEl, steps.length - 1, true);
-      setTimeout(function () { showIbanSuccess(amount, details); }, 400);
+      setTimeout(function () { wdAfter(function () { showIbanSuccess(amount, details); }); }, T(400));
     }, totalMs);
   }
 
@@ -340,7 +343,7 @@
         activateStep(stepsEl, i, false);
         if (i > 0) activateStep(stepsEl, i - 1, true);
       }, totalMs);
-      totalMs += s.duration;
+      totalMs += T(s.duration);
     });
 
     setTimeout(function () {
@@ -350,11 +353,11 @@
           '<div class="wd-live-row"><span class="wd-live-label">Amount</span><span class="wd-live-value">' + fmtMoney(amount) + '</span></div>' +
           '<div class="wd-live-row"><span class="wd-live-label">Card</span><span class="wd-live-value">•••• ' + esc(last4) + '</span></div>';
       }
-    }, 1500);
+    }, T(1500));
 
     setTimeout(function () {
       activateStep(stepsEl, steps.length - 1, true);
-      setTimeout(function () { showCardSuccess(amount, details, last4); }, 400);
+      setTimeout(function () { wdAfter(function () { showCardSuccess(amount, details, last4); }); }, T(400));
     }, totalMs);
   }
 
@@ -425,7 +428,7 @@
         var viz = $('wdNetworkViz');
         if (viz) viz.innerHTML = getNetworkSVG(i);
       }, totalMs);
-      totalMs += s.duration;
+      totalMs += T(s.duration);
     });
 
     // Live data with hash
@@ -465,15 +468,15 @@
               confEl.textContent = conf + ' / 3';
             }
           }
-        }, 1200);
+        }, T(1200));
       }
-    }, 1500);
+    }, T(1500));
 
     setTimeout(function () {
       activateStep(stepsEl, steps.length - 1, true);
       var viz = $('wdNetworkViz');
       if (viz) viz.innerHTML = getNetworkSVG(3);
-      setTimeout(function () { showCryptoSuccess(amount, details, coin, network, txHash); }, 600);
+      setTimeout(function () { wdAfter(function () { showCryptoSuccess(amount, details, coin, network, txHash); }); }, T(600));
     }, totalMs);
   }
 
@@ -610,18 +613,16 @@ if (amount > __balance) {
     }
 
     var base = window.WORKER_URL || window.WORKER_LOGIN_URL;
-    fetch(base + '?action=withdraw', {
+    /* The animation starts at once and the server answers while it plays; the success screen waits for the answer.
+       If the server refuses, we go back to the form with the reason. */
+    var pending = fetch(base + '?action=withdraw', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ token: token, amount: amount, method: method, details: details })
     })
       .then(function (r) { return r.json(); })
       .then(function (data) {
-        _wdBusy = false;
-        if (submitBtn) submitBtn.disabled = false;
-        if (!data || !data.ok) {
-          return showErr((data && data.error) || 'Withdrawal failed. Please try again.');
-        }
+        if (!data || !data.ok) return { ok: false, msg: (data && data.error) || 'Withdrawal failed. Please try again.' };
         var wd = data.withdrawal;
         if (!window.st) window.st = { withdrawals: [], txs: [], usd: 0 };
         if (!window.st.withdrawals) window.st.withdrawals = [];
@@ -629,17 +630,19 @@ if (amount > __balance) {
           window.st.withdrawals.unshift(wd);
         }
         if (typeof window.render === 'function') window.render();
-
-        // 🎯 Show method-specific flow (animation only after the server accepted it)
-        if (method === 'iban')         processIban(amount, details);
-        else if (method === 'card')    processCard(amount, details);
-        else if (method === 'crypto')  processCrypto(amount, details);
+        return { ok: true };
       })
-      .catch(function () {
-        _wdBusy = false;
-        if (submitBtn) submitBtn.disabled = false;
-        showErr('Connection error. Please try again.');
-      });
+      .catch(function () { return { ok: false, msg: 'Connection error. Please try again.' }; });
+    window.__wdPending = pending.then(function (res) {
+      _wdBusy = false;
+      if (submitBtn) submitBtn.disabled = false;
+      if (!res.ok) { try { showStage('form'); } catch (e) { } showErr(res.msg); }
+      return res;
+    });
+
+    if (method === 'iban')         processIban(amount, details);
+    else if (method === 'card')    processCard(amount, details);
+    else if (method === 'crypto')  processCrypto(amount, details);
   };
 
   // ============================================================
