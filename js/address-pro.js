@@ -21,8 +21,8 @@
   function info() { var s = S(); return (s.verification && s.verification.personalInfo) || {}; }
   function tok() { return typeof window.getSessionToken === 'function' ? window.getSessionToken() : localStorage.getItem('session_token'); }
   function say(m, w) { try { if (typeof window.toast === 'function') window.toast(T(m), w); } catch (e) { } }
-  var NAMES = ['Belgium', 'Denmark', 'Finland', 'France', 'Germany', 'Netherlands', 'Norway', 'Spain', 'Sweden', 'United Kingdom', 'Canada', 'Australia', 'Italy', 'Ireland', 'Austria', 'Switzerland', 'Poland', 'Portugal', 'Estonia', 'Latvia', 'Lithuania', 'Luxembourg'];
-  var BY = { BE: 'Belgium', DK: 'Denmark', FI: 'Finland', FR: 'France', DE: 'Germany', NL: 'Netherlands', NO: 'Norway', ES: 'Spain', SE: 'Sweden', GB: 'United Kingdom', CA: 'Canada', AU: 'Australia' };
+  var NAMES = ['Belgium', 'Denmark', 'Finland', 'France', 'Germany', 'Netherlands', 'Norway', 'Spain', 'Sweden', 'United Kingdom', 'Canada', 'Australia', 'Italy', 'Ireland', 'Austria', 'Switzerland', 'Poland', 'Portugal', 'Estonia', 'Latvia', 'Lithuania', 'Luxembourg', 'Romania'];
+  var BY = { BE: 'Belgium', DK: 'Denmark', FI: 'Finland', FR: 'France', DE: 'Germany', NL: 'Netherlands', RO: 'Romania', NO: 'Norway', ES: 'Spain', SE: 'Sweden', GB: 'United Kingdom', CA: 'Canada', AU: 'Australia' };
   function css() {
     if (document.getElementById('ncAdrCss')) return; var s = document.createElement('style'); s.id = 'ncAdrCss';
     s.textContent = '#ncAdr{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,8,15,.7);backdrop-filter:blur(8px);font-family:Inter,system-ui,sans-serif}' +
