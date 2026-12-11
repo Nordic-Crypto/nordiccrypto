@@ -1,0 +1,78 @@
+/* NordicCrypto walletcheck-pro.js v1 — "Check wallet" (AML-lite) button on crypto withdrawals in the admin panel */
+(function () {
+  'use strict';
+  var W = function () { try { return window.WORKER_URL || (typeof WORKER_URL !== 'undefined' ? WORKER_URL : ''); } catch (e) { return ''; } };
+  var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var css = '.wc-btn{margin:10px 0 0;min-height:40px;padding:0 16px;border-radius:12px;border:1px solid rgba(56,189,248,.45);background:rgba(56,189,248,.12);color:#38bdf8;font:700 13px inherit;cursor:pointer}.wc-btn:disabled{opacity:.6;cursor:default}' +
+    '.wc-box{margin:10px 0 0;padding:14px;border-radius:14px;border:1px solid rgba(148,163,184,.3);background:rgba(148,163,184,.08);font-size:13px;line-height:1.5;text-align:left}' +
+    '.wc-v{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;margin-bottom:8px}.wc-v i{width:12px;height:12px;border-radius:50%;display:inline-block}' +
+    '.wc-low .wc-v i{background:#34d399}.wc-medium .wc-v i{background:#fbbf24}.wc-high .wc-v i,.wc-blocked .wc-v i{background:#f87171}' +
+    '.wc-box.wc-low{border-color:rgba(52,211,153,.5)}.wc-box.wc-medium{border-color:rgba(251,191,36,.55)}.wc-box.wc-high,.wc-box.wc-blocked{border-color:rgba(248,113,113,.65);background:rgba(248,113,113,.08)}' +
+    '.wc-f{display:flex;gap:8px;margin:5px 0}.wc-f b{flex:none;width:18px}.wc-meta{margin-top:8px;padding-top:8px;border-top:1px solid rgba(148,163,184,.25);opacity:.85;word-break:break-word}' +
+    '.wc-meta div{margin:3px 0}.wc-note{margin-top:8px;font-size:11px;opacity:.65}.wc-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}' +
+    '.wc-act button,.wc-act a{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid rgba(148,163,184,.4);background:transparent;color:inherit;font:600 12px inherit;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}.wc-act .wc-red{border-color:rgba(248,113,113,.6);color:#f87171}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  function api(action, body) {
+    body = body || {}; body.token = localStorage.getItem('session_token');
+    return fetch(W() + '?action=' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+  }
+  function rowVal(card, label) {
+    var rows = card.querySelectorAll('.awd-row'), i, sp;
+    for (i = 0; i < rows.length; i++) { sp = rows[i].children; if (sp.length > 1 && sp[0].textContent.trim() === label) return sp[1].textContent.trim().replace(/^—$/, ''); }
+    return '';
+  }
+  function ago(ts) { if (!ts) return ''; var d = Math.floor((Date.now() - ts) / 86400000); return new Date(ts).toISOString().slice(0, 10) + ' (' + (d < 1 ? 'today' : d < 60 ? d + ' days ago' : d < 700 ? Math.round(d / 30) + ' months ago' : (d / 365).toFixed(1) + ' years ago') + ')'; }
+  var VT = { low: 'Low risk', medium: 'Medium risk — review manually', high: 'High risk', blocked: 'BLOCKED — do not send' };
+  var IC = { ok: '✅', warn: '⚠️', bad: '⛔', info: 'ℹ️' };
+  function render(box, r, addr, net, mail) {
+    var o = r.onchain || {}, m = '';
+    if (o.source) {
+      m += '<div><b>Chain:</b> ' + esc(r.chain) + ' · data: ' + esc(o.source) + '</div>';
+      if (o.firstTs || o.createdTs) m += '<div><b>First activity:</b> ' + esc(ago(o.firstTs || o.createdTs)) + '</div>';
+      if (o.lastTs) m += '<div><b>Last activity:</b> ' + esc(ago(o.lastTs)) + '</div>';
+      if (o.txCount != null) m += '<div><b>Transactions:</b> ' + esc(o.txCount) + '</div>';
+      if (o.received != null) m += '<div><b>Total received:</b> ' + esc(o.received.toFixed(6)) + ' ' + esc(o.unit || '') + '</div>';
+      if (o.balance != null) m += '<div><b>Balance:</b> ' + esc(Number(o.balance).toFixed(6)) + ' ' + esc(o.unit || '') + (o.usdt != null ? ' · ' + esc(o.usdt.toFixed(2)) + ' USDT' : '') + '</div>';
+      if (o.firstFrom && o.firstFrom.length) m += '<div><b>First funds came from:</b> ' + o.firstFrom.map(function (x) { return '<span style="font-family:ui-monospace,Menlo,monospace;font-size:12px">' + esc(x) + '</span>'; }).join(', ') + '</div>';
+    } else m += '<div><b>Chain:</b> ' + esc(r.chain || 'unknown') + ' · no blockchain data</div>';
+    m += '<div><b>Sanctions (OFAC):</b> ' + (r.sanctions.checked ? (r.sanctions.hit ? 'MATCH' : 'no match (' + r.sanctions.listSize + ' addresses checked)') : 'not checked') + '</div>';
+    box.className = 'wc-box wc-' + r.verdict;
+    box.innerHTML = '<div class="wc-v"><i></i>' + esc(VT[r.verdict] || r.verdict) + ' <span style="opacity:.6;font-weight:600">· score ' + r.score + '/100</span></div>' +
+      (r.flags.length ? r.flags.map(function (f) { return '<div class="wc-f"><b>' + (IC[f.lvl] || '•') + '</b><span>' + esc(f.text) + '</span></div>'; }).join('') : '<div class="wc-f"><b>✅</b><span>No red flags found by the automatic checks.</span></div>') +
+      '<div class="wc-meta">' + m + '</div><div class="wc-note">' + esc(r.note) + (r.paid ? '' : ' Origin is limited to the first transactions; exchange/mixer labels need a paid AML provider.') + '</div>' +
+      '<div class="wc-act">' + (r.explorer ? '<a href="' + esc(r.explorer) + '" target="_blank" rel="noopener">Open in explorer ↗</a>' : '') +
+      '<button type="button" class="wc-red" data-bl="1">Add to blacklist</button></div>';
+    var b = box.querySelector('[data-bl]');
+    if (b) b.onclick = function () {
+      var note = prompt('Why is this address blocked? (visible to staff only)', ''); if (note === null) return;
+      b.disabled = true; api('wcBlockAdd', { address: addr, note: note }).then(function (x) { b.textContent = x && x.ok ? 'Blacklisted ✓' : 'Failed'; });
+    };
+  }
+  var C = {};
+  function enhance(card) {
+    if (card.__wc || !card.querySelector('.awd-details')) return;
+    var addr = rowVal(card, 'Address'); if (!addr) return; card.__wc = 1;
+    var net = rowVal(card, 'Network'), mail = (card.querySelector('.admin-client-email') || {}).textContent || '';
+    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'wc-btn'; btn.textContent = '🛡 Check wallet (AML)';
+    var box = document.createElement('div'); box.style.display = 'none';
+    btn.onclick = function () {
+      btn.disabled = true; btn.textContent = 'Checking…'; box.style.display = 'block'; box.className = 'wc-box'; box.textContent = 'Checking sanctions lists and the blockchain…';
+      api('walletCheck', { address: addr, network: net, userEmail: mail.trim() }).then(function (r) {
+        btn.disabled = false; btn.textContent = '🛡 Check again';
+        if (!r || !r.ok) { box.textContent = (r && r.error) || 'The check failed. Please try again.'; return; }
+        C[addr] = r; render(box, r, addr, net, mail);
+      }).catch(function () { btn.disabled = false; btn.textContent = '🛡 Check wallet (AML)'; box.textContent = 'No connection. Please try again.'; });
+    };
+    if (C[addr]) { box.style.display = 'block'; render(box, C[addr], addr, net, mail); btn.textContent = '🛡 Check again'; }
+    var d = card.querySelector('.awd-details'); d.parentNode.insertBefore(btn, d.nextSibling); btn.parentNode.insertBefore(box, btn.nextSibling);
+  }
+  function scan() { var l = document.getElementById('adminWithdrawalsList'); if (!l) return; l.querySelectorAll('.admin-client-card').forEach(enhance); }
+  var t; function later() { clearTimeout(t); t = setTimeout(scan, 150); }
+  function boot() {
+    var l = document.getElementById('adminWithdrawalsList');
+    if (!l) return setTimeout(boot, 1500);
+    new MutationObserver(later).observe(l, { childList: true, subtree: false }); scan();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
