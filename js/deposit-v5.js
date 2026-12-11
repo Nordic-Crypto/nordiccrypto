@@ -111,7 +111,7 @@
 
   /* ───────── data ───────── */
   function refCode() { var dr = S().user && S().user.depositRef; if (dr) return String(dr); var e = (localStorage.getItem('user_email') || '').toLowerCase(), h = 5381; for (var i = 0; i < e.length; i++) h = ((h << 5) + h + e.charCodeAt(i)) >>> 0; var A = '23456789ABCDEFGHJKMNPQRSTUVWXYZ', o = ''; for (var k = 0; k < 6; k++) { o += A[h % A.length]; h = Math.floor(h / A.length) + 7 * (k + 1); } return 'NC-' + o; }
-  var CN = { SE: 'Sweden', NO: 'Norway', DK: 'Denmark', FI: 'Finland', DE: 'Germany', FR: 'France', ES: 'Spain', IT: 'Italy', NL: 'Netherlands', BE: 'Belgium', GB: 'United Kingdom', US: 'United States', CA: 'Canada', AU: 'Australia', IE: 'Ireland', PL: 'Poland', LT: 'Lithuania', EE: 'Estonia', LV: 'Latvia' };
+  var CN = { SE: 'Sweden', NO: 'Norway', DK: 'Denmark', FI: 'Finland', DE: 'Germany', FR: 'France', ES: 'Spain', IT: 'Italy', NL: 'Netherlands', RO: 'Romania', BE: 'Belgium', GB: 'United Kingdom', US: 'United States', CA: 'Canada', AU: 'Australia', IE: 'Ireland', PL: 'Poland', LT: 'Lithuania', EE: 'Estonia', LV: 'Latvia' };
   function holderName() { var u = S().user || {}, c = S().card || {}; return u.name || localStorage.getItem('user_name') || c.name || c.holder || ''; }
   function groupIban(x) { return String(x || '').replace(/\s+/g, '').replace(/(.{4})/g, '$1 ').trim(); }
   function wallet(c, n) { try { return (typeof window.getDepositWallet === 'function' && window.getDepositWallet(c, n)) || ''; } catch (e) { return ''; } }
