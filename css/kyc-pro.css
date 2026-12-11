@@ -70,3 +70,30 @@
 .kp-cele>i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;opacity:.9;animation:kpFall linear infinite}
 @keyframes kpFall{to{transform:translateY(110vh) rotate(540deg)}}
 @media(prefers-reduced-motion:reduce){.kp-cele>i{display:none}}
+
+/* ===== Verified celebration v2: premium look, always visible even if animations are paused ===== */
+.kp-cele{background:radial-gradient(700px 480px at 50% 22%,rgba(98,232,194,.22),transparent 70%),radial-gradient(600px 420px at 85% 90%,rgba(139,123,255,.18),transparent 70%),rgba(5,8,15,.9)!important;backdrop-filter:blur(14px) saturate(1.2)!important}
+.kp-cele-box{width:100%;max-width:400px!important;padding:34px 26px 26px!important;border-radius:30px!important;border:0!important;background:linear-gradient(165deg,#161f30,#0b111c 70%)!important;box-shadow:0 40px 110px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.07),0 0 90px rgba(98,232,194,.14)!important;animation:kpPop .6s cubic-bezier(.2,1.2,.3,1) both!important;overflow:hidden}
+.kp-cele-box::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:linear-gradient(150deg,rgba(125,243,200,.8),rgba(139,123,255,.35) 45%,rgba(77,225,255,.5));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.kp-cele-box::after{content:"";position:absolute;left:50%;top:-90px;width:300px;height:220px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(98,232,194,.3),transparent);pointer-events:none}
+.kp-cele-box>*{position:relative;z-index:1}
+.kp-ring{width:96px!important;height:96px!important;position:relative;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(125,243,200,.22),rgba(125,243,200,.04) 70%)}
+.kp-ring::before,.kp-ring::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(125,243,200,.45);animation:kpPulse 2.4s ease-out infinite both}
+.kp-ring::after{animation-delay:1.2s}
+@keyframes kpPulse{from{transform:scale(1);opacity:.7}to{transform:scale(1.7);opacity:0}}
+.kp-ring svg{position:relative;z-index:1;padding:10px}
+.kp-ring circle{stroke-dashoffset:0!important;animation:kpDraw2 .8s .15s ease both!important}
+.kp-ring path{stroke-dashoffset:0!important;animation:kpDraw3 .45s .7s ease both!important}
+@keyframes kpDraw2{from{stroke-dashoffset:151}to{stroke-dashoffset:0}}
+@keyframes kpDraw3{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
+.kp-cele-box .kf-badge{margin-top:16px!important}
+.kp-cele-box h2{font-family:Sora,Inter,sans-serif;font-size:27px!important;font-weight:800;margin:12px 0 8px!important;background:linear-gradient(180deg,#fff,#bfeadb);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kp-cele-box p{margin:0 0 18px!important;font-size:14.5px!important}
+.kp-cele-box .kf-list{margin:0 0 22px!important;gap:7px!important}
+.kp-cele-box .kf-list li{opacity:1!important;transform:none!important;animation:kpRise .5s both!important;padding:10px 14px!important;border-radius:14px!important;background:linear-gradient(90deg,rgba(98,232,194,.12),rgba(98,232,194,.03))!important;border:1px solid rgba(98,232,194,.18)!important}
+@keyframes kpRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.kp-cele-box .btn.b1{height:52px!important;border-radius:16px!important;font-weight:800;font-size:15.5px!important;border:0!important;background:linear-gradient(135deg,#8af8da,#4fe0b4 55%,#2fc79c)!important;color:#05241b!important;box-shadow:0 14px 34px rgba(79,224,180,.35),inset 0 1px rgba(255,255,255,.6)!important;position:relative;overflow:hidden}
+.kp-cele-box .btn.b1::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation:kpShine 3s 1.2s ease-in-out infinite}
+@keyframes kpShine{to{left:120%}}
+@media(max-width:420px){.kp-cele-box{padding:28px 20px 22px!important}.kp-cele-box h2{font-size:24px!important}}
+@media(prefers-reduced-motion:reduce){.kp-ring::before,.kp-ring::after,.kp-cele-box .btn.b1::after{animation:none}}
