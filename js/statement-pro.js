@@ -146,7 +146,7 @@
     var email = localStorage.getItem('user_email') || u.email || '';
     var v = (s.verification && s.verification.personalInfo) || (u.verification && u.verification.personalInfo) || {};
     var cn = String(v.country || u.country || '').trim();
-    var NAMES = { BE: 'Belgium', DK: 'Denmark', FI: 'Finland', ES: 'Spain', NO: 'Norway', SE: 'Sweden', FR: 'France', DE: 'Germany', NL: 'Netherlands', GB: 'United Kingdom', CA: 'Canada', AU: 'Australia', IT: 'Italy', IE: 'Ireland', US: 'United States' };
+    var NAMES = { BE: 'Belgium', DK: 'Denmark', FI: 'Finland', ES: 'Spain', NO: 'Norway', SE: 'Sweden', FR: 'France', DE: 'Germany', NL: 'Netherlands', RO: 'Romania', GB: 'United Kingdom', CA: 'Canada', AU: 'Australia', IT: 'Italy', IE: 'Ireland', US: 'United States' };
     if (NAMES[cn.toUpperCase()]) cn = NAMES[cn.toUpperCase()];
     var parts = [v.street, [v.zip, v.city].filter(Boolean).join(' '), cn].map(function (x) { return String(x || '').trim(); }).filter(Boolean);
     var addr = FA || String(u.address || '').trim() || parts.join(', ');
