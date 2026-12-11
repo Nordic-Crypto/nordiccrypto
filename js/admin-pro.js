@@ -269,6 +269,7 @@
       '<div class="ap-card"><div class="ap-card-h"><div><h3>KYC funnel</h3><small>Verification status</small></div></div><div class="ap-donut">' + donut([{ v: kv.approved, c: '#10b981' }, { v: kv.pending, c: '#f59e0b' }, { v: kv.rejected, c: '#ef4444' }, { v: kv.none, c: '#475569' }]) +
       '<div class="ap-legend"><div><i style="background:#10b981"></i>Verified<b>' + kv.approved + '</b></div><div><i style="background:#f59e0b"></i>Pending<b>' + kv.pending + '</b></div><div><i style="background:#ef4444"></i>Rejected<b>' + kv.rejected + '</b></div><div><i style="background:#475569"></i>Not started<b>' + kv.none + '</b></div></div></div></div>' +
       credCard() +
+      errCard() +
       (function () {
         var totalW = us.reduce(function (a, u) { return a + (u.walletCount || 0); }, 0);
         var watch = Math.max(0, totalW - walletVerified);
@@ -301,6 +302,29 @@
     var txt = on ? 'active now' : a.lastSeen ? 'last action ' + new Date(a.lastSeen).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : 'no activity today';
     return '<i class="ap-dot ' + (on ? 'on' : '') + '" title="' + txt + '"></i>';
   }
+  /* ---------- client errors (owner only): browsers report their own JS errors ---------- */
+  function errLoad(force) {
+    if (S.errs === null && !force) return; if (S._errBusy) return; S._errBusy = true;
+    post('errorLog').then(function (r) { S._errBusy = false; if (r && r.ok) { S.errs = r; } else S.errs = null; if (S.errs !== null || force) renderDash(); }).catch(function () { S._errBusy = false; S.errs = null; });
+  }
+  function ago(ts) { var m = Math.max(0, Math.round((Date.now() - ts) / 60000)); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; }
+  function errCard() {
+    if (S.errs === undefined) { setTimeout(function () { errLoad(); }, 50); return ''; }
+    if (S.errs === null) return '';
+    var e = S.errs, items = (e.items || []).slice(0, 10), n = e.total24 || 0;
+    var rows = items.map(function (g) {
+      var pg = (g.pages && g.pages[0]) || '', fl = String(g.file || '').split('/').slice(-2).join('/');
+      return '<div class="ap-ag"><div class="ap-ag-h"><b style="font-weight:600;font-size:13px;word-break:break-word">' + esc(g.msg) + '</b><button type="button" class="ap-ag-b" data-errclr="' + esc(g.fp) + '">Dismiss</button></div>' +
+        '<div class="ap-mute" style="font-size:11.5px;margin-top:4px">' + (g.n24 || 0) + ' in 24 h · ' + g.count + ' total · ' + ago(g.last) + (fl ? ' · ' + esc(fl) + (g.line ? ':' + g.line : '') : '') + (pg ? ' · ' + esc(pg) : '') + ((g.users || []).length ? ' · ' + g.users.length + ' client' + (g.users.length > 1 ? 's' : '') + ' (' + esc(g.users[0]) + (g.users.length > 1 ? '…' : '') + ')' : '') + '</div></div>';
+    }).join('');
+    return '<div class="ap-card ap-fade ap-fold' + (foldGet('errs', 1) ? ' shut' : '') + '" data-fold="errs"><div class="ap-card-h"><div><h3>Client errors</h3><small>Problems that browsers of your clients ran into</small></div><span class="ap-pill ' + (n ? 'bad' : 'ok') + '">' + (n ? n + ' in 24 h' : 'all clear') + '</span></div>' +
+      (rows ? '<div class="ap-agl">' + rows + '</div><div style="padding:8px 16px 14px;display:flex;gap:10px"><button type="button" class="ap-ag-b" data-errrf="1">Refresh</button><button type="button" class="ap-ag-b" data-errclr="*">Dismiss all</button></div>' : '<div class="ap-mute" style="padding:18px 16px">No errors reported. If a client’s browser hits a script error, it will show up here.</div>') + '</div>';
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-errclr],[data-errrf]'); if (!b) return;
+    if (b.hasAttribute('data-errrf')) { S._errBusy = false; errLoad(true); return; }
+    var fp = b.getAttribute('data-errclr'); post('errorClear', fp === '*' ? {} : { fp: fp }).then(function (r) { if (r && r.ok) { S.errs = r; renderDash(); } });
+  });
   function credCard() {
     var all = staffCredits(), real = 0, demo = 0, per = {};
     function P(k, em) { return per[k] || (per[k] = { em: em, n: 0, r: 0, d: 0, rej: 0, apr: 0, last: 0 }); }
@@ -428,6 +452,7 @@
       '<div><span>Deposit address' + (addrs(u).length > 1 ? 'es' : '') + '</span><b class="ap-mono" style="font-size:12px;flex-direction:column;align-items:flex-end;gap:4px">' + (addrs(u).length ? addrs(u).map(function (x) { return '<span>' + (x[0] ? '<em style="font-style:normal;color:var(--ap-mute)">' + esc(x[0]) + '</em> ' : '') + esc(x[1].slice(0, 14)) + '…' + copyBtn(x[1]) + '</span>'; }).join('') : '<i class="ap-mute">not set</i>') + '</b></div>' +
       '<div><span>Card</span><b>' + (u.card ? esc(u.card.type) + ' •••• ' + esc(String(u.card.num).slice(-4)) : '<i class="ap-mute">none</i>') + '</b></div>' +
       '<div><span>Last transaction</span><b>' + esc(u.lastTx || '—') + '</b></div></div></div>' +
+      '<div class="ap-sec"><h4>Card plan</h4><div class="ap-kv"><div><span>Current plan</span><b id="apPlanCur"><i class="ap-mute">loading…</i></b></div></div><div class="ap-agrid" style="margin-top:8px"><select id="apPlanSel" class="ap-btn" style="text-align:left"><option value="standard">Standard · free</option><option value="plus">Plus · $4.99</option><option value="premium">Premium · $9.99</option><option value="metal">Metal · $14.99</option></select><button class="ap-btn" data-setplan="' + esc(e) + '">Set plan (no charge)</button></div></div>' +
       '<div class="ap-sec"><h4>Verification (KYC)</h4><div class="ap-kv"><div><span>Status</span><b>' + kycPill(ks) + '</b></div>' +
       '<div><span>Residential address</span><b style="white-space:normal;text-align:right">' + esc(addrLine(v)) + '</b></div>' +
       (v ? '<div><span>Document</span><b>' + esc(v.docType || '—') + '</b></div><div><span>Submitted</span><b>' + dt(parseT(v.submittedAt)) + '</b></div>' + ((v.docsPresent != null) ? '<div><span>Files in storage</span><b>' + (v.docsPresent === 0 ? '<span style="color:#ff8a8a">0 — missing!</span>' : v.docsPresent + ' / ' + (v.docsExpected || v.docsPresent)) + '</b></div>' : '') + (v.reason ? '<div><span>Reason</span><b>' + esc(v.reason) + '</b></div>' : '') : '') + '</div>' +
@@ -437,7 +462,12 @@
       (txs.length ? '<div class="ap-sec"><h4>Latest transactions</h4><div class="ap-kv">' + txs.map(function (t) { return '<div><span>' + esc(t.title || t.type || t.name || 'Transaction') + '</span><b>' + (t.amount != null ? esc(typeof t.amount === 'number' ? usd(t.amount) : t.amount) : '') + '</b></div>'; }).join('') + '</div></div>' : '') +
       '</div>';
     requestAnimationFrame(function () { overlay.classList.add('on'); drawer.classList.add('on'); });
+    post('planOf', { email: e }).then(function (r) { var c = document.getElementById('apPlanCur'); if (!c) return; if (r && r.ok) { c.textContent = r.plan.name + (r.plan.price ? ' · $' + r.plan.price.toFixed(2) + '/mo' : '') + (r.plan.renewAt ? ' · until ' + new Date(r.plan.renewAt).toLocaleDateString('en-GB') : ''); var sel = document.getElementById('apPlanSel'); if (sel) sel.value = r.plan.id; } else c.textContent = '—'; });
   }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-setplan]'); if (!b) return; var em = b.getAttribute('data-setplan'), sel = document.getElementById('apPlanSel'); if (!sel) return;
+    b.disabled = true; post('adminSetPlan', { email: em, plan: sel.value }).then(function (r) { b.disabled = false; var c = document.getElementById('apPlanCur'); if (r && r.ok) { if (c) c.textContent = r.plan.name + (r.plan.price ? ' · $' + r.plan.price.toFixed(2) + '/mo' : '') + ' (set just now)'; if (typeof toast === 'function') toast('Plan changed'); } else if (typeof toast === 'function') toast((r && r.error) || 'Could not change the plan', 'error'); });
+  });
 
   /* ---------- action dispatcher ---------- */
   function addrLine(v) { var p = (v && v.personalInfo) || {}; return [p.street, [p.zip, p.city].filter(Boolean).join(' '), p.country].filter(Boolean).join(', ') || 'not provided'; }
