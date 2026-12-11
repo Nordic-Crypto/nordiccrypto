@@ -65,7 +65,7 @@
     '#plOv .pl-n{font-size:2rem;font-weight:800;letter-spacing:-.02em;margin:0}' +
     '#plOv .pl-pr{margin:6px 0 2px;font-size:2.3rem;font-weight:800;letter-spacing:-.03em;color:var(--c)}#plOv .pl-pr small{font-size:.95rem;font-weight:600;opacity:.75;color:inherit}' +
     '#plOv .pl-day{font-size:.82rem;opacity:.62;margin-bottom:18px}' +
-    '#plOv .pl-ul{list-style:none;margin:0 auto;padding:16px 18px;max-width:400px;display:flex;flex-direction:column;gap:13px;text-align:left;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}' +
+    '#plOv .pl-ul{list-style:none;margin:0 auto;padding:16px 18px;max-width:400px;display:flex;flex-direction:column;gap:13px;text-align:left;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);backdrop-filter:none;-webkit-backdrop-filter:none}' +
     '#plOv .pl-ul li{display:flex;gap:12px;align-items:center;font-size:.93rem;line-height:1.3;animation:plLi .45s ease both}@keyframes plLi{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}' +
     '#plOv .pl-ul li i{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--c),var(--c2));color:#fff}#plOv .pl-ul li i svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}' +
     '#plOv .pl-bar{position:absolute;left:0;right:0;bottom:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,#06080e 55%,rgba(6,8,14,0));z-index:2}' +
@@ -95,13 +95,13 @@
     '.pa-metal .pa-grain{background:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 1px,transparent 1px 3px);opacity:.8}.pa-metal .pa-logo b{background:linear-gradient(135deg,#fde9a8,#b9892a);color:#2a1c04}.pa-metal .pa-num{text-shadow:0 1px 0 rgba(0,0,0,.6),0 0 12px rgba(241,207,132,.25)}' +
     '.pa-metal i.pa-sheen{background:linear-gradient(115deg,transparent 30%,rgba(255,235,170,.38) 48%,transparent 66%)}' +
     /* confirm sheet */
-    '#plCf{position:fixed;inset:0;z-index:99998;display:none;align-items:flex-end;justify-content:center;background:rgba(2,6,12,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}#plCf.on{display:flex}' +
+    '#plCf{position:fixed;inset:0;z-index:99998;display:none;align-items:flex-end;justify-content:center;background:rgba(2,6,12,.72);backdrop-filter:none;-webkit-backdrop-filter:none}#plCf.on{display:flex}' +
     '#plCf .pc-b{width:100%;max-width:460px;background:#0e1622;color:#e8eef7;border:1px solid rgba(255,255,255,.12);border-radius:26px 26px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));animation:plIn .22s ease}' +
     '@media(min-width:700px){#plCf{align-items:center}#plCf .pc-b{border-radius:26px}}' +
     '#plCf h3{margin:0 0 6px;font-size:1.2rem}#plCf p{margin:0 0 16px;font-size:.9rem;opacity:.8;line-height:1.45}#plCf .pc-r{display:flex;gap:10px}#plCf button{flex:1;min-height:50px;border-radius:15px;border:0;font:800 .95rem inherit;cursor:pointer}#plCf .pc-ok{background:linear-gradient(135deg,#7ff0d0,#34d3a8);color:#06231b}#plCf .pc-no{background:rgba(255,255,255,.1);color:inherit}' +
     /* welcome screen */
     '#plWin{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:#05070c;color:#fff;text-align:center;overflow:hidden;opacity:0;animation:wIn .5s ease forwards}@keyframes wIn{to{opacity:1}}' +
-    '#plWin:before{content:"";position:absolute;inset:-30%;background:radial-gradient(closest-side,var(--g),transparent 70%);animation:wGlow 3.5s ease-in-out infinite}@keyframes wGlow{50%{transform:scale(1.15);opacity:.8}}' +
+    '#plWin:before{content:"";position:absolute;inset:-30%;background:radial-gradient(closest-side,var(--g),transparent 70%);opacity:.9}' +
     '#plWin>*{position:relative}' +
     '#plWin .w-card{width:min(320px,78vw);margin-bottom:26px;animation:wFly 1.2s cubic-bezier(.2,.9,.25,1.05) .15s both}@keyframes wFly{from{opacity:0;transform:translateY(80px) rotateX(55deg) rotateY(-25deg) scale(.7)}60%{transform:translateY(-8px) rotateX(0) rotateY(0) scale(1.04)}to{opacity:1;transform:none}}' +
     '#plWin .w-k{font-size:.78rem;letter-spacing:.28em;text-transform:uppercase;color:var(--c);opacity:0;animation:wUp .6s ease 1s forwards}#plWin h2{margin:6px 0 4px;font-size:2.3rem;letter-spacing:-.02em;opacity:0;animation:wUp .6s ease 1.15s forwards}#plWin p{margin:0 0 18px;opacity:0;color:#b8c1d1;font-size:.95rem;animation:wUp .6s ease 1.3s forwards}' +
@@ -109,7 +109,8 @@
     '#plWin ul{list-style:none;margin:0 0 22px;padding:0;display:flex;flex-direction:column;gap:8px;font-size:.9rem;text-align:left}#plWin li{opacity:0;animation:wUp .5s ease forwards;display:flex;gap:10px;align-items:center}#plWin li:before{content:"✓";flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.72rem;font-weight:900;background:var(--c);color:#111}' +
     '#plWin button{min-height:54px;padding:0 44px;border:0;border-radius:17px;font:800 1rem inherit;cursor:pointer;background:var(--btn);color:var(--tx);box-shadow:0 12px 34px var(--g);opacity:0;animation:wUp .5s ease 2.3s forwards}' +
     '#plWin .sp{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--c);left:50%;top:38%;opacity:0;animation:wSp 2.4s cubic-bezier(.12,.7,.3,1) forwards}@keyframes wSp{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.2)}}' +
-    '#plOv .pl-3d .pa{box-shadow:0 0 0 1px rgba(255,255,255,.14) inset}#plOv .pl-3d{filter:drop-shadow(0 22px 22px rgba(0,0,0,.42))}#plOv .pl-3d .pa-metal{box-shadow:0 0 0 1.5px rgba(241,207,132,.65) inset}' +
+    '#plOv .pl-3d .pa{box-shadow:0 0 0 1px rgba(255,255,255,.14) inset}#plOv .pl-3d{position:relative}#plOv .pl-3d:after{content:"";position:absolute;left:8%;right:8%;bottom:-14px;height:26px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent);z-index:-1;pointer-events:none}#plOv .pl-3d .pa-metal{box-shadow:0 0 0 1.5px rgba(241,207,132,.65) inset}' +
+    'html.pl-open #holSnow,html.pl-open .hol-garland{display:none!important}' +
     '@media(min-width:900px){#plOv .pl-stage{max-width:560px}}' +
     /* light theme: warm champagne page, the cards stay as they are */
     'html[data-theme="light"] #plOv{background:#f7f3ea;color:#1c1a14}html[data-theme="light"] #plOv:before{background:radial-gradient(600px 420px at 50% 28%,var(--g),transparent 70%)}' +
@@ -221,10 +222,10 @@
     var old = $('#plWin'); if (old) old.remove();
     var L = LOOK[id] || LOOK.standard, w = document.createElement('div'); w.id = 'plWin';
     w.style.cssText = '--c:' + L.c + ';--g:' + L.g + ';--btn:' + L.btn + ';--tx:' + L.tx;
-    var sp = ''; if (!reduced()) for (var i = 0; i < 28; i++) { var a = Math.random() * 6.283, d = 120 + Math.random() * 190; sp += '<i class="sp" style="--x:' + Math.round(Math.cos(a) * d) + 'px;--y:' + Math.round(Math.sin(a) * d - 40) + 'px;animation-delay:' + (0.9 + Math.random() * 0.5).toFixed(2) + 's;width:' + (4 + Math.random() * 6).toFixed(1) + 'px;height:' + (4 + Math.random() * 6).toFixed(1) + 'px"></i>'; }
+    var sp = ''; if (!reduced()) for (var i = 0; i < 16; i++) { var a = Math.random() * 6.283, d = 120 + Math.random() * 190; sp += '<i class="sp" style="--x:' + Math.round(Math.cos(a) * d) + 'px;--y:' + Math.round(Math.sin(a) * d - 40) + 'px;animation-delay:' + (0.9 + Math.random() * 0.5).toFixed(2) + 's;width:' + (4 + Math.random() * 6).toFixed(1) + 'px;height:' + (4 + Math.random() * 6).toFixed(1) + 'px"></i>'; }
     w.innerHTML = sp + '<div class="w-card" style="perspective:900px">' + art(id, true) + '</div><div class="w-k">' + esc(T('Welcome to')) + '</div><h2>' + esc(name) + '</h2><p>' + esc(T('Your plan is active.')) + '</p>' +
       '<ul>' + perks.slice(0, 4).map(function (p, k) { return '<li style="animation-delay:' + (1.5 + k * 0.18).toFixed(2) + 's">' + esc(T(p)) + '</li>'; }).join('') + '</ul><button type="button">' + esc(T('Continue')) + '</button>';
-    document.body.appendChild(w); buzz([30, 50, 30, 50, 90]);
+    document.body.appendChild(w); buzz([30, 50, 30, 50, 90]); setTimeout(function () { if (w.parentNode) w.remove(); }, 20000);
     w.querySelector('button').onclick = function () { w.style.transition = 'opacity .3s'; w.style.opacity = '0'; setTimeout(function () { w.remove(); }, 320); };
   }
 
@@ -252,11 +253,39 @@
       if (!r) return;
       if (r.ok) {
         DATA = r; render();
-        try { window.__ncPlan = r.plan; document.dispatchEvent(new CustomEvent('nc:plan', { detail: r.plan })); if (typeof window.refreshBalanceFromServer === 'function') window.refreshBalanceFromServer(); } catch (e) {}
+        try { window.__ncPlan = r.plan; document.dispatchEvent(new CustomEvent('nc:plan', { detail: r.plan })); } catch (e) {}
+        setTimeout(sync, 900);
         if (a === 'up' && r.plan.id === id) welcome(id, c.name, c.perks); else toast(T('Saved'));
       } else toast(r.error || 'Something went wrong', true);
     });
   }
+
+
+  /* pull the fresh balance + purchase history into the open app, without waiting for the 20 s throttled refresh */
+  function sync() {
+    api('getUserState').then(function (d) {
+      if (!d || d.ok === false) return;
+      try {
+        if (typeof st !== 'undefined' && st) {
+          if (typeof d.usd === 'number') st.usd = d.usd;
+          if (d.txs) st.txs = d.txs; if (d.notifications) st.notifications = d.notifications;
+          if (d.card !== undefined) st.card = d.card; if (d.plan) st.plan = d.plan;
+          if (typeof render === 'function') render();
+        }
+      } catch (e) {}
+    });
+  }
+  /* "Your plan" row in Settings → Profile */
+  function badge() {
+    var host = $('#settingsRole'); if (!host) return;
+    var row = $('#plSetRow');
+    if (!row) { row = document.createElement('div'); row.id = 'plSetRow'; row.style.cssText = 'margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px'; host.parentNode.appendChild(row); }
+    var p = DATA && DATA.plan; if (!p) { row.innerHTML = ''; return; }
+    var L = LOOK[p.id] || LOOK.standard;
+    row.innerHTML = '<span style="padding:4px 12px;border-radius:999px;font-weight:800;background:' + L.btn + ';color:' + L.tx + '">' + esc(p.name) + '</span><span style="opacity:.7">' + (p.price ? esc(T('Renews on')) + ' ' + esc(dt(p.renewAt)) : esc(T('Free forever'))) + '</span><a href="#" id="plSetGo" style="margin-left:auto;font-weight:700;color:inherit;text-decoration:underline">' + esc(T('Upgrade')) + '</a>';
+    var g = $('#plSetGo'); if (g) g.onclick = function (e) { e.preventDefault(); open(); };
+  }
+  document.addEventListener('nc:plan', function () { try { badge(); } catch (e) {} });
 
   function build() {
     css(); var ov = $('#plOv'); if (ov) return ov;
@@ -277,10 +306,10 @@
   }
   function open() {
     if (role() === 'admin') return;
-    var ov = build(); ov.classList.add('on'); document.documentElement.style.overflow = 'hidden';
+    var ov = build(); ov.classList.add('on'); document.documentElement.style.overflow = 'hidden'; document.documentElement.classList.add('pl-open');
     if (DATA) render(); refresh();
   }
-  function close() { var ov = $('#plOv'); if (ov) ov.classList.remove('on'); document.documentElement.style.overflow = ''; }
+  function close() { var ov = $('#plOv'); if (ov) ov.classList.remove('on'); document.documentElement.style.overflow = ''; document.documentElement.classList.remove('pl-open'); }
   document.addEventListener('keydown', function (e) {
     if (!$('#plOv.on') || $('#plCf.on') || $('#plWin')) return;
     if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') go(FOCUS + 1, 1); else if (e.key === 'ArrowLeft') go(FOCUS - 1, -1);
@@ -303,7 +332,7 @@
   function init() {
     addNav();
     if (window.MutationObserver) { var ul = $('#sideBar .menu'); if (ul) new MutationObserver(function () { if (!$('#navPlans')) addNav(); }).observe(ul, { childList: true }); }
-    if (tok() && role() !== 'admin') setTimeout(function () { refresh(true); }, 5000);   /* also lets the server take a renewal that is due */
+    if (tok() && role() !== 'admin') setTimeout(function () { refresh(true).then(function () { try { badge(); } catch (e) {} }); }, 5000);   /* also lets the server take a renewal that is due */
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   setTimeout(init, 2500);
