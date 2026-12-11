@@ -236,6 +236,12 @@
       '<div class="ap-greet ap-fade"><div><h2>' + greet + ', admin</h2><p>' + (pv.length + pw.length + pd.length + ur ? 'You have <b style="color:var(--ap-warn)">' + (pv.length + pw.length + pd.length + ur) + '</b> items that need attention.' : 'Everything is under control. Nothing is waiting.') + '</p></div>' +
       '<div style="display:flex;gap:8px"><button class="ap-btn" id="apExport">' + ic('dl') + ' Export clients</button><button class="ap-btn pri" id="apRefreshDash">' + ic('refresh') + ' Refresh</button></div></div>' +
       (oldKyc.length ? '<div class="ap-alert">' + ic('alert', 'lg') + '<span><b>' + oldKyc.length + ' KYC review' + (oldKyc.length > 1 ? 's are' : ' is') + ' waiting more than 24 hours.</b> Fast verification keeps new clients active.</span><button class="ap-btn sm" data-go="verifications">Review now</button></div>' : '') +
+      '<div class="ap-card ap-fade"><div class="ap-card-h"><div><h3>Needs your decision</h3><small>Click a tile to open that queue</small></div></div><div class="ap-actions">' +
+      act('shield', 'KYC reviews', pv.length, 'verifications', '#fbbf24', 'rgba(245,158,11,.14)') +
+      act('out', 'Withdrawals', pw.length, 'withdrawals', '#f87171', 'rgba(239,68,68,.14)') +
+      act('inn', 'Pending deposits', pd.length, 'deposits', '#47dcff', 'rgba(71,220,255,.14)') +
+      act('chat', 'Unread chats', ur, 'chats', '#a78bfa', 'rgba(139,92,246,.14)') +
+      '</div></div>' +
       '<div class="ap-kpis ap-fade">' +
       kpi('users', 'Clients', num(st.totalClients != null ? st.totalClients : us.length), '<b>+' + sumToday + '</b> today · +' + sumYest + ' yesterday', spark(sign.map(function (x) { return x.v; }), '#47dcff'), '#47dcff', 'rgba(71,220,255,.14)') +
       kpi('wallet', 'Total balance', usdC(totalBal), 'across ' + us.length + ' accounts', spark(us.map(function (u) { return u.balance || 0; }).sort(function (a, b) { return a - b; }), '#10b981'), '#34d399', 'rgba(16,185,129,.14)') +
@@ -243,19 +249,7 @@
       kpi('wallet', 'Admin credits', usdC(st.adminCredits || 0), 'added from the admin panel (not real money)', spark([0, st.adminCredits || 0], '#fbbf24'), '#fbbf24', 'rgba(245,158,11,.14)') +
       kpi('inn', 'Total deposits', usdC(st.totalDeposits || 0), '<b>+' + usdC(st.depositsToday || 0) + '</b> today · +' + usdC(st.depositsYesterday || 0) + ' yesterday', spark([st.depositsYesterday || 0, st.depositsToday || 0, st.totalDeposits ? st.totalDeposits / Math.max(1, us.length) : 0].sort(function (a, b) { return a - b; }), '#f59e0b'), '#fbbf24', 'rgba(245,158,11,.14)') +
       kpi('pulse', 'Transactions', num(st.totalTx != null ? st.totalTx : S.txs.length), 'last 14 days: <b>' + tx14.reduce(function (a, x) { return a + x.v; }, 0) + '</b>', spark(tx14.map(function (x) { return x.v; }), '#a78bfa'), '#a78bfa', 'rgba(139,92,246,.14)') +
-      kpi('wallet', 'Connected wallets', num(walletUsers), walletUsers ? '<b>' + walletPct + '%</b> of clients · ' + walletVerified + ' verified' : 'no wallets linked yet', spark([0, walletUsers].sort(function (a, b) { return a - b; }), '#62e8c2'), '#62e8c2', 'rgba(98,232,194,.14)') +
       '</div>' +
-      (function () {
-        var totalW = us.reduce(function (a, u) { return a + (u.walletCount || 0); }, 0);
-        var watch = Math.max(0, totalW - walletVerified);
-        function c(l, v, col) { return '<div class="ap-stat"><small>' + l + '</small><b' + (col ? ' style="color:' + col + '"' : '') + '>' + v + '</b></div>'; }
-        return '<div class="ap-grid2 ap-fade">' +
-          '<div class="ap-card"><div class="ap-card-h"><div><h3>Wallet adoption</h3><small>Clients who linked an external wallet</small></div><span class="ap-pill" style="background:rgba(98,232,194,.14);color:#62e8c2">' + walletPct + '%</span></div><div class="ap-donut">' + donut([{ v: walletUsers, c: '#62e8c2' }, { v: Math.max(0, us.length - walletUsers), c: '#475569' }]) +
-          '<div class="ap-legend"><div><i style="background:#62e8c2"></i>Linked<b>' + walletUsers + '</b></div><div><i style="background:#475569"></i>Not linked<b>' + Math.max(0, us.length - walletUsers) + '</b></div></div></div></div>' +
-          '<div class="ap-card"><div class="ap-card-h"><div><h3>Wallets</h3><small>What clients have linked</small></div></div><div class="ap-stats" style="padding:16px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">' +
-          c('Total linked', num(totalW), '#62e8c2') + c('Verified', num(walletVerified), '#34d399') + c('Watch-only', num(watch)) + c('Avg / client', walletUsers ? (totalW / walletUsers).toFixed(1) : '0') + '</div></div>' +
-          '</div>';
-      })() +
       (function () {
         var td = st.today || null; if (!td) return '';
         function c(l, v, col) { return '<div class="ap-stat"><small>' + l + '</small><b' + (col ? ' style="color:' + col + '"' : '') + '>' + v + '</b></div>'; }
@@ -263,12 +257,6 @@
           c('New clients', num(td.newClients)) + c('Real deposits', usd(td.real), '#34d399') + c('Admin credits', usd(td.admin), '#fbbf24') + c('Withdrawals paid', usd(td.wdAmt)) +
           c('Withdrawals waiting', num(td.wdPending), td.wdPending ? '#f87171' : '') + c('Deposit requests', num((td.reqPending || 0) + (td.pendingDeps || 0)), (td.reqPending || td.pendingDeps) ? '#fbbf24' : '') + '</div></div>';
       })() +
-      '<div class="ap-card ap-fade"><div class="ap-card-h"><div><h3>Action center</h3><small>Everything that needs a decision</small></div></div><div class="ap-actions">' +
-      act('shield', 'KYC reviews', pv.length, 'verifications', '#fbbf24', 'rgba(245,158,11,.14)') +
-      act('out', 'Withdrawals', pw.length, 'withdrawals', '#f87171', 'rgba(239,68,68,.14)') +
-      act('inn', 'Pending deposits', pd.length, 'deposits', '#47dcff', 'rgba(71,220,255,.14)') +
-      act('chat', 'Unread chats', ur, 'chats', '#a78bfa', 'rgba(139,92,246,.14)') +
-      '</div></div>' +
       '<div class="ap-grid2 ap-fade">' +
       '<div class="ap-card"><div class="ap-card-h"><div><h3>New clients</h3><small>Last 14 days</small></div><span class="ap-pill vio">' + sign.reduce(function (a, x) { return a + x.v; }, 0) + ' total</span></div><div class="ap-bars">' +
       sign.map(function (x, i) { var d = new Date(x.t); return '<div class="ap-bar" title="' + d.toLocaleDateString('en-GB') + ': ' + x.v + '"><b>' + (x.v || '') + '</b><i class="' + (x.v ? '' : 'z') + '" style="height:' + (x.v ? Math.max(8, x.v / maxSign * 100) : 3) + '%"></i><em>' + (i % 2 === 0 || sign.length < 8 ? d.getDate() : '') + '</em></div>'; }).join('') + '</div></div>' +
@@ -281,6 +269,17 @@
       '<div class="ap-card"><div class="ap-card-h"><div><h3>KYC funnel</h3><small>Verification status</small></div></div><div class="ap-donut">' + donut([{ v: kv.approved, c: '#10b981' }, { v: kv.pending, c: '#f59e0b' }, { v: kv.rejected, c: '#ef4444' }, { v: kv.none, c: '#475569' }]) +
       '<div class="ap-legend"><div><i style="background:#10b981"></i>Verified<b>' + kv.approved + '</b></div><div><i style="background:#f59e0b"></i>Pending<b>' + kv.pending + '</b></div><div><i style="background:#ef4444"></i>Rejected<b>' + kv.rejected + '</b></div><div><i style="background:#475569"></i>Not started<b>' + kv.none + '</b></div></div></div></div>' +
       credCard() +
+      (function () {
+        var totalW = us.reduce(function (a, u) { return a + (u.walletCount || 0); }, 0);
+        var watch = Math.max(0, totalW - walletVerified);
+        function c(l, v, col) { return '<div class="ap-stat"><small>' + l + '</small><b' + (col ? ' style="color:' + col + '"' : '') + '>' + v + '</b></div>'; }
+        return '<div class="ap-card ap-fade ap-fold' + (foldGet('wallets', 1) ? ' shut' : '') + '" data-fold="wallets"><div class="ap-card-h"><div><h3>Wallets</h3><small>' + walletUsers + ' of ' + us.length + ' clients linked an external wallet</small></div></div><div class="ap-grid2">' +
+          '<div class="ap-card"><div class="ap-card-h"><div><h3>Wallet adoption</h3><small>Clients who linked an external wallet</small></div><span class="ap-pill" style="background:rgba(98,232,194,.14);color:#62e8c2">' + walletPct + '%</span></div><div class="ap-donut">' + donut([{ v: walletUsers, c: '#62e8c2' }, { v: Math.max(0, us.length - walletUsers), c: '#475569' }]) +
+          '<div class="ap-legend"><div><i style="background:#62e8c2"></i>Linked<b>' + walletUsers + '</b></div><div><i style="background:#475569"></i>Not linked<b>' + Math.max(0, us.length - walletUsers) + '</b></div></div></div></div>' +
+          '<div class="ap-card"><div class="ap-card-h"><div><h3>Wallets</h3><small>What clients have linked</small></div></div><div class="ap-stats" style="padding:16px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">' +
+          c('Total linked', num(totalW), '#62e8c2') + c('Verified', num(walletVerified), '#34d399') + c('Watch-only', num(watch)) + c('Avg / client', walletUsers ? (totalW / walletUsers).toFixed(1) : '0') + '</div></div>' +
+          '</div></div>';
+      })() +
       '<div class="ap-card"><div class="ap-card-h"><div><h3>Recent activity</h3><small>Live from your data</small></div></div>' +
       (feed.length ? '<ul class="ap-feed">' + feed.map(function (f) { return '<li ' + (f.go ? 'data-go="' + f.go + '"' : 'data-open="' + esc(f.email) + '"') + '><i style="--c:' + f.c + ';--tint:' + f.tint + '">' + ic(f.ic) + '</i><div style="min-width:0"><b>' + esc(f.h) + '</b><span>' + esc(f.s) + '</span></div><time>' + ago(f.t) + '</time></li>'; }).join('') + '</ul>' : '<div class="ap-empty">' + ic('pulse') + 'No activity yet</div>') + '</div>' +
       '</div>';
@@ -295,8 +294,8 @@
     return '<div class="ap-cr"><div class="ap-cr-a"><b>' + esc(credAmt(t)) + '</b><span class="ap-cr-p ' + (real ? 'real' : 'demo') + '">' + (real ? 'Real money' : 'Not real') + '</span></div>' +
       '<div class="ap-cr-m">' + (withClient ? esc(t.userName || t.userEmail) + ' · ' : '') + 'added by <b>' + esc(t.byName || t.by) + '</b> · ' + esc(d) + '</div></div>';
   }
-  function foldGet(k) { try { return (JSON.parse(localStorage.getItem('nc_fold') || '{}'))[k] === 1; } catch (e) { return false; } }
-  document.addEventListener('click', function (e) { var h = e.target.closest && e.target.closest('.ap-fold>.ap-card-h'); if (!h || e.target.closest('button,a,input')) return; var c = h.parentNode, k = c.getAttribute('data-fold'); c.classList.toggle('shut'); try { var o = JSON.parse(localStorage.getItem('nc_fold') || '{}'); if (c.classList.contains('shut')) o[k] = 1; else delete o[k]; localStorage.setItem('nc_fold', JSON.stringify(o)); } catch (x) { } });
+  function foldGet(k, def) { try { var v = (JSON.parse(localStorage.getItem('nc_fold') || '{}'))[k]; return v === undefined ? !!def : v === 1; } catch (e) { return !!def; } }
+  document.addEventListener('click', function (e) { var h = e.target.closest && e.target.closest('.ap-fold>.ap-card-h'); if (!h || e.target.closest('button,a,input')) return; var c = h.parentNode, k = c.getAttribute('data-fold'); c.classList.toggle('shut'); try { var o = JSON.parse(localStorage.getItem('nc_fold') || '{}'); o[k] = c.classList.contains('shut') ? 1 : 0; localStorage.setItem('nc_fold', JSON.stringify(o)); } catch (x) { } });
   function agDot(a) {
     var ago = a.lastSeen ? Date.now() - a.lastSeen : Infinity, on = ago < 10 * 60000;
     var txt = on ? 'active now' : a.lastSeen ? 'last action ' + new Date(a.lastSeen).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : 'no activity today';
