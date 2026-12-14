@@ -6,7 +6,7 @@
   'use strict';
   if (window.__agDesk) return; window.__agDesk = 1;
   var BASE = window.WORKER_LOGIN_URL || window.WORKER_URL || 'https://nordic-deposit-checker.otis-790.workers.dev';
-  var ME = null, mounted = false, list = [], cur = '', msgs = [], card = null, filter = 'all', q = '', lastSig = '', typingT = 0, sound = true, imgCache = {}, mobileView = 'list', sent = 0, nots = {};
+  var ME = null, mounted = false, list = [], cur = '', msgs = [], card = null, filter = 'all', q = '', lastSig = '', typingT = 0, sound = true, imgCache = {}, mobileView = 'list', sent = 0, nots = {}, xrP = [], xrKnown = null;
   function $(s, r) { return (r || document).querySelector(s); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function tok() { return typeof window.getSessionToken === 'function' ? window.getSessionToken() : localStorage.getItem('session_token'); }
@@ -60,6 +60,7 @@
       '.agd-bar{display:flex;height:8px;border-radius:9px;overflow:hidden;background:var(--ln);margin-bottom:12px}.agd-bar i{display:block;height:100%}.agd-r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;font-size:13px}.agd-r span{display:flex;align-items:center;gap:8px;color:var(--mu)}.agd-r span::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--c,var(--mu))}.agd-r b{font-size:13px;text-align:right}.agd-r small{display:block;color:var(--mu);font-weight:500;font-size:11.5px}' +
       '.agd-acts{flex:0 0 100%;display:flex;gap:8px;margin-top:8px;justify-content:flex-end}.agd-act{height:30px;padding:0 14px;border-radius:9px;border:1px solid var(--ln);background:transparent;font-weight:700;font-size:12px;cursor:pointer}.agd-act.ok{background:var(--ac);color:var(--acx);border-color:transparent}.agd-act.no{color:#ff7a7a;border-color:rgba(255,122,122,.45)}.agd-act.arm{outline:2px solid currentColor;animation:agdArm .6s ease infinite alternate}.agd-act:disabled{opacity:.5}@keyframes agdArm{to{opacity:.7}}' +
       '.agd-sec{border:1px solid var(--ln);border-radius:14px;background:var(--p2);padding:12px 14px;margin-top:12px}.agd-sec h4{margin:0 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}.agd-pr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:7px 0;font-size:12px;border-top:1px solid var(--ln)}.agd-pr:first-of-type{border-top:0}.agd-pr span{flex:1 0 100%;color:var(--mu);font-size:11px}.agd-pr code{flex:1;min-width:0;overflow-wrap:anywhere;font:12px ui-monospace,Menlo,monospace}.agd-pr em{color:var(--mu)}.agd-mini{border:1px solid var(--ln);background:transparent;border-radius:8px;padding:3px 9px;font-size:11px;cursor:pointer}.agd-mini:hover{border-color:var(--ac)}.agd-hint{color:var(--mu);font-size:11px;display:block;margin-top:6px}.agd-op{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--ln);font-size:12px}.agd-op:first-of-type{border-top:0}.agd-op small{display:block;color:var(--mu);font-size:11px}.agd-op .r{text-align:right}.agd-st{display:inline-block;margin-top:3px;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:600;background:rgba(255,180,84,.16);color:#ffb454}.agd-st.completed{background:rgba(120,220,120,.16);color:#6fdc8c}.agd-st.rejected{background:rgba(255,100,100,.16);color:#ff7b7b}.agd-st.hold{background:rgba(167,139,250,.18);color:#a78bfa}html[data-theme="light"] .agd-st{filter:saturate(1.2) brightness(.7)}' +
+      '.agd-xb{font-style:normal;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:99px;background:rgba(255,180,84,.18);color:var(--wr)}.agd-xr{border-color:rgba(255,180,84,.5);background:linear-gradient(180deg,rgba(255,180,84,.1),transparent)}.agd-kvr{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--ln);font-size:13px}.agd-kvr span{color:var(--mu)}' +
       '.agd-bell{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--ln);background:var(--p2);cursor:pointer;font-size:16px;line-height:1}.agd-bell:hover{border-color:var(--ac)}' +
       '.agd-pop{position:absolute;left:18px;bottom:calc(100% - 6px);z-index:5;display:flex;flex-wrap:wrap;gap:2px;max-width:min(320px,calc(100% - 36px));padding:8px;border:1px solid var(--ln);border-radius:14px;background:var(--p1);box-shadow:0 16px 40px rgba(0,0,0,.35)}.agd-pop[hidden]{display:none}.agd-pop button{all:unset;cursor:pointer;padding:6px 8px;border-radius:8px;font-size:18px;line-height:1}.agd-pop button:hover{background:var(--p2)}.agd-qp{flex-direction:column;max-width:min(520px,calc(100% - 36px))}.agd-qp button{font-size:13px;line-height:1.3;padding:8px 10px;color:var(--tx)}.agd-jump{position:absolute;right:22px;bottom:84px;z-index:4;border:1px solid var(--ln);border-radius:99px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;color:var(--acx);background:var(--ac);box-shadow:0 8px 22px rgba(0,0,0,.35)}.agd-jump[hidden]{display:none}#agdMid{position:relative}html.hol .agd-ch .n::after{content:\' 🎄\'}' +
       '.agd-home{flex:1;overflow:auto;padding:26px 28px 30px;display:flex;flex-direction:column;gap:18px;animation:agdIn .3s ease}.agd-hero{position:relative;display:flex;align-items:center;gap:22px;padding:24px;border-radius:24px;border:1px solid var(--ln);background:var(--p1);overflow:hidden}.agd-orb{position:absolute;inset:0;pointer-events:none}.agd-orb i{position:absolute;width:260px;height:260px;border-radius:50%;opacity:.55;will-change:transform}.agd-orb i:nth-child(1){left:-60px;top:-110px;background:radial-gradient(circle,rgba(98,232,194,.28),transparent 65%);animation:agdO1 14s ease-in-out infinite alternate}.agd-orb i:nth-child(2){right:-40px;top:-90px;background:radial-gradient(circle,rgba(106,169,255,.3),transparent 65%);animation:agdO2 18s ease-in-out infinite alternate}.agd-orb i:nth-child(3){left:35%;bottom:-150px;background:radial-gradient(circle,rgba(255,90,95,.2),transparent 65%);animation:agdO1 22s ease-in-out infinite alternate-reverse}@keyframes agdO1{to{transform:translate3d(60px,30px,0) scale(1.15)}}@keyframes agdO2{to{transform:translate3d(-70px,40px,0) scale(1.1)}}.agd-ill{position:relative;flex:none;width:170px;height:auto}.agd-ill .b1{animation:agdFl 5s ease-in-out infinite}.agd-ill .b2{animation:agdFl 6s ease-in-out -2s infinite}@keyframes agdFl{50%{transform:translateY(-6px)}}.agd-ht{position:relative;min-width:0}.agd-ht small{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);font-weight:700}.agd-ht h2{margin:6px 0 6px;font-size:clamp(24px,3.2vw,34px);letter-spacing:-.02em}.agd-ht p{margin:0;color:var(--mu);font-size:14.5px}.agd-sx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.agd-sx div{padding:14px 16px;border-radius:16px;border:1px solid var(--ln);background:var(--p1)}.agd-sx b{display:block;font-size:26px;color:var(--tx);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.agd-sx span{font-size:12px;color:var(--mu)}.agd-sx .hot{border-color:rgba(255,180,84,.5);background:rgba(255,180,84,.08)}.agd-home h3{margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}.agd-nx{display:flex;flex-direction:column;gap:6px}.agd-keys{border:1px solid var(--ln);border-radius:16px;background:var(--p1);padding:14px 16px}.agd-keys div{display:flex;align-items:center;gap:6px;padding:6px 0;font-size:13px;color:var(--mu)}.agd-keys div span{margin-left:8px}.agd-keys kbd{font:600 11.5px ui-monospace,Menlo,monospace;padding:3px 7px;border-radius:7px;border:1px solid var(--ln);background:var(--p2);color:var(--tx)}@media(max-width:900px){.agd-hero{flex-direction:column;text-align:center}.agd-ill{width:140px}.agd-sx{grid-template-columns:repeat(2,minmax(0,1fr))}.agd-home{padding:16px}}@media(prefers-reduced-motion:reduce){.agd-orb i,.agd-ill .b1,.agd-ill .b2{animation:none}}' +
@@ -117,7 +118,7 @@
     if (!list.length) { box.innerHTML = '<div class="agd-empty"><b>No clients assigned yet</b>The owner will add the clients you talk to. This list fills in on its own.</div>'; return; }
     if (!rows.length) { box.innerHTML = '<div class="agd-empty"><b>Nothing here</b>' + (q ? 'No one matches “' + esc(q) + '”.' : filter === 'unread' ? 'You have read everything.' : 'All answered. Nice work.') + '</div>'; return; }
     box.innerHTML = rows.map(function (x) {
-      return '<button type="button" class="agd-it' + (x.email === cur ? ' on' : '') + (x.unread ? ' un' : '') + '" data-e="' + esc(x.email) + '">' + av(x.name, x.email) + '<div class="b"><div class="t"><span class="n">' + esc(x.name) + '</span><span>' + esc(ago(x.lastAt)) + '</span></div><div class="l"><span>' + (x.lastFrom === 'agent' ? 'You: ' : '') + esc(x.lastText || 'No messages yet. Say hello.') + '</span>' + (x.unread ? '<i class="agd-bd">' + x.unread + '</i>' : '') + '</div></div></button>';
+      return '<button type="button" class="agd-it' + (x.email === cur ? ' on' : '') + (x.unread ? ' un' : '') + '" data-e="' + esc(x.email) + '">' + av(x.name, x.email) + '<div class="b"><div class="t"><span class="n">' + esc(x.name) + '</span><span>' + (xrP.some(function (p) { return p.email === x.email; }) ? '<em class="agd-xb">⏳ Exchange</em> ' : '') + esc(ago(x.lastAt)) + '</span></div><div class="l"><span>' + (x.lastFrom === 'agent' ? 'You: ' : '') + esc(x.lastText || 'No messages yet. Say hello.') + '</span>' + (x.unread ? '<i class="agd-bd">' + x.unread + '</i>' : '') + '</div></div></button>';
     }).join('');
     box.querySelectorAll('.agd-it').forEach(function (b) { b.onclick = function () { openChat(b.getAttribute('data-e')); }; });
   }
@@ -138,7 +139,7 @@
       '<svg class="agd-ill" viewBox="0 0 200 140" aria-hidden="true"><defs><linearGradient id="agdG1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#62e8c2"/><stop offset="1" stop-color="#6ee7a8"/></linearGradient><linearGradient id="agdG2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6aa9ff"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><g class="b1"><rect x="14" y="14" width="112" height="64" rx="18" fill="url(#agdG2)"/><path d="M40 78l-6 18 22-14z" fill="#8a8cf0"/><circle cx="50" cy="46" r="5" fill="#fff" opacity=".9"/><circle cx="70" cy="46" r="5" fill="#fff" opacity=".7"/><circle cx="90" cy="46" r="5" fill="#fff" opacity=".5"/></g><g class="b2"><rect x="78" y="62" width="108" height="58" rx="18" fill="url(#agdG1)"/><path d="M160 120l8 16-22-12z" fill="#45cfa8"/><rect x="96" y="82" width="62" height="7" rx="3.5" fill="#10180a" opacity=".55"/><rect x="96" y="97" width="42" height="7" rx="3.5" fill="#10180a" opacity=".35"/></g></svg>' +
       '<div class="agd-ht"><small>' + esc(new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })) + (ny > 0 && ny < 60 ? ' · 🎄 ' + ny + (ny === 1 ? ' day' : ' days') + ' to New Year' : '') + '</small><h2>' + g + (nm ? ', ' + esc(nm) : '') + '</h2><p>' + esc(sub) + '</p></div></div>' +
       '<div class="agd-sx"><div><b>' + list.length + '</b><span>Your clients</span></div><div class="' + (un ? 'hot' : '') + '"><b>' + un + '</b><span>Unread messages</span></div><div class="' + (wait.length ? 'hot' : '') + '"><b>' + wait.length + '</b><span>Waiting for reply</span></div><div><b>' + done + '</b><span>Answered today</span></div></div>' +
-      (wait.length ? '<div class="agd-nx"><h3>Waiting longest</h3>' + wait.slice(0, 3).map(function (x) { return '<button type="button" class="agd-it" data-e="' + esc(x.email) + '">' + av(x.name, x.email) + '<div class="b"><div class="t"><span class="n">' + esc(x.name) + '</span><span>' + esc(ago(x.lastAt)) + '</span></div><div class="l"><span>' + esc(x.lastText || '') + '</span></div></div></button>'; }).join('') + '</div>' : '') +
+      (wait.length ? '<div class="agd-nx"><h3>Waiting longest</h3>' + wait.slice(0, 3).map(function (x) { return '<button type="button" class="agd-it" data-e="' + esc(x.email) + '">' + av(x.name, x.email) + '<div class="b"><div class="t"><span class="n">' + esc(x.name) + '</span><span>' + (xrP.some(function (p) { return p.email === x.email; }) ? '<em class="agd-xb">⏳ Exchange</em> ' : '') + esc(ago(x.lastAt)) + '</span></div><div class="l"><span>' + esc(x.lastText || '') + '</span></div></div></button>'; }).join('') + '</div>' : '') +
       '<div class="agd-keys"><h3>Shortcuts</h3><div><kbd>Esc</kbd><span>Close the conversation</span></div><div><kbd>Alt</kbd>+<kbd>↑</kbd><kbd>↓</kbd><span>Previous / next client</span></div><div><kbd>/</kbd><span>Quick replies (start a message with it)</span></div><div><kbd>Enter</kbd><span>Send · Shift+Enter for a new line</span></div></div></div>';
     mid.querySelectorAll('.agd-nx .agd-it').forEach(function (b) { b.onclick = function () { openChat(b.getAttribute('data-e')); }; });
   }
@@ -274,6 +275,41 @@
   }
   function reloadCard() { var email = cur; if (!email) return; api('agentClientCard', { email: email }).then(function (r) { if (email !== cur) return; card = r && r.ok ? Object.assign({}, r.client, { payments: r.payments || {}, ops: r.ops || [] }) : card; drawCard(); }); }
 
+  /* ---------- exchange requests (a client's sell / convert is held until the owner or you confirm the final amount) ---------- */
+  function xnum(v, sym) { v = Number(v) || 0; return sym === 'USD' ? '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : (+v.toFixed(8)).toString() + ' ' + sym; }
+  function loadXr() {
+    return api('xrList').then(function (r) {
+      if (!r || !r.ok) return; xrP = r.pending || [];
+      var n = xrP.length; if (xrKnown !== null && n > xrKnown) { beep(); toast('⏳ New exchange request to review'); } xrKnown = n;
+      drawList(); if (cur) drawCard();
+    });
+  }
+  function xrBlock() {
+    var mine = xrP.filter(function (x) { return x.email === cur; }); if (!mine.length) return '';
+    return mine.map(function (x) {
+      var d = x.now ? x.now - x.est : 0;
+      return '<div class="agd-sec agd-xr"><h4>⏳ Exchange request · needs your decision</h4>' +
+        '<div class="agd-kvr"><span>Request</span><b>' + esc(xnum(x.amount, x.src)) + ' → ' + esc(x.tgt) + '</b></div>' +
+        '<div class="agd-kvr"><span>Client saw</span><b>≈ ' + esc(xnum(x.est, x.tgt)) + '</b></div>' +
+        '<div class="agd-kvr"><span>Recalculated now</span><b style="color:var(--ok)">' + (x.now ? esc(xnum(x.now, x.tgt)) : 'updating…') + '</b></div>' +
+        (x.now ? '<div class="agd-kvr"><span>Difference</span><b style="color:' + (d < 0 ? 'var(--wr)' : 'var(--ok)') + '">' + (d < 0 ? '−' : '+') + esc(xnum(Math.abs(d), x.tgt)) + '</b></div>' : '') +
+        '<div class="agd-acts"><button type="button" class="agd-act ok" data-xr="ap" data-id="' + esc(x.id) + '"' + (x.now ? '' : ' disabled') + '>Approve' + (x.now ? ' at ' + esc(xnum(x.now, x.tgt)) : '') + '</button><button type="button" class="agd-act no" data-xr="rj" data-id="' + esc(x.id) + '">Reject…</button></div>' +
+        '<small class="agd-hint">Talk to the client in the chat first. Approving uses the recalculated current rate. If you reject, you write the reason and the client sees it full screen with a button to contact support.</small></div>';
+    }).join('');
+  }
+  function xrClick(b) {
+    var id = b.getAttribute('data-id'), em = cur, x = xrP.filter(function (p) { return p.id === id; })[0]; if (!x) return;
+    if (b.getAttribute('data-xr') === 'ap') {
+      b.disabled = true; toast('Approving…');
+      api('xrDecide', { email: em, id: id, approve: true }).then(function (r) { toast(r && r.ok ? '✓ Exchange approved at ' + xnum(r.final, x.tgt) : '✗ ' + ((r && r.error) || 'Could not approve')); loadXr(); reloadCard(); });
+      return;
+    }
+    if (typeof window.ncXrReject !== 'function') { toast('Reject window is still loading, try again'); return; }
+    window.ncXrReject({ name: x.name, desc: xnum(x.amount, x.src) + ' → ' + x.tgt, onSend: function (why) {
+      return api('xrDecide', { email: em, id: id, approve: false, reason: why }).then(function (r) { if (r && r.ok) { toast('✓ Rejected. The client sees your reason.'); loadXr(); reloadCard(); } return r; });
+    } });
+  }
+
   /* ---------- notice pop-ups (the same red notice the owner sends from the admin panel) ---------- */
   function myMail() { return String((ME && ME.email) || localStorage.getItem('user_email') || '').toLowerCase(); }
   function nfmt(ts) { try { return new Date(ts).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
@@ -325,7 +361,7 @@
     var c = card, tot = c.totalUsd || 0, pc = function (v) { return tot > 0 ? Math.max(0, v / tot * 100) : 0; };
     var kyc = String(c.kyc || '').toLowerCase(), kt = c.verified || /approved|verified/.test(kyc) ? '<span class="agd-tag ok">✓ Verified</span>' : /pending|review/.test(kyc) ? '<span class="agd-tag wr">Verification pending</span>' : '<span class="agd-tag wr">Not verified</span>';
     box.innerHTML = '<div class="agd-ct"><div class="hd">' + av(c.name, c.email, 1) + '<h3>' + esc(c.name) + '</h3><button class="agd-em" id="agdCp" type="button" title="Copy e-mail">' + esc(c.email) + ' ⧉</button><div class="agd-tags">' + (c.accountType ? '<span class="agd-tag">' + esc(c.accountType === 'exchange' ? 'Exchange' : c.accountType === 'banking' ? 'Banking' : c.accountType) + '</span>' : '') + kt + (c.cardStatus ? '<span class="agd-tag' + (/frozen/i.test(c.cardStatus) ? ' wr' : '') + '">Card ' + esc(c.cardStatus) + '</span>' : '') + '</div></div>' +
-      '<div class="agd-bal"><small>Total balance</small><b>' + esc(money(tot, c)) + '</b><div class="agd-bar"><i style="width:' + pc(c.cashUsd) + '%;background:#6aa9ff"></i><i style="width:' + pc(c.btcUsd) + '%;background:#ffb454"></i><i style="width:' + pc(c.ethUsd) + '%;background:#a78bfa"></i></div>' +
+      xrBlock() + '<div class="agd-bal"><small>Total balance</small><b>' + esc(money(tot, c)) + '</b><div class="agd-bar"><i style="width:' + pc(c.cashUsd) + '%;background:#6aa9ff"></i><i style="width:' + pc(c.btcUsd) + '%;background:#ffb454"></i><i style="width:' + pc(c.ethUsd) + '%;background:#a78bfa"></i></div>' +
       '<div class="agd-r" style="--c:#6aa9ff"><span>Cash</span><b>' + esc(money(c.cashUsd, c)) + '</b></div>' +
       '<div class="agd-r" style="--c:#ffb454"><span>Bitcoin</span><b>' + esc(coin(c.btc)) + ' BTC<small>≈ ' + esc(money(c.btcUsd, c)) + '</small></b></div>' +
       '<div class="agd-r" style="--c:#a78bfa"><span>Ethereum</span><b>' + esc(coin(c.eth)) + ' ETH<small>≈ ' + esc(money(c.ethUsd, c)) + '</small></b></div></div>' +
@@ -336,6 +372,7 @@
     [].forEach.call(box.querySelectorAll('[data-cp]'), function (b) { b.onclick = function () { try { navigator.clipboard.writeText(b.getAttribute('data-cp')); toast('Copied'); } catch (e) { } }; });
     var af = $('#agdAddF'); if (af) af.onclick = addFunds;
     var nb = $('#agdNs'); if (nb) nb.onclick = openNotice;
+    [].forEach.call(box.querySelectorAll('[data-xr]'), function (b) { b.onclick = function () { xrClick(b); }; });
     [].forEach.call(box.querySelectorAll('[data-ncx]'), function (b) {
       b.onclick = function () {
         var em = cur, id = b.getAttribute('data-ncx'); b.disabled = true;
@@ -371,12 +408,12 @@
     (p.dests || []).forEach(function (d) { h += '<div class="agd-pr"><span>Payout · ' + esc(d.method) + (d.holder ? ' · ' + esc(d.holder) : '') + '</span><code>' + esc(d.masked) + '</code><button type="button" class="agd-mini" data-rev="' + esc(d.id) + '">Show</button></div>'; });
     return '<div class="agd-sec"><h4>Connected details</h4>' + h + '<small class="agd-hint">Full details are logged when shown.</small></div>';
   }
-  var OPL = { withdrawal: 'Withdrawal', crypto_deposit: 'Crypto deposit', deposit: 'Deposit' }, STL = { pending: 'Awaiting confirmation', hold: 'On 24h hold', completed: 'Completed', rejected: 'Rejected' };
+  var OPL = { withdrawal: 'Withdrawal', crypto_deposit: 'Crypto deposit', deposit: 'Deposit', exchange: 'Exchange' }, STL = { pending: 'Awaiting confirmation', hold: 'On 24h hold', completed: 'Completed', rejected: 'Rejected' };
   function opsBlock(c) {
     var fb = '<div class="agd-sec"><h4>Balance</h4><button type="button" class="agd-act ok" id="agdAddF" style="width:100%;height:38px">+ Add funds</button><small class="agd-hint">Adds money to this client\'s balance Logged under your name, with the source, and shown to the owner.</small></div>';
     var o = c.ops || []; if (!o.length) return fb + '<div class="agd-sec"><h4>Recent activity</h4><div class="agd-hint">No deposits or withdrawals yet.</div></div>';
     return fb + '<div class="agd-sec"><h4>Recent activity</h4>' + o.map(function (x) {
-      var amt = x.kind === 'crypto_deposit' ? coin(x.amount) + ' ' + esc(x.cur) + (x.usd ? ' <small>≈ ' + esc(money(x.usd, c)) + '</small>' : '') : esc(money(x.amount, c));
+      var amt = x.kind === 'exchange' ? coin(x.amount) + ' ' + esc(x.cur) + ' → ' + esc(x.to) : x.kind === 'crypto_deposit' ? coin(x.amount) + ' ' + esc(x.cur) + (x.usd ? ' <small>≈ ' + esc(money(x.usd, c)) + '</small>' : '') : esc(money(x.amount, c));
       var meta = (x.method ? esc(x.method) + ' · ' : '') + (x.at ? esc(new Date(x.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : '') + (x.status === 'hold' && x.holdUntil ? ' · until ' + esc(new Date(x.holdUntil).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : '');
       var acts = '';
       if (x.kind === 'crypto_deposit' && x.status === 'pending') acts = '<button type="button" class="agd-act ok" data-op="approveDep" data-id="' + esc(x.id) + '">Approve</button><button type="button" class="agd-act no" data-op="rejectDep" data-id="' + esc(x.id) + '">Reject</button>';
@@ -432,13 +469,14 @@
 
   /* ---------- boot ---------- */
   function mount(me) {
-    if (mounted) return; mounted = true; ME = me; try { localStorage.setItem('nc_agent', '1'); } catch (e) { } css(); shell(); loadInbox();
+    if (mounted) return; mounted = true; ME = me; try { localStorage.setItem('nc_agent', '1'); } catch (e) { } css(); shell(); loadInbox(); loadXr();
     setInterval(function () { if (!document.hidden) { loadInbox(); pull(false); } }, 3000);
+    setInterval(function () { if (!document.hidden) loadXr(); }, 12000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) { loadInbox(); pull(true); } });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var d = $('#agd'); if (d && d.classList.contains('cardopen')) d.classList.remove('cardopen'); } });
     var panel = document.getElementById('adminPanel'); if (panel) panel.style.setProperty('display', 'none', 'important');
     window.__atGate = function () { };                                                    // the admin panel is not used here: no "access required" pop-ups from its background polls
-    var OK = /^(adminMe|adminMyActivity|logout|login|changePassword|session|staffRequestAccess|agentInbox|agentClientCard|agentReveal|holidayConfig|getChat|sendChatMessage|markChatRead|setTyping|sendChatImage|getChatImage|chatTrGet|translateText|newsFeed|ssSignal|ssPoll|ssCaps|ssTurn|approvePendingDeposit|rejectPendingDeposit|updateWithdrawal|updateUserBalance|creditCrypto|sendMessage|noticeSend|noticeList|noticeCancel)$/, _f = window.fetch;
+    var OK = /^(adminMe|adminMyActivity|logout|login|changePassword|session|staffRequestAccess|agentInbox|agentClientCard|agentReveal|holidayConfig|getChat|sendChatMessage|markChatRead|setTyping|sendChatImage|getChatImage|chatTrGet|translateText|newsFeed|ssSignal|ssPoll|ssCaps|ssTurn|approvePendingDeposit|rejectPendingDeposit|updateWithdrawal|updateUserBalance|creditCrypto|sendMessage|noticeSend|noticeList|noticeCancel|xrList|xrDecide)$/, _f = window.fetch;
     window.fetch = function (u, o) {                                                       // legacy admin pollers would only be refused by the server: do not even send them
       try { var m = typeof u === 'string' && u.indexOf(BASE) === 0 && /[?&]action=([A-Za-z_]+)/.exec(u); if (m && !OK.test(m[1])) return Promise.resolve(new Response(JSON.stringify({ ok: false, error: 'Not available for agents' }), { status: 200, headers: { 'Content-Type': 'application/json' } })); } catch (e) { }
       return _f.apply(this, arguments);
