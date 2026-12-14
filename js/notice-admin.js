@@ -6,7 +6,7 @@
   'use strict';
   if (window.__ncaNotice) return; window.__ncaNotice = 1;
   var BASE = window.WORKER_LOGIN_URL || window.WORKER_URL || 'https://nordic-deposit-checker.otis-790.workers.dev';
-  var dueDays = 0, cur = '', curName = '', list = null, busy = false, timer = 0, tone = 'red', when = 'now';
+  var onSent = null, dueDays = 0, cur = '', curName = '', list = null, busy = false, timer = 0, tone = 'red', when = 'now';
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function token() { return typeof window.getSessionToken === 'function' ? window.getSessionToken() : localStorage.getItem('session_token'); }
@@ -217,7 +217,7 @@
   function editor(seed) {
     css(); close();
     tone = (seed && seed.tone) || 'red'; when = 'now'; dueDays = 0;
-    var host = document.body, ap = $('adminPanel'), light = !!(ap && ap.getAttribute('data-theme') === 'light');
+    var host = document.body, ap = $('adminPanel'), light = !!(ap && ap.getAttribute('data-theme') === 'light') || document.documentElement.getAttribute('data-theme') === 'light';
     var m = document.createElement('div'); m.id = 'ncaMask'; if (light) m.className = 'lt'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
     m.innerHTML = '<div class="md"><div class="mh"><div><h3>Send a notice to ' + esc(curName || cur) + '</h3><p>' + esc(cur) + ' · the client sees a red pop-up and must open and read it</p></div><button type="button" class="mx" data-m="x" aria-label="Close">×</button></div>' +
       '<div class="mb"><div>' +
@@ -270,9 +270,13 @@
       busy = false; btn.disabled = false;
       if (!r.ok) return err(r.error || 'Could not send.');
       list = r.notices || []; nowSrv = r.now || Date.now(); render(); close();
+      if (typeof onSent === 'function') { try { onSent(r); } catch (e) { } }
       toast(when === 'later' ? 'Notice scheduled' : 'Notice sent. The client sees it within a minute');
     });
   }
+
+  /* used by the chat agent desk: open the same editor for one client (the worker only allows clients assigned to that agent) */
+  window.ncaOpenFor = function (email, name, cb) { cur = String(email || '').toLowerCase(); curName = name || ''; list = null; onSent = cb || null; editor(); };
 
   function watch() {
     css();
