@@ -57,6 +57,11 @@
     '.sw-ok{text-align:center;padding:14px 0 4px;animation:swUp .4s ease both}.sw-ok .pair{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:12px}.sw-ok .pair .sw-ic{animation:swPop .5s cubic-bezier(.3,1.4,.5,1) both}.sw-ok .pair .sw-ic+svg+.sw-ic{animation-delay:.18s}.sw-ok .ck{width:70px;height:70px;margin:2px auto 8px;display:block}.sw-ok .ck circle{stroke-dasharray:252;stroke-dashoffset:252;animation:swDraw .7s .05s ease forwards}.sw-ok .ck path{stroke-dasharray:60;stroke-dashoffset:60;animation:swDraw .45s .6s ease forwards}.sw-ok h3{margin:6px 0 2px;font-size:20px;background:none;-webkit-text-fill-color:currentColor;color:#fff}.sw-ok .big{font-size:30px;font-weight:800;margin:8px 0 2px;letter-spacing:-.02em;color:#5fe3bf;word-break:break-all}.sw-ok .sub{color:#8fa6bd;font-size:13px}.sw-ok .btns{display:flex;gap:10px;margin-top:16px}.sw-ok .btns button{flex:1;padding:14px;border-radius:14px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}.sw-ok .b1{border:0;background:linear-gradient(135deg,#8ff3d6,#3fc9a3);color:#0a1204}.sw-ok .b2{border:1px solid rgba(255,255,255,.14);background:transparent;color:#fff}' +
     '@media (max-width:560px){.sw-ov{align-items:flex-end;padding:0}.sw{max-width:none;border-radius:26px 26px 0 0;max-height:96vh;padding-bottom:calc(18px + env(safe-area-inset-bottom));animation:swSheet .32s cubic-bezier(.2,.9,.3,1) both}.sw-row input,.sw-row .out{font-size:26px}}' +
     'html[data-theme="light"] .sw{background:#fff;color:#0f172a;border-color:rgba(0,0,0,.1)}html[data-theme="light"] .sw-hd h2,html[data-theme="light"] .sw-row input,html[data-theme="light"] .sw-row .out,html[data-theme="light"] .sw-as,html[data-theme="light"] .sw-ok h3,html[data-theme="light"] .sw-pick h3,html[data-theme="light"] .sw-opt,html[data-theme="light"] .sw-pick input{color:#0f172a}html[data-theme="light"] .sw-box,html[data-theme="light"] .sw-info{background:#f1f5f9;border-color:rgba(0,0,0,.08)}html[data-theme="light"] .sw-pick{background:#fff}html[data-theme="light"] .sw-flip button{border-color:#fff}html[data-theme="light"] .sw-ok .big{color:#0a7a56}' +
+    '.sw-hold .ring{width:76px;height:76px;border-radius:50%;margin:4px auto 14px;border:3px solid #ffb454;display:grid;place-items:center;background:rgba(255,180,84,.1);animation:swPop .5s cubic-bezier(.2,1.4,.4,1) both}' +
+    '.sw-hold .hd-box{margin:14px 0 12px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.04);padding:4px 14px;text-align:left}.sw-hold .hd-box div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13.5px}.sw-hold .hd-box div:last-child{border:0}.sw-hold .hd-box span{opacity:.65}' +
+    '.sw-hold .hd-chip{padding:2px 10px;border-radius:99px;background:rgba(255,180,84,.18);color:#ffb454;font-size:12px}' +
+    '.sw-hold .hd-steps{display:flex;gap:8px;margin:4px 0 10px}.sw-hold .hd-steps div{flex:1;font-size:11.5px;opacity:.7;text-align:center}.sw-hold .hd-steps i{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.14);margin-bottom:6px}.sw-hold .hd-steps .d i{background:#34d399}.sw-hold .hd-steps .o i{background:#ffb454}.sw-hold .hd-steps .o{opacity:1}' +
+    'html[data-theme="light"] .sw-hold .hd-box{border-color:rgba(0,0,0,.1);background:rgba(0,0,0,.03)}html[data-theme="light"] .sw-hold .hd-box div{border-color:rgba(0,0,0,.08)}html[data-theme="light"] .sw-hold .hd-steps i{background:rgba(0,0,0,.12)}' +
     '@media (prefers-reduced-motion:reduce){.sw,.sw-ov,.sw-pick,.sw-ok *,.sw-live i{animation:none!important}.sw-ok .ck circle,.sw-ok .ck path{stroke-dashoffset:0!important}}';
   document.head.appendChild(css);
 
@@ -152,7 +157,7 @@
     else if (k === 'flip') { b.classList.toggle('r'); var f = Z.from; Z.from = Z.to; Z.to = f; Z.amt = ''; setTimeout(draw, 160); }
     else if (k === 'pickFrom' || k === 'pickTo') { Z.picking = k === 'pickFrom' ? 'from' : 'to'; Z.filt = ''; pickDraw(); }
     else if (k === 'pickClose') { Z.picking = null; draw(); }
-    else if (k === 'go') go(); else if (k === 'again') { Z.amt = ''; draw(true); } else if (k === 'done') close();
+    else if (k === 'chat') { close(); try { if (typeof window.openChat === 'function') window.openChat(); } catch (e) {} } else if (k === 'go') go(); else if (k === 'again') { Z.amt = ''; draw(true); } else if (k === 'done') close();
   }
 
   function setErr(m) { var e = $('swErr'); if (e) e.textContent = m || ''; }
@@ -171,11 +176,27 @@
         if (!retry && r && /price moved|updating/i.test(r.error || '')) { return loadPrices().then(function () { Z.busy = false; go(true); }); }
         update(); return setErr((r && r.error) || 'Exchange failed. Please try again.');
       }
+      if (r.held) {
+        var s0 = window.st; if (s0 && r.balances) Object.keys(r.balances).forEach(function (k) { s0[k] = r.balances[k]; });
+        try { if (typeof window.render === 'function') window.render(); } catch (e) {}
+        return held(from, to, amt, recv);
+      }
       var s = window.st; if (s) { if (r.balances) Object.keys(r.balances).forEach(function (k) { s[k] = r.balances[k]; }); else { if (typeof r.usd === 'number') s.usd = r.usd; } if (r.trade) { if (!Array.isArray(s.trades)) s.trades = []; s.trades.unshift(r.trade); } }
       try { if (typeof window.render === 'function') window.render(); } catch (e) {}
       try { if (window.addNotification) addNotification('Exchanged ' + fmt(amt, from) + ' → ' + fmt(recv, to), '🔄'); } catch (e) {}
       success(from, to, amt, recv);
     }).catch(function () { Z.busy = false; update(); setErr('Connection error. Please try again.'); });
+  }
+  function T(k) { try { var N = window.NCI18N; return N && N.t ? N.t(k) : k; } catch (e) { return k; } }
+  function held(from, to, amt, recv) {
+    if (!root) return; var box = root.querySelector('.sw'); if (!box) return;
+    box.innerHTML = '<div class="sw-ok sw-hold"><div class="pair">' + icon(from, 52) + '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffb454" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>' + icon(to, 52) + '</div>' +
+      '<div class="ring" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ffb454" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12M6 22h12M7 2c0 5 5 6 5 10s-5 5-5 10M17 2c0 5-5 6-5 10s5 5 5 10"/></svg></div>' +
+      '<h3>' + esc(T('Exchange under review')) + '</h3><div class="sub">' + esc(T('We are checking the rate and the final amount for your exchange. This usually takes a few minutes during business hours.')) + '</div>' +
+      '<div class="hd-box"><div><span>' + esc(T('You exchange')) + '</span><b>' + esc(fmt(amt, from)) + '</b></div><div><span>' + esc(T('Estimated at request')) + '</span><b>≈ ' + esc(fmt(recv, to)) + '</b></div><div><span>' + esc(T('Status')) + '</span><b class="hd-chip">' + esc(T('In review')) + '</b></div></div>' +
+      '<div class="hd-steps"><div class="d"><i></i>' + esc(T('Requested')) + '</div><div class="o"><i></i>' + esc(T('In review')) + '</div><div><i></i>' + esc(T('Completed')) + '</div></div>' +
+      '<div class="sub" style="font-size:12.5px">' + esc(T('Your crypto is set aside for this exchange. We will confirm the final amount in your notifications and in the support chat.')) + '</div>' +
+      '<div class="btns"><button type="button" class="b2" data-sw="chat">' + esc(T('Open support chat')) + '</button><button type="button" class="b1" data-sw="done">' + esc(T('Done')) + '</button></div></div>';
   }
   function success(from, to, amt, recv) {
     if (!root) return; var box = root.querySelector('.sw'); if (!box) return;
