@@ -195,6 +195,7 @@
     });
     var data = await res.json();
     if (!data.ok) throw new Error(data.error || 'Trade failed');
+    if (data.held) throw new Error('Your exchange is under review. We will confirm the final amount shortly.');
     return data;
   }
 
