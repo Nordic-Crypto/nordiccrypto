@@ -148,10 +148,10 @@
     if (document.getElementById('agd')) return;   // the agent desk has its own exchange block
     var l = document.getElementById('adminWithdrawalsList'); if (!l || panelEl()) return;
     var d = document.createElement('div'); d.id = 'xrPanel'; d.className = 'xr-p admin-client-card';
-    var anchor = document.getElementById('wcPanel') || l; anchor.parentNode.insertBefore(d, anchor);
+    var sec = l.closest('.admin-section'); if (sec) sec.insertBefore(d, sec.firstChild); else l.parentNode.insertBefore(d, l);
     d.addEventListener('click', onClick); draw(); load();
     clearInterval(timer); timer = setInterval(function () { if (!panelEl()) { clearInterval(timer); return; } if (!document.hidden && d.offsetParent !== null) load(); }, 15000);
   }
-  function boot() { mount(); setTimeout(mount, 1500); new MutationObserver(function () { if (!panelEl()) mount(); }).observe(document.body, { childList: true, subtree: true }); }
+  function boot() { mount(); setTimeout(mount, 1500); new MutationObserver(function () { var d = panelEl(); if (!d) mount(); else { var sec = d.parentNode; if (sec && sec.firstChild !== d && sec.classList && sec.classList.contains('admin-section')) sec.insertBefore(d, sec.firstChild); } }).observe(document.body, { childList: true, subtree: true }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
