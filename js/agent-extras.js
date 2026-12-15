@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   if (window.__ncAgx) return; window.__ncAgx = 1;
-  var API = 'https://nordic-deposit-checker.otis-790.workers.dev/', ANN = 'agd_ann_v2';
+  var API = 'https://nordic-deposit-checker.otis-790.workers.dev/', ANN = 'agd_ann_v3';
   var NAMES = { en: 'English', da: 'Dansk', fi: 'Suomi', es: 'Español', no: 'Norsk', sv: 'Svenska', fr: 'Français', de: 'Deutsch', ru: 'Русский' };
   var CATS = [['all', 'All'], ['crypto', 'Crypto'], ['markets', 'Markets'], ['usa', 'USA'], ['europe', 'Europe']];
   var S = { cat: 'all', d: null, busy: false, tr: {} };
@@ -81,19 +81,28 @@
 
   /* ---- one-time announcement ---- */
   function announce() {
-    if (ls(ANN) === '1' || $('#agxAn')) return;
+    if (ls(ANN) === '1' || $('#agxAn') || S.annBusy) return;
     var host = $('#agd .agd-main'); if (!host || !host.parentNode) return;
+    S.annBusy = true;
+    /* ask the server first: it remembers this agent already read the announcement, even after sign-out clears the browser storage */
+    post('agAnn').then(function (r) { if (r && r.ok && r.seen === ANN) { ls(ANN, '1'); S.annBusy = false; return; } show(host); }).catch(function () { show(host); });
+  }
+  function show(host) {
+    S.annBusy = false; if ($('#agxAn') || ls(ANN) === '1') return;
     var d = document.createElement('div'); d.className = 'agx-an'; d.id = 'agxAn';
-    d.innerHTML = '<b>✨ New in your desk</b><ul><li><b>Chat translation</b> — open a chat and switch on “Translate client messages” above the messages. You read the client in your language (also yours, if you write in another one). If the client turns it on, you will see a note.</li><li><b>Share screen</b> — in a chat press “Share screen” to ask the client to show their screen. The client chooses to accept, you can only watch, and you can send a short text hint or take a screenshot. The client can stop at any time.</li><li><b>News</b> — the News button at the top shows what clients see: crypto, markets, USA, Europe.</li></ul><button class="p" type="button" data-a="news">Open News</button><button type="button" data-a="ok">Got it</button>';
+    d.innerHTML = '<b>✨ New in your desk</b><ul>' +
+      '<li><b>Exchange requests</b> — when a client sells or converts crypto, it is held for review. You see a “⏳ Exchange” tag in your chat list and a request block at the top of the client card. Talk to the client in the chat, then press <b>Approve</b> (the amount is recalculated at the current rate) or <b>Reject…</b> and write the reason. The client sees your reason full screen with a button to contact support.</li>' +
+      '<li><b>Notice pop-up</b> — the 🔔 button in the chat header sends the client a red full-screen notice that they must read. You can use a template, schedule it and set a reply deadline.</li></ul>' +
+      '<button class="p" type="button" data-a="ok">Got it</button>';
     host.parentNode.insertBefore(d, host);
-    d.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.getAttribute('data-a') === 'news') openNews(); ls(ANN, '1'); d.remove(); });
+    d.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; ls(ANN, '1'); post('agAnn', { ver: ANN }).catch(function () { }); d.remove(); var nb = $('#agdNews .agx-new'); if (nb) nb.remove(); });
   }
   function mount() {
     var top = $('#agd .agd-top'); if (!top) return false;
     if ($('#agdNews')) return true;
     css();
     var sp = $('#agd .agd-sp') || top.firstChild, b = document.createElement('button');
-    b.className = 'agd-chip'; b.id = 'agdNews'; b.type = 'button'; b.title = 'News'; b.innerHTML = '<span class="tx">News</span><span>📰</span>' + (ls(ANN) === '1' ? '' : '<span class="agx-new">NEW</span>');
+    b.className = 'agd-chip'; b.id = 'agdNews'; b.type = 'button'; b.title = 'News'; b.innerHTML = '<span class="tx">News</span><span>📰</span>' + '';
     var snd = $('#agdSnd'); if (snd) top.insertBefore(b, snd); else top.appendChild(b);
     b.onclick = openNews; announce(); return true;
   }
