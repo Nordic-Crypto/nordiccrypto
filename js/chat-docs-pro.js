@@ -27,6 +27,7 @@
     download: ['Download', 'Download', 'Lataa', 'Descargar', 'Last ned', 'Ladda ned', 'Télécharger', 'Herunterladen'],
     reqTitle: ['Document requested', 'Dokument anmodet', 'Asiakirjaa pyydetty', 'Documento solicitado', 'Dokument forespurt', 'Dokument begärt', 'Document demandé', 'Dokument angefordert'],
     action: ['Action required', 'Handling påkrævet', 'Toimenpide vaaditaan', 'Acción requerida', 'Handling kreves', 'Åtgärd krävs', 'Action requise', 'Aktion erforderlich'],
+    attach: ['Send a document or photo', 'Send et dokument eller foto', 'Lähetä asiakirja tai kuva', 'Enviar un documento o foto', 'Send et dokument eller bilde', 'Skicka ett dokument eller foto', 'Envoyer un document ou une photo', 'Dokument oder Foto senden'],
     upload: ['Upload file', 'Upload fil', 'Lähetä tiedosto', 'Subir archivo', 'Last opp fil', 'Ladda upp fil', 'Téléverser le fichier', 'Datei hochladen'],
     received: ['Document received', 'Dokument modtaget', 'Asiakirja vastaanotettu', 'Documento recibido', 'Dokument mottatt', 'Dokument mottaget', 'Document reçu', 'Dokument erhalten'],
     closed: ['Request closed', 'Anmodning lukket', 'Pyyntö suljettu', 'Solicitud cerrada', 'Forespørsel lukket', 'Begäran stängd', 'Demande clôturée', 'Anfrage geschlossen'],
@@ -163,6 +164,7 @@
       '.ncd-st.fulfilled{background:rgba(69,230,176,.12);color:#a7f3d0;border-top-color:rgba(69,230,176,.4)}' +
       '.ncd-st.cancelled{background:rgba(148,163,184,.1);color:#cbd5e1}' +
       /* client banner inside chat */
+      '.ncd-att{padding:6px 12px 0;display:flex}.ncd-attb{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px dashed rgba(120,140,170,.55);background:transparent;color:inherit;font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;opacity:.9}.ncd-attb:hover{opacity:1;border-color:#62e8c2}.ncd-attb .lg{opacity:.6;font-weight:500}.ncd-attb input{display:none}' +
       '.ncd-cb{display:flex;align-items:center;gap:10px;padding:10px 12px;background:linear-gradient(135deg,rgba(255,60,80,.28),rgba(255,60,80,.12));border-top:1px solid rgba(255,84,100,.6);color:#ffe4e8;font-size:12px}' +
       '.ncd-cb .tx{flex:1;min-width:0}.ncd-cb .tag{display:block;font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#ff8a98}' +
       '.ncd-cb b{display:block;color:#fff;font-size:13px;margin:2px 0;word-break:break-word}.ncd-cb span.n{opacity:.9;display:block;word-break:break-word}' +
@@ -666,6 +668,16 @@
     return r && r.status === 'open' ? r : null;
   }
   function seenGet() { try { return JSON.parse(lsGet('nc_docreq_seen') || '{}'); } catch (e) { return {}; } }
+  /* always-available attach bar for clients (no open request needed) */
+  function attachBar() {
+    var ab = document.getElementById('ncdAtt'), iw = $('#chatConversation .chat-input-wrap');
+    if (isAdminSession() || window.adminViewingEmail || !iw || !isChatOpen()) { if (ab) ab.remove(); return; }
+    if (ab && ab.getAttribute('data-l') === lang()) return;
+    if (ab) ab.remove();
+    ab = document.createElement('div'); ab.id = 'ncdAtt'; ab.className = 'ncd-att'; ab.setAttribute('data-l', lang());
+    ab.innerHTML = pickLabel('ncd-attb', 'client', '📎 ' + esc(T('attach')) + '<span class="lg"> · PDF, JPG, PNG</span>');
+    iw.parentNode.insertBefore(ab, iw);
+  }
   function clientAlerts() {
     var r = clientOpenReq(), tog = document.getElementById('chatToggle'), top = document.getElementById('ncdTop');
     var dot = document.getElementById('ncdDot');
@@ -674,6 +686,7 @@
       if (dot) dot.remove();
       if (top) top.remove();
       var cb0 = document.getElementById('ncdChatBar'); if (cb0) cb0.remove();
+      attachBar();
       return;
     }
     /* one in-app notification + sound per new request */
@@ -709,6 +722,7 @@
       top.querySelector('.tx').textContent = txt;
       top.querySelector('.go').textContent = T('uploadNow');
     } else if (top) top.remove();
+    var ab0 = document.getElementById('ncdAtt'); if (ab0) ab0.remove();
     /* banner inside the chat, above the composer */
     var iw = $('#chatConversation .chat-input-wrap'), cb = document.getElementById('ncdChatBar');
     if (iw && isChatOpen()) {
