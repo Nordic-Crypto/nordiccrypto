@@ -84,6 +84,7 @@
         '<button type="button" data-r="sc" title="Blockchain scanner" aria-label="Blockchain scanner">🔎</button><span class="sp"></span>' +
         '<button type="button" data-r="rf" title="Refresh" aria-label="Refresh">⟳</button>';
       d.insertBefore(b, main); b.appendChild(r); b.appendChild(main);
+      var an = $('#agxAn'); if (an && an.parentNode === d) d.insertBefore(an, b);
       r.onclick = function (e) {
         var x = e.target.closest('button'); if (!x) return; var k = x.getAttribute('data-r');
         if (k === 'in') { d.classList.remove('agd3-exf'); mark(); var a = $('#agdTabs [data-f="all"]'); if (a) a.click(); }
@@ -92,6 +93,9 @@
         else if (k === 'rf') { var f = $('#agdRf'); if (f) f.click(); }
       };
     }
+  }
+  function fixBanner() {
+    var d = $('#agd'), b = d && $('.agd3-body', d), an = $('#agxAn'); if (b && an && an.parentNode === b) d.insertBefore(an, b);
   }
   function mark() {
     var d = $('#agd'); if (!d) return; var on = d.classList.contains('agd3-exf');
@@ -188,12 +192,12 @@
     ls.onclick = function (e) { var x = e.target.closest('button[data-t]'); if (!x) return; tx.value = x.getAttribute('data-t'); tx.dispatchEvent(new Event('input', { bubbles: true })); p.hidden = true; tx.focus(); };
     p.onclick = function (e) { e.stopPropagation(); };
     document.addEventListener('click', function off() { if (!document.body.contains(p)) { document.removeEventListener('click', off); return; } p.hidden = true; });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !p.hidden) { p.hidden = true; } });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !p.hidden) { p.hidden = true; e.stopPropagation(); e.preventDefault(); } }, true);
   }
 
   function apply() {
     raf = 0; if (busy) return; busy = true;
-    try { if (obs) obs.disconnect(); css(); body(); sections(); strip(); queue(); tabs(); templates(); badges(); mark(); } catch (e) { try { console.warn('agd3', e); } catch (x) { } }
+    try { if (obs) obs.disconnect(); css(); body(); fixBanner(); sections(); strip(); queue(); tabs(); templates(); badges(); mark(); } catch (e) { try { console.warn('agd3', e); } catch (x) { } }
     busy = false; watch();
   }
   function watch() {
