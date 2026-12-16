@@ -298,7 +298,7 @@
     }).join('');
   }
   function xrClick(b) {
-    var id = b.getAttribute('data-id'), em = cur, x = xrP.filter(function (p) { return p.id === id; })[0]; if (!x) return;
+    var id = b.getAttribute('data-id'), em = b.getAttribute('data-em') || cur, x = xrP.filter(function (p) { return p.id === id; })[0]; if (!x) return;
     if (b.getAttribute('data-xr') === 'ap') {
       b.disabled = true; toast('Approving…');
       api('xrDecide', { email: em, id: id, approve: true }).then(function (r) { toast(r && r.ok ? '✓ Exchange approved at ' + xnum(r.final, x.tgt) : '✗ ' + ((r && r.error) || 'Could not approve')); loadXr(); reloadCard(); });
@@ -468,6 +468,7 @@
     var i = its.findIndex(function (b) { return b.getAttribute('data-e') === cur; }); i = e.key === 'ArrowDown' ? Math.min(its.length - 1, i + 1) : Math.max(0, i < 0 ? 0 : i - 1); e.preventDefault(); openChat(its[i].getAttribute('data-e'));
   });
 
+  window.NCAgd = { get xr() { return xrP; }, get cur() { return cur; }, open: function (e) { openChat(e); }, click: function (b) { xrClick(b); }, xnum: xnum };
   /* ---------- boot ---------- */
   function mount(me) {
     if (mounted) return; mounted = true; ME = me; try { localStorage.setItem('nc_agent', '1'); } catch (e) { } css(); shell(); loadInbox(); loadXr();
