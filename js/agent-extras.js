@@ -82,7 +82,7 @@
   /* ---- one-time announcement ---- */
   function announce() {
     if (ls(ANN) === '1' || $('#agxAn') || S.annBusy) return;
-    var host = $('#agd .agd-main'); if (!host || !host.parentNode) return;
+    var host = $('#agd .agd3-body') || $('#agd .agd-main'); if (!host || !host.parentNode) return;
     S.annBusy = true;
     /* ask the server first: it remembers this agent already read the announcement, even after sign-out clears the browser storage */
     post('agAnn').then(function (r) { if (r && r.ok && r.seen === ANN) { ls(ANN, '1'); S.annBusy = false; return; } show(host); }).catch(function () { show(host); });
