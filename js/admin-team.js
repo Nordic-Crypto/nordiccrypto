@@ -121,6 +121,7 @@ window.__atLogout = function () {
   }
   var gateAt = 0;
   window.__atGate = function (perm) {
+    if (document.getElementById('agd') || (ME && ME.agent)) return;   /* chat agents never see this dialog */
     if (Date.now() - gateAt < 1500) return; gateAt = Date.now(); gateCss();
     var old = $('atGate'); if (old) old.remove();
     var owner = perm === 'owner', name = owner ? 'Owner-only feature' : (PERMS[perm] || perm || 'this section');
@@ -155,7 +156,7 @@ window.__atLogout = function () {
     document.addEventListener('click', function () { lastTap = Date.now(); }, true);   // only a request the person just triggered may open the dialog; background refreshes stay quiet
     window.fetch = function (u, o) {
       var p = of.apply(this, arguments);
-      try { if (ME && ME.level === 'staff' && typeof u === 'string' && u.indexOf(BASE) === 0 && u.indexOf('action=') > -1 && Date.now() - lastTap < 3000) p.then(function (r) { if (!r || !r.ok) return; r.clone().json().then(function (j) { if (j && j.denied && j.needPerm) window.__atGate(j.needPerm); }).catch(function () { }); }).catch(function () { }); } catch (e) { }
+      try { if (ME && ME.level === 'staff' && !ME.agent && !document.getElementById('agd') && typeof u === 'string' && u.indexOf(BASE) === 0 && u.indexOf('action=') > -1 && Date.now() - lastTap < 3000) p.then(function (r) { if (!r || !r.ok) return; r.clone().json().then(function (j) { if (j && j.denied && j.needPerm) window.__atGate(j.needPerm); }).catch(function () { }); }).catch(function () { }); } catch (e) { }
       return p;
     };
   }
