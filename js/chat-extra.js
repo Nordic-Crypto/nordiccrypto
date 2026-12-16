@@ -80,12 +80,13 @@
   /* client chat: add the paperclip next to the message box */
   function clientBtn() {
     var inp = $('chatInput'); if (!inp || $('ncAttach')) return;
-    var b = document.createElement('button'); b.type = 'button'; b.id = 'ncAttach'; b.title = 'Send a photo'; b.textContent = '📎';
-    var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.style.display = 'none'; f.id = 'ncAttachFile';
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'ncAttach'; b.title = 'Send a photo or document'; b.textContent = '📎';
+    var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,application/pdf'; f.style.display = 'none'; f.id = 'ncAttachFile';
     b.onclick = function () { f.click(); };
     f.onchange = function () {
       var file = f.files && f.files[0]; f.value = '';
       var who = window.adminViewingEmail || undefined;
+      if (file && !/^image\//.test(file.type || '') && typeof window.NCSendDoc === 'function') { window.NCSendDoc(file, who); return; }
       sendImage(who, file, function () { if (typeof window.__ncChatPoll === 'function') window.__ncChatPoll(); });
     };
     inp.parentNode.insertBefore(b, inp); inp.parentNode.appendChild(f);
