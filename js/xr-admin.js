@@ -8,7 +8,8 @@
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function token() { return typeof window.getSessionToken === 'function' ? window.getSessionToken() : localStorage.getItem('session_token'); }
   function post(a, b) {
-    return fetch(BASE + '?action=' + a, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ token: token() }, b || {})) })
+    /* background reads use a URL object so a missing permission never opens the "Access required" dialog */
+    return fetch((a === 'xrCfgGet' || a === 'xrList') ? new URL(BASE + '?action=' + a) : BASE + '?action=' + a, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ token: token() }, b || {})) })
       .then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: 'Connection error' }; });
   }
   function toast(m, bad) { try { if (typeof window.toast === 'function') return window.toast(m, bad); } catch (e) { } }
@@ -118,8 +119,10 @@
     if (busy || !panelEl()) return; busy = true;
     Promise.all([post('xrCfgGet'), post('xrList')]).then(function (a) {
       busy = false;
+      var pe = panelEl(); if (pe) pe.style.display = ((!a[0] || !a[0].ok) && (!a[1] || !a[1].ok)) ? 'none' : '';   // no permission: the panel simply stays hidden
       if (a[0] && a[0].ok) { on = !!a[0].on; owner = !!a[0].owner; }
       if (a[1] && a[1].ok) { pend = a[1].pending || []; recent = a[1].recent || []; loaded = true; }
+      else if (a[0] && a[0].ok) loaded = true;
       var ae = document.activeElement; if (ae && panelEl() && panelEl().contains(ae) && ae.tagName === 'INPUT') return;   // do not wipe what is being typed
       draw();
     });
