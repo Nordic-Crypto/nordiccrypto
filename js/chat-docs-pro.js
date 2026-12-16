@@ -668,6 +668,7 @@
     return r && r.status === 'open' ? r : null;
   }
   function seenGet() { try { return JSON.parse(lsGet('nc_docreq_seen') || '{}'); } catch (e) { return {}; } }
+  window.NCSendDoc = function (file, email) { sendFile(file, email || (window.adminViewingEmail ? norm(window.adminViewingEmail) : ownEmail()), null, false); };
   /* always-available attach bar for clients (no open request needed) */
   function attachBar() {
     var ab = document.getElementById('ncdAtt'), iw = $('#chatConversation .chat-input-wrap');
