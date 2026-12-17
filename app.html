@@ -4364,7 +4364,7 @@ document.addEventListener('DOMContentLoaded', function(){
 <!-- SIDEBAR -->
 <div class="side" id="sideBar" style="display:none">
   <div class="brand">
-    <div class="blogo"><img src="logo.png?v=3" alt="NordicCrypto" onerror="this.style.display='none'" style="width:100%;height:100%;object-fit:cover;border-radius:10px;display:block"></div>
+    <div class="blogo"><img src="logo-256.png?v=1" alt="NordicCrypto" onerror="this.style.display='none'" style="width:100%;height:100%;object-fit:cover;border-radius:10px;display:block"></div>
     <div class="nm">Nordic<span>Crypto</span><small style="display:block;font-size:10px;font-weight:500;color:#7f94a3;letter-spacing:0;margin-top:1px">Banking for a better tomorrow</small></div>
   </div>
   <ul class="menu">
@@ -4893,7 +4893,7 @@ document.addEventListener('DOMContentLoaded', function(){
       <!-- STEP 1 -->
       <div class="onb-step on" id="onbStep1">
         <div class="onb-box">
-          <div class="onb-logo"><div class="blogo"><img src="logo.png?v=3" onerror="this.style.display='none'" style="width:100%;height:100%;object-fit:cover;border-radius:10px"></div>Nordic<span style="color:#7df3c8">Crypto</span></div>
+          <div class="onb-logo"><div class="blogo"><img src="logo-256.png?v=1" onerror="this.style.display='none'" style="width:100%;height:100%;object-fit:cover;border-radius:10px"></div>Nordic<span style="color:#7df3c8">Crypto</span></div>
           <div class="welcome-icon">💎</div>
           <h1>Welcome to your<br>personal crypto banking</h1>
           <p>Your secure gateway to digital assets.</p>
@@ -5391,7 +5391,7 @@ document.addEventListener('DOMContentLoaded', function(){
 <!-- ADMIN PANEL -->
 <div class="admin-panel" id="adminPanel">
   <div class="admin-top">
-    <div class="admin-brand"><div class="blogo"><img src="logo.png?v=3" onerror="this.style.display='none'" style="width:100%;height:100%;object-fit:cover;border-radius:10px"></div><div>Nordic<span>Crypto</span> · <b style="color:#a78bfa">Admin</b></div></div>
+    <div class="admin-brand"><div class="blogo"><img src="logo-256.png?v=1" onerror="this.style.display='none'" style="width:100%;height:100%;object-fit:cover;border-radius:10px"></div><div>Nordic<span>Crypto</span> · <b style="color:#a78bfa">Admin</b></div></div>
     <div class="admin-top-actions">
   <span class="admin-user" id="adminUser">admin@nordiccrypto.net</span>
   
@@ -5960,9 +5960,9 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
   
 <script>
-// Service worker (sw.js) is registered by js/install-pro.js; it never caches, so clients always get the latest version.
+// Service worker (sw.js) is registered by js/install-pro.js; it keeps versioned scripts and styles on the device (js/ and css/ files with ?v=), refreshed quietly in the background.
 // Cleanup of old caches from earlier versions:
-if (window.caches) { caches.keys().then(function(keys){ keys.forEach(function(k){ caches.delete(k); }); }).catch(function(){}); }
+if (window.caches) { caches.keys().then(function(keys){ keys.forEach(function(k){ if (k !== 'nc-static-v1' && k !== 'nc-offline-v1') caches.delete(k); }); }).catch(function(){}); }
 
 // 🛡️ Инициализация чата и загрузка истории при открытии
 document.addEventListener('DOMContentLoaded', function(){
@@ -6263,7 +6263,7 @@ document.addEventListener('DOMContentLoaded', function(){
 <script src="js/app.legacy.js?v=20261210b"></script>
 <script src="js/exdash-pro.js?v=20261204a"></script>
 <script src="js/activity-pro.js?v=1"></script>
-<script src="js/topbar-pro.js?v=20261117"></script>
+<script src="js/topbar-pro.js?v=20261217"></script>
 <script src="js/legacy-fix.js?v=20261118fx2"></script>
 <!-- <script src="js/session-fix.js?v=20261017"></script> -->
 <script src="js/deposit-flow.js?v=20261125"></script>
@@ -7206,7 +7206,7 @@ document.addEventListener('DOMContentLoaded', function() {
   <!-- 🎁 ПРЕЛОАДЕР: Красивый экран загрузки вместо черного фона -->
 <div id="ncPreloader" style="position:fixed;inset:0;background:#0B1220;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99999;transition:opacity 0.4s ease;">
   <div style="width:80px;height:80px;border-radius:20px;background:linear-gradient(135deg,#00E5FF,#8B5CF6);display:flex;align-items:center;justify-content:center;margin-bottom:24px;box-shadow:0 20px 40px -10px rgba(0,229,255,0.4);">
-    <img src="logo.png?v=3" alt="N" style="width:50px;height:50px;object-fit:contain;" onerror="this.outerHTML='<span style=\'font-size:40px;font-weight:800;color:#fff\'>N</span>'">
+    <img src="logo-256.png?v=1" alt="N" style="width:50px;height:50px;object-fit:contain;" onerror="this.outerHTML='<span style=\'font-size:40px;font-weight:800;color:#fff\'>N</span>'">
   </div>
   <div style="width:40px;height:40px;border:3px solid rgba(255,255,255,0.1);border-top-color:#00E5FF;border-radius:50%;animation:ncSpin 1s linear infinite;"></div>
   <div style="color:#94A3B8;font-size:14px;margin-top:20px;font-weight:500;">Loading your account...</div>
@@ -7276,7 +7276,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <script src="js/addressbook-pro.js?v=1"></script>
 <script src="js/address-pro.js?v=4"></script>
 <script src="js/cards-pro.js?v=4"></script>
-<script src="js/card-skins.js?v=7" defer></script>
+<script src="js/card-skins.js?v=8" defer></script>
 <!-- dash-v4.js (old "v4" skin) disabled: the new dashboard design in bankdash-pro.css replaces it; turning html.v4 on re-applies the old grid over the new layout -->
 <script src="js/format-pro.js?v=2"></script>
 <script src="lang-pro.js?v=1"></script>
@@ -7348,7 +7348,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <script>__ncA("js/receipt-sender-admin.js?v=1mint1")</script>
 <script>__ncA("js/agent-admin.js?v=2mint1")</script>
 <script>__ncA("js/agent-desk.js?v=30")</script>
-<script src="js/holiday-pro.js?v=22"></script>
+<script src="js/holiday-pro.js?v=23"></script>
 <script src="js/holiday-fx.js?v=4mint1"></script>
 <script src="js/chat-live.js?v=2mint1"></script>
 <style id="np-inline-css">
@@ -7627,7 +7627,7 @@ body.np-adm #notifPanel{z-index:4700!important}body.np-adm #notifOverlay{z-index
 
 </script>
  <link rel="stylesheet" href="css/bankdash-pro.css?v=24">
-<script src="js/bankdash-pro.js?v=24"></script>
+<script src="js/bankdash-pro.js?v=25"></script>
 <script src="js/chat-docs-pro.js?v=9"></script>
 <script src="js/chat-translate.js?v=8"></script>
 <script src="js/news-client.js?v=4"></script>
