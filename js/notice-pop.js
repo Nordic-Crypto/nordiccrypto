@@ -391,6 +391,15 @@
     window.addEventListener('focus', function () { setTimeout(poll, 300); });
     setInterval(function () { if (!cur && mode === '' && queue.length && !($('ncNotice') && $('ncNotice').classList.contains('on'))) { var d = pending(); if (d.length) show(); } }, 20000);
   }
+  /* admin preview (view-as-client): shows the notice exactly as the client sees it, nothing is saved */
+  window.ncNoticePreview = function (n) {
+    try {
+      css(); ensure(); var w = $('ncNotice'); if (!w) return;
+      w.innerHTML = build(n, 1); w.classList.add('on'); w.setAttribute('data-preview', '1');
+      var tg = document.createElement('div'); tg.style.cssText = 'position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#7c3aed;color:#fff;padding:6px 14px;border-radius:99px;font:700 12px system-ui;z-index:5;white-space:nowrap'; tg.textContent = 'PREVIEW · this is what the client sees · nothing is saved'; w.appendChild(tg);
+      if (!w.__pv) { w.__pv = 1; w.addEventListener('click', function (e) { if (w.getAttribute('data-preview') !== '1') return; if (e.target.closest('button') || e.target === w) { e.stopPropagation(); e.preventDefault(); w.classList.remove('on'); w.innerHTML = ''; w.removeAttribute('data-preview'); } }, true); }
+    } catch (e) { }
+  };
   window.ncNoticePoll = poll;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
