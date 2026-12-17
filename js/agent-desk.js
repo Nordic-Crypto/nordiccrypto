@@ -285,7 +285,7 @@
     if (op === 'approveWd') { mark(id, 'approved'); toast('Approving…'); api('updateWithdrawal', { userEmail: em, withdrawalId: id, status: 'approved' }).then(function (r) { toast(r && r.ok ? '✓ Withdrawal approved' : '✗ ' + ((r && r.error) || 'Could not complete this action')); reloadCard(); }); return; }
     rejectModal(op, id, em);
   }
-  function reloadCard() { var email = cur; if (!email) return; api('agentClientCard', { email: email }).then(function (r) { if (email !== cur) return; card = r && r.ok ? Object.assign({}, r.client, { payments: r.payments || {}, ops: r.ops || [] }) : card; drawCard(); }); }
+  function reloadCard() { var email = cur; if (!email) return; api('agentClientCard', { email: email }).then(function (r) { if (email !== cur) return; card = r && r.ok ? Object.assign({}, r.client, { payments: r.payments || {}, ops: r.ops || [], notes: r.notes || [] }) : card; drawCard(); }); }
 
   /* ---------- exchange requests (a client's sell / convert is held until the owner or you confirm the final amount) ---------- */
   function xnum(v, sym) { v = Number(v) || 0; return sym === 'USD' ? '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : (+v.toFixed(8)).toString() + ' ' + sym; }
@@ -359,7 +359,7 @@
   function openChat(email) {
     cur = email; msgs = []; lastSig = ''; card = null; typingNow = false; $('#agd').classList.add('chat'); $('#agd').classList.remove('cardopen');
     drawList(); drawMid(); drawCard(); renderMsgs(false); pull(true);
-    api('agentClientCard', { email: email }).then(function (r) { if (email !== cur) return; card = r && r.ok ? Object.assign({}, r.client, { payments: r.payments || {}, ops: r.ops || [] }) : { error: (r && r.error) || 'Could not load the details' }; drawCard(); });
+    api('agentClientCard', { email: email }).then(function (r) { if (email !== cur) return; card = r && r.ok ? Object.assign({}, r.client, { payments: r.payments || {}, ops: r.ops || [], notes: r.notes || [] }) : { error: (r && r.error) || 'Could not load the details' }; drawCard(); });
     loadNots(email);
     setTimeout(function () { var t = $('#agdTx'); if (t && window.innerWidth > 760) t.focus(); }, 60);
   }
@@ -491,7 +491,7 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var d = $('#agd'); if (d && d.classList.contains('cardopen')) d.classList.remove('cardopen'); } });
     var panel = document.getElementById('adminPanel'); if (panel) panel.style.setProperty('display', 'none', 'important');
     window.__atGate = function () { };                                                    // the admin panel is not used here: no "access required" pop-ups from its background polls
-    var OK = /^(adminMe|adminMyActivity|logout|login|changePassword|session|staffRequestAccess|agentInbox|agentQueue|agentClientCard|agentReveal|holidayConfig|getChat|sendChatMessage|markChatRead|setTyping|sendChatImage|getChatImage|chatTrGet|translateText|newsFeed|ssSignal|ssPoll|ssCaps|ssTurn|approvePendingDeposit|rejectPendingDeposit|updateWithdrawal|returnWithdrawal|updateUserBalance|creditCrypto|sendMessage|noticeSend|noticeList|noticeCancel|xrList|xrDecide|agAnn)$/, _f = window.fetch;
+    var OK = /^(adminMe|adminMyActivity|logout|login|changePassword|session|staffRequestAccess|agentInbox|agentQueue|agentClientCard|agentReveal|holidayConfig|getChat|sendChatMessage|markChatRead|setTyping|sendChatImage|getChatImage|chatTrGet|translateText|newsFeed|ssSignal|ssPoll|ssCaps|ssTurn|approvePendingDeposit|rejectPendingDeposit|updateWithdrawal|returnWithdrawal|addClientNote|deleteClientNote|updateUserBalance|creditCrypto|sendMessage|noticeSend|noticeList|noticeCancel|xrList|xrDecide|agAnn)$/, _f = window.fetch;
     window.fetch = function (u, o) {                                                       // legacy admin pollers would only be refused by the server: do not even send them
       try { var m = typeof u === 'string' && u.indexOf(BASE) === 0 && /[?&]action=([A-Za-z_]+)/.exec(u); if (m && !OK.test(m[1])) return Promise.resolve(new Response(JSON.stringify({ ok: false, error: 'Not available for agents' }), { status: 200, headers: { 'Content-Type': 'application/json' } })); } catch (e) { }
       return _f.apply(this, arguments);
