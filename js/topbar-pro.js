@@ -31,7 +31,7 @@
     if (c) Array.prototype.forEach.call(c.children, tag);
     if (!t.querySelector('.tbp-logo')) {
       var lg = document.createElement('a'); lg.className = 'tbp-x tbp-logo'; lg.href = '#'; lg.setAttribute('aria-label', 'NordicCrypto');
-      lg.innerHTML = '<span class="tbp-lm"><img src="logo.png" alt="" onerror="this.style.display=\'none\'"></span><span class="tbp-wm">Nordic<b>Crypto</b></span>';
+      lg.innerHTML = '<span class="tbp-lm"><img src="logo-256.png?v=1" alt="" onerror="this.style.display=\'none\'"></span><span class="tbp-wm">Nordic<b>Crypto</b></span>';
       lg.addEventListener('click', function (e) { e.preventDefault(); var d = document.querySelector('.mi[data-p="dash"]'); if (d) d.click(); window.scrollTo(0, 0); });
       t.insertBefore(lg, t.firstChild);
     }
