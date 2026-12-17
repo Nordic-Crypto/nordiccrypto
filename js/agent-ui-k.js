@@ -1,13 +1,13 @@
 /* Agent desk · design "K" (dark, strict, amber accent). Additive: it only restyles the desk and adds an icon rail and the
-   "Open client" window (wallet, requests, history, details, access). The classic desk stays the default; the switch in the
-   top bar turns this design on or off. Any error here switches back to Classic by itself. */
+   "Open client" window (wallet, requests, history, details, access). This design opens by default; the switch in the
+   top bar goes back to Classic. Any error here switches back to Classic by itself. */
 (function () {
   'use strict';
   if (window.__agdk) return; window.__agdk = 1;
   var KEY = 'agd_ui', on = false, dead = false, drawer = null, dtab = 'wallet', obs = null, raf = 0, last = '';
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var get = function () { try { return localStorage.getItem(KEY) === 'k'; } catch (e) { return false; } };
+  var get = function () { try { return localStorage.getItem(KEY) !== 'classic'; } catch (e) { return true; } };
   var put = function (v) { try { localStorage.setItem(KEY, v ? 'k' : 'classic'); } catch (e) { } };
   var N = function () { return window.NCAgd || null; };
   var money = function (v, c) { v = Number(v) || 0; var cur = (c && c.currency) || 'USD', r = cur === 'EUR' ? (c.eurR || .92) : cur === 'SEK' ? (c.sekR || 10.45) : 1; var s = cur === 'EUR' ? '€' : cur === 'SEK' ? 'kr ' : '$'; return s + (v * r).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
