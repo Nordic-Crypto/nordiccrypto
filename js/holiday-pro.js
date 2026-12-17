@@ -58,7 +58,7 @@
   function css() {
     if ($('#holCss')) return; var s = document.createElement('style'); s.id = 'holCss';
     s.textContent =
-      '#holSnow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:100045}' +
+      '#holSnow{display:none!important;position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:100045}' +
       '#holGar{position:fixed;left:0;right:0;top:0;height:3px;pointer-events:none;z-index:100046;background:linear-gradient(90deg,#ff5a5f,#ffd166,#6ee7a8,#6aa9ff,#ff5a5f);background-size:300% 100%;animation:holRb 14s linear infinite;opacity:.9}' +
       '@keyframes holRb{to{background-position:300% 0}}' +
             '@keyframes holTw{0%,100%{opacity:1}50%{opacity:.35}}' +
@@ -129,7 +129,7 @@
   window.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch' && !e.isPrimary) return; px = e.clientX; py = e.clientY; }, { passive: true });
   window.addEventListener('pointerleave', function () { px = py = -999; }); document.addEventListener('mouseleave', function () { px = py = -999; });
   function startSnow() {
-    if (cv || !CFG.snow) return; cv = document.createElement('canvas'); cv.id = 'holSnow'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv); cx = cv.getContext('2d');
+    if (true) return; /* falling snow removed (heavy on weak devices); the rest of the holiday theme stays */ if (cv || !CFG.snow) return; cv = document.createElement('canvas'); cv.id = 'holSnow'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv); cx = cv.getContext('2d');
     resize(); lightTheme = document.documentElement.getAttribute('data-theme') === 'light'; buildSprites();
     var n = W < 700 ? 30 : W < 1200 ? 46 : 64; seedFlakes(n); last = 0; slow = 0; frames = 0; acc = 0;
     if (reduced()) { staticSnow = true; drawStatic(); return; }                              // system asks for less motion: a calm, still snowfall instead of nothing
@@ -260,7 +260,7 @@
     var c = $('#holChip'); if (!c) { c = document.createElement('button'); c.id = 'holChip'; c.type = 'button'; c.title = 'Turn the holiday effects on or off'; document.body.appendChild(c); c.onclick = function () { try { if (window.__holFx && window.__holFx.open && window.__holFx.open()) return; } catch (e) { } LS.set('nc_hol_off', userOff() ? '' : '1'); apply(); }; }
     var hub = !!(window.__holFx && window.__holFx.open && !isStaffView() && !isLanding() && $('#mainApp') && $('#mainApp').getClientRects().length);
     if (hub) { c.remove(); return; }
-    c.innerHTML = userOff() ? '<i>❄</i> Holiday mode off' : '<i>❄</i> Snow on';
+    c.innerHTML = userOff() ? '<i>❄</i> Holiday mode off' : '<i>❄</i> Holiday mode on';
     if (!userOff()) { clearTimeout(c._h); c._h = setTimeout(function () { if (c && !userOff()) c.style.opacity = '.28'; }, 6000); c.style.opacity = ''; c.style.pointerEvents = ''; }
   }
   function countdown() {
