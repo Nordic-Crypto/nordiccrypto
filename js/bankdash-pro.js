@@ -746,7 +746,7 @@
           '<button type="button" class="bd-mh-tile" data-mh="bonus"><span class="bd-mh-tile-ic">' + ICO.gift + '</span><span>Bonus & Rewards</span></button>' +
         '</div>' +
         '<div class="bd-mh-row">' +
-          '<button type="button" class="bd-mh-pill" id="bdMhSnow">❄ Snow on</button>' +
+          '<button type="button" class="bd-mh-pill" id="bdMhSnow">❄ Holiday mode on</button>' +
           '<button type="button" class="bd-mh-pill danger" id="bdMhLogout">Log out</button>' +
         '</div>' +
       '</div>';
@@ -760,7 +760,7 @@
       if (av) av.textContent = nm.slice(0, 2).toUpperCase();
       if (sn) {
         var off = lsGet('nc_hol_off') === '1' || document.documentElement.classList.contains('hk-nosnow');
-        sn.textContent = off ? '❄ Holiday mode off' : '❄ Snow on';
+        sn.textContent = off ? '❄ Holiday mode off' : '❄ Holiday mode on';
       }
       hub.classList.add('on');
     }
