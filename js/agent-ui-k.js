@@ -57,6 +57,17 @@
     '#agdkDr .kv{padding:6px 14px;border-radius:12px;background:#15161b;border:1px solid #23252c}#agdkDr .kv div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(128,128,128,.12)}#agdkDr .kv div:last-child{border:0}#agdkDr .kv span{color:#80828a}#agdkDr .kv b{text-align:right;word-break:break-all}' +
     '#agdkDr .ac{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;padding:12px 14px;border-radius:12px;background:#15161b;border:1px solid #23252c;font-size:12.5px}#agdkDr .ac i{font-style:normal;color:#7fd99a;margin-right:6px}#agdkDr .ac i.n{color:#ff8a8a}' +
     '#agdkDr .em{color:#80828a;padding:18px 4px;text-align:center}' +
+    '#agdkQ{position:absolute;left:64px;top:48px;right:0;bottom:0;z-index:5;background:var(--bg);display:none;flex-direction:column;color:var(--tx)}#agdkQ.on{display:flex}' +
+    '#agdkQ .qh{display:flex;align-items:center;gap:12px;padding:16px 24px 8px;flex-wrap:wrap}#agdkQ .qh h2{margin:0;font-size:20px}#agdkQ .qh .sp{flex:1}' +
+    '#agdkQ .qt{display:flex;gap:6px;padding:4px 24px 12px;flex-wrap:wrap}#agdkQ .qt button{height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--ln);background:var(--p2);color:var(--mu);font:700 12.5px system-ui;cursor:pointer}#agdkQ .qt button.on{border-color:var(--ac);color:var(--ac);background:rgba(232,176,74,.1)}#agdkQ .qt em{font-style:normal;margin-left:6px;background:var(--ac);color:var(--acx);border-radius:8px;padding:0 6px;font-size:10.5px;font-weight:900}' +
+    '#agdkQ .ql{flex:1;overflow:auto;padding:0 24px 24px;display:flex;flex-direction:column;gap:8px}' +
+    '#agdkQ .qr{display:flex;gap:14px;align-items:center;padding:12px 16px;border-radius:12px;background:var(--p1);border:1px solid var(--ln);flex-wrap:wrap}#agdkQ .qr.wt{border-color:rgba(232,176,74,.45)}' +
+    '#agdkQ .qi{width:38px;height:38px;border-radius:10px;background:var(--p2);display:grid;place-items:center;font-size:17px;flex:none}' +
+    '#agdkQ .qm{flex:1;min-width:180px}#agdkQ .qm b{display:block;font-size:14px}#agdkQ .qm small{display:block;color:var(--mu)}#agdkQ .qm a{color:var(--ac);cursor:pointer;font-weight:700;background:none;border:0;padding:0;font:700 12.5px system-ui}' +
+    '#agdkQ .qs{text-align:right;margin-left:auto}#agdkQ .st{display:inline-block;font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px;background:rgba(232,176,74,.15);color:var(--ac)}#agdkQ .st.completed{background:rgba(127,217,154,.14);color:var(--ok)}' +
+    '#agdkQ .bs{display:flex;gap:6px;margin-top:6px;justify-content:flex-end;flex-wrap:wrap}#agdkQ .bt{height:32px;padding:0 13px;border-radius:8px;background:var(--p2);border:1px solid var(--ln);color:var(--tx);font:800 12px system-ui;cursor:pointer}#agdkQ .bt.g{background:var(--ac);color:var(--acx);border-color:var(--ac)}#agdkQ .bt.r{color:#e5534b}#agdkQ .bt:disabled{opacity:.5}' +
+    '#agdkQ .em{color:var(--mu);text-align:center;padding:40px 10px}' +
+    '@media(max-width:760px){#agdkQ{left:0}#agdkQ .qh,#agdkQ .qt,#agdkQ .ql{padding-left:14px;padding-right:14px}}' +
     '@media(max-width:760px){#agd.agdk .agd-main{margin-left:0}.agdk-rail{display:none}#agdkDr .ac{grid-template-columns:1fr}.agdk-oc{font-size:0;padding:0 11px;min-width:40px}.agdk-oc:before{content:"👤";font-size:15px}}';
 
   function addCss() { if ($('#agdCssK')) return; var s = document.createElement('style'); s.id = 'agdCssK'; s.textContent = CSS; document.head.appendChild(s); }
@@ -64,12 +75,13 @@
   function rail() {
     var d = $('#agd'); if (!d || $('.agdk-rail', d)) return;
     var r = document.createElement('div'); r.className = 'agdk-rail';
-    r.innerHTML = '<div class="lg">N</div><button type="button" data-k="inbox" class="on" title="Inbox" aria-label="Inbox">💬</button><button type="button" data-k="xr" title="Exchange reviews" aria-label="Exchange reviews">⏳<em hidden></em></button><button type="button" data-k="scan" title="Scanner" aria-label="Scanner">🔎</button><button type="button" data-k="snd" title="Sound" aria-label="Sound">🔔</button>';
+    r.innerHTML = '<div class="lg">N</div><button type="button" data-k="inbox" class="on" title="Inbox" aria-label="Inbox">💬</button><button type="button" data-k="q" title="Withdrawals, deposits and exchanges" aria-label="Requests">💸<em hidden></em></button><button type="button" data-k="xr" title="Exchange reviews" aria-label="Exchange reviews">⏳<em hidden></em></button><button type="button" data-k="scan" title="Scanner" aria-label="Scanner">🔎</button><button type="button" data-k="snd" title="Sound" aria-label="Sound">🔔</button>';
     d.appendChild(r);
     r.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return; var k = b.getAttribute('data-k');
-      if (k === 'inbox') { d.classList.remove('agdk-exf'); $('[data-k="xr"]', r).classList.remove('on'); b.classList.add('on'); }
-      else if (k === 'xr') { var f = d.classList.toggle('agdk-exf'); b.classList.toggle('on', f); $('[data-k="inbox"]', r).classList.toggle('on', !f); }
+      if (k === 'q') { toggleQ(); return; }
+      if (k === 'inbox') { closeQ(); d.classList.remove('agdk-exf'); $('[data-k="xr"]', r).classList.remove('on'); b.classList.add('on'); }
+      else if (k === 'xr') { closeQ(); var f = d.classList.toggle('agdk-exf'); b.classList.toggle('on', f); $('[data-k="inbox"]', r).classList.toggle('on', !f); }
       else if (k === 'scan') { var s = $('#agdScan'); if (s) s.click(); }
       else if (k === 'snd') { var n = $('#agdSnd'); if (n) n.click(); }
     });
@@ -77,6 +89,7 @@
   function tick() {
     var d = $('#agd'); if (!d || !on) return;
     var n = N(), b = $('.agdk-rail [data-k="xr"] em'); if (b && n) { var c = (n.xr || []).length; var t = c ? String(c) : ''; if (b.textContent !== t) { b.textContent = t; b.hidden = !c; } }
+    qLoad(false);
     var h = $('#agdMid .agd-ch'); if (h && !$('.agdk-oc', h)) { var o = document.createElement('button'); o.type = 'button'; o.className = 'agdk-oc'; o.textContent = '👤 Open client'; o.onclick = openDrawer; var anchor = h.querySelector('.agd-bell') || h.querySelector('.agd-info'); if (anchor) h.insertBefore(o, anchor); else h.appendChild(o); }
     if (drawer && drawer.classList.contains('on') && n && n.cur !== drawer.getAttribute('data-for')) closeDrawer();
   }
@@ -95,6 +108,8 @@
       var t = b.getAttribute('data-t'); if (t) { dtab = t; draw(); return; }
       var op = b.getAttribute('data-op'), n = N(); if (op && n) { n.act(op, b.getAttribute('data-id')); return; }
       if (b.hasAttribute('data-xr') && n) { n.click(b); return; }
+      if (b.getAttribute('data-k') === 'notice') { var nb = document.getElementById('agdBell') || document.getElementById('agdNs'); closeDrawer(); if (nb) nb.click(); else toast('Open the client card to send a notice'); return; }
+      if (b.getAttribute('data-k') === 'chat') { closeDrawer(); return; }
       if (b.getAttribute('data-k') === 'fund') { var f = document.getElementById('agdAddF'); if (f) { closeDrawer(); f.click(); } else toast('Open the client card to add funds'); }
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && drawer.classList.contains('on')) { e.stopPropagation(); closeDrawer(); } }, true);
@@ -141,7 +156,7 @@
         (c.assets || []).map(function (a) { return '<div><small>' + esc(a.name || a.sym) + '</small><b>' + esc(coin(a.amount)) + ' ' + esc(a.sym) + '</b><i>≈ ' + esc(money(a.usd, c)) + '</i></div>'; }).join('') + '</div>' +
         (cnt ? '<div class="rq wt"><div class="m"><b>⏳ ' + cnt + ' request' + (cnt > 1 ? 's' : '') + ' waiting</b><small>Withdrawals, deposits and exchanges need a decision</small></div><div class="r"><button class="bt g" type="button" data-t="req">Review</button></div></div>' : '') +
         '<div class="h5">PAYMENT DETAILS</div><div class="kv">' + (function () { var p = c.payments || {}, h = ''; h += '<div><span>IBAN</span><b>' + esc(p.iban || 'Not connected') + '</b></div>'; h += '<div><span>Bitcoin address</span><b>' + esc(p.btc || 'Not connected') + '</b></div>'; h += '<div><span>Ethereum address</span><b>' + esc(p.eth || 'Not connected') + '</b></div>'; (p.dests || []).forEach(function (d) { h += '<div><span>Payout · ' + esc(d.method) + (d.holder ? ' · ' + esc(d.holder) : '') + '</span><b>' + esc(d.masked) + '</b></div>'; }); return h; })() + '</div>' +
-        '<div class="bs" style="justify-content:flex-start"><button class="bt g" type="button" data-k="fund">+ Add funds</button></div>';
+        '<div class="h5">QUICK ACTIONS</div><div class="bs" style="justify-content:flex-start"><button class="bt g" type="button" data-k="fund">+ Add funds</button><button class="bt" type="button" data-k="notice">🔔 Send notice</button><button class="bt" type="button" data-t="req">⏳ Requests</button><button class="bt" type="button" data-k="chat">💬 Back to chat</button></div>';
     } else if (dtab === 'req') {
       body = '<div class="h5">WAITING FOR A DECISION</div>';
       xr.forEach(function (x) { body += '<div class="rq wt"><div class="m"><b>Exchange · ' + esc(n.xnum(x.amount, x.src)) + ' → ' + esc(x.tgt) + '</b><small>Client saw ≈ ' + esc(n.xnum(x.est, x.tgt)) + (x.now ? ' · now ' + esc(n.xnum(x.now, x.tgt)) : '') + '</small></div><div class="r"><span class="st">⏳ Awaiting confirmation</span><div class="bs"><button class="bt g" data-xr="ap" data-id="' + esc(x.id) + '"' + (x.now ? '' : ' disabled') + '>Approve</button><button class="bt r" data-xr="rj" data-id="' + esc(x.id) + '">Reject…</button></div></div></div>'; });
@@ -160,13 +175,63 @@
     box.innerHTML = head + tb + '<div class="db">' + body + '</div>'; var nb = $('.db', box); if (nb && sig === last) nb.scrollTop = keep; last = sig;
   }
 
+
+  /* ---------- Requests queue (all clients) ---------- */
+  var qd = null, qtab = 'all', qitems = [], qbusy = false, qt = 0;
+  var QI = { withdrawal: '⬆', crypto_deposit: '⬇', deposit: '⬇', exchange: '⇄' }, QL = { withdrawal: 'Withdrawal', crypto_deposit: 'Crypto deposit', deposit: 'Deposit', exchange: 'Exchange' };
+  function qFilter(it) { return qtab === 'all' ? it.status !== 'completed' : qtab === 'wd' ? it.kind === 'withdrawal' && it.status !== 'completed' : qtab === 'dep' ? it.kind === 'crypto_deposit' || it.kind === 'deposit' : qtab === 'xr' ? it.kind === 'exchange' : it.status === 'completed'; }
+  function qLoad(force) {
+    var n = N(); if (!n || !n.api || qbusy || !on) return; if (!force && !(qd && qd.classList.contains('on')) && qitems.length && Date.now() - qt < 7000) return;
+    qbusy = true;
+    n.api('agentQueue', {}).then(function (r) { qbusy = false; qt = Date.now(); if (r && r.ok) { qitems = r.items || []; qBadge(); if (qd && qd.classList.contains('on')) qDraw(); } }).catch(function () { qbusy = false; });
+  }
+  function qCount() { var c = 0; qitems.forEach(function (x) { if (x.status !== 'completed') c++; }); return c; }
+  function qBadge() { var b = $('.agdk-rail [data-k="q"] em'); if (!b) return; var c = qCount(), t = c ? String(c) : ''; if (b.textContent !== t) { b.textContent = t; b.hidden = !c; } }
+  function qBuild() {
+    if (qd) return; var d = $('#agd'); if (!d) return;
+    qd = document.createElement('div'); qd.id = 'agdkQ'; d.appendChild(qd);
+    qd.addEventListener('click', function (e) {
+      var b = e.target.closest('button,a'); if (!b) return; var n = N(); if (!n) return;
+      var t = b.getAttribute('data-q'); if (t) { qtab = t; qDraw(); return; }
+      if (b.getAttribute('data-go')) { var em = b.getAttribute('data-go'); closeQ(); n.open(em); return; }
+      if (b.getAttribute('data-rf')) { qLoad(true); return; }
+      var em2 = b.getAttribute('data-em'), op = b.getAttribute('data-op'), id = b.getAttribute('data-id');
+      if (op && em2) { n.actFor(op, id, em2); setTimeout(function () { qLoad(true); }, 2200); setTimeout(function () { qLoad(true); }, 5000); return; }
+      if (b.hasAttribute('data-xr') && em2) { n.click(b); setTimeout(function () { qLoad(true); }, 2200); setTimeout(function () { qLoad(true); }, 5000); }
+    });
+    qd.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); closeQ(); } }, true);
+  }
+  function qDraw() {
+    if (!qd) return; var n = N(), xrm = {}; if (n) (n.xr || []).forEach(function (x) { xrm[x.id] = x; });
+    var cnt = { all: 0, wd: 0, dep: 0, xr: 0, sent: 0 };
+    qitems.forEach(function (x) { if (x.status === 'completed') cnt.sent++; else { cnt.all++; if (x.kind === 'withdrawal') cnt.wd++; else if (x.kind === 'exchange') cnt.xr++; else cnt.dep++; } });
+    var tabs = [['all', 'All waiting'], ['wd', 'Withdrawals'], ['dep', 'Deposits'], ['xr', 'Exchanges'], ['sent', 'Sent · can be cancelled']];
+    var list = qitems.filter(qFilter);
+    var h = '<div class="qh"><h2>Requests</h2><span class="sp"></span><button type="button" class="bt" data-rf="1" style="height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--ln);background:var(--p2);color:var(--tx);font:700 12.5px system-ui;cursor:pointer">⟳ Refresh</button></div><div class="qt">' + tabs.map(function (t) { return '<button type="button" data-q="' + t[0] + '" class="' + (qtab === t[0] ? 'on' : '') + '">' + t[1] + (cnt[t[0]] ? '<em>' + cnt[t[0]] + '</em>' : '') + '</button>'; }).join('') + '</div><div class="ql">';
+    if (!list.length) h += '<div class="em">' + (qbusy && !qitems.length ? 'Loading…' : 'Nothing here right now.') + '</div>';
+    list.forEach(function (x) {
+      var id = esc(x.id), em = esc(x.email), isDep = x.kind === 'crypto_deposit' || x.kind === 'deposit', bs = '', amt;
+      if (x.kind === 'exchange') amt = coin(x.amount) + ' ' + esc(x.cur) + ' → ' + esc(x.to); else if (x.kind === 'crypto_deposit') amt = coin(x.amount) + ' ' + esc(x.cur) + (x.usd ? ' ≈ $' + Number(x.usd).toLocaleString('en-US', { maximumFractionDigits: 2 }) : ''); else if (x.asset && x.assetAmount) amt = coin(x.assetAmount) + ' ' + esc(x.asset); else amt = '$' + Number(x.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (x.kind === 'crypto_deposit') bs = '<button class="bt g" data-op="approveDep" data-id="' + id + '" data-em="' + em + '">Approve</button><button class="bt r" data-op="rejectDep" data-id="' + id + '" data-em="' + em + '">Reject…</button>';
+      else if (x.kind === 'withdrawal' && x.status === 'pending') bs = '<button class="bt g" data-op="approveWd" data-id="' + id + '" data-em="' + em + '">Approve</button><button class="bt r" data-op="rejectWd" data-id="' + id + '" data-em="' + em + '">Reject…</button>';
+      else if (x.kind === 'withdrawal' && x.status === 'hold') bs = '<button class="bt r" data-op="rejectWd" data-id="' + id + '" data-em="' + em + '">Reject…</button>';
+      else if (x.kind === 'withdrawal' && x.status === 'completed') bs = '<button class="bt r" data-op="returnWd" data-id="' + id + '" data-em="' + em + '">Cancel and refund</button>';
+      else if (x.kind === 'exchange') { var xr = xrm[x.id]; bs = '<button class="bt g" data-xr="ap" data-id="' + id + '" data-em="' + em + '"' + (xr && xr.now ? '' : ' disabled') + '>Approve</button><button class="bt r" data-xr="rj" data-id="' + id + '" data-em="' + em + '">Reject…</button>'; }
+      var stl = x.status === 'hold' ? 'On 24h hold' : x.status === 'completed' ? 'Sent' : isDep ? 'Awaiting admin confirmation' : 'Awaiting confirmation';
+      h += '<div class="qr' + (x.status === 'completed' ? '' : ' wt') + '"><div class="qi">' + (QI[x.kind] || '•') + '</div><div class="qm"><b>' + (QL[x.kind] || x.kind) + ' · ' + amt + '</b><small>' + esc(x.name) + ' · ' + esc([x.method, when(x.at)].filter(Boolean).join(' · ')) + '</small><a data-go="' + em + '">Open chat</a></div><div class="qs"><span class="st ' + esc(x.status) + '">' + stl + '</span>' + (bs ? '<div class="bs">' + bs + '</div>' : '') + '</div></div>';
+    });
+    qd.innerHTML = h + '</div>';
+  }
+  function toggleQ() { qBuild(); if (!qd) return; var o = !qd.classList.contains('on'); qd.classList.toggle('on', o); var r = $('.agdk-rail'); if (r) { [].forEach.call(r.querySelectorAll('button'), function (b) { b.classList.toggle('on', o ? b.getAttribute('data-k') === 'q' : b.getAttribute('data-k') === 'inbox'); }); } if (o) { qDraw(); qLoad(true); } }
+  function closeQ() { if (qd && qd.classList.contains('on')) { qd.classList.remove('on'); var b = $('.agdk-rail [data-k="inbox"]'); if (b) { [].forEach.call($('.agdk-rail').querySelectorAll('button'), function (x) { x.classList.remove('on'); }); b.classList.add('on'); } } }
+
   /* ---------- on / off ---------- */
   function apply() {
     var d = $('#agd'); if (!d || !$('#agdCss')) return false;
     addCss(); d.classList.add('agdk'); rail(); on = true; tick(); return true;
   }
   function revert(why) {
-    on = false; var d = $('#agd'); if (d) d.classList.remove('agdk', 'agdk-exf'); var r = $('.agdk-rail'); if (r) r.remove(); closeDrawer(); var s = $('#agdCssK'); if (s) s.remove();
+    on = false; var d = $('#agd'); if (d) d.classList.remove('agdk', 'agdk-exf'); var r = $('.agdk-rail'); if (r) r.remove(); closeDrawer(); if (qd) { qd.remove(); qd = null; } var s = $('#agdCssK'); if (s) s.remove();
     var o = [].slice.call(document.querySelectorAll('.agdk-oc')); o.forEach(function (e) { e.remove(); }); if (why) put(false); sw();
   }
   function sw() {
