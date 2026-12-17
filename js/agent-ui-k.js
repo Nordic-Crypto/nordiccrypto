@@ -68,6 +68,23 @@
     '#agdkQ .bs{display:flex;gap:6px;margin-top:6px;justify-content:flex-end;flex-wrap:wrap}#agdkQ .bt{height:32px;padding:0 13px;border-radius:8px;background:var(--p2);border:1px solid var(--ln);color:var(--tx);font:800 12px system-ui;cursor:pointer}#agdkQ .bt.g{background:var(--ac);color:var(--acx);border-color:var(--ac)}#agdkQ .bt.r{color:#e5534b}#agdkQ .bt:disabled{opacity:.5}' +
     '#agdkQ .em{color:var(--mu);text-align:center;padding:40px 10px}' +
     '@media(max-width:760px){#agdkQ{left:0}#agdkQ .qh,#agdkQ .qt,#agdkQ .ql{padding-left:14px;padding-right:14px}}' +
+    '#agd.agdk #agdCard.agdk-has>.agd-ct,#agd.agdk #agdCard.agdk-has>.agd-sec{display:none}#agd.agdk #agdCard.agdk-has{padding:12px;gap:10px;overflow:auto}' +
+    '.agdk-card{display:flex;flex-direction:column;gap:10px;color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:13px}' +
+    '.agdk-card .kb{padding:14px;border-radius:12px;background:var(--p2);border:1px solid var(--ln)}' +
+    '.agdk-card .hd{display:flex;gap:12px;align-items:center}.agdk-card .av{width:46px;height:46px;border-radius:50%;background:#b0386f;color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}.agdk-card .hd b{display:block;font-size:16px;word-break:break-word}.agdk-card .hd button{border:0;background:none;color:var(--mu);font:12px system-ui;padding:0;cursor:pointer;text-align:left;word-break:break-all}' +
+    '.agdk-card .tg{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}.agdk-card .tg span{padding:2px 9px;border-radius:6px;background:var(--p1);font-size:11px;font-weight:700;color:var(--mu)}.agdk-card .tg .ok{color:var(--ok)}.agdk-card .tg .wr{color:var(--wr)}' +
+    '.agdk-card .lab{font-size:10.5px;letter-spacing:.12em;font-weight:800;color:var(--mu)}.agdk-card .big{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:2px 0}' +
+    '.agdk-card .br{display:flex;height:7px;border-radius:9px;overflow:hidden;margin:8px 0;background:var(--p1)}.agdk-card .br i{display:block}.agdk-card .lg{display:flex;gap:12px;font-size:11.5px;color:var(--mu);flex-wrap:wrap}.agdk-card .lg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}' +
+    '.agdk-card .ac{display:grid;grid-template-columns:1fr 1fr;gap:8px}.agdk-card .ac button{height:40px;border-radius:10px;border:1px solid var(--ln);background:var(--p2);color:var(--tx);font:800 12.5px system-ui;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}.agdk-card .ac button:hover{border-color:var(--ac)}.agdk-card .ac .g{background:var(--ac);color:var(--acx);border-color:var(--ac)}.agdk-card .ac em{font-style:normal;background:var(--ac);color:var(--acx);border-radius:8px;padding:0 6px;font-size:10px;font-weight:900}.agdk-card .ac .g em{background:var(--acx);color:var(--ac)}' +
+    '.agdk-card .xq{padding:10px 12px;border-radius:12px;border:1px solid rgba(232,176,74,.45);background:rgba(232,176,74,.07)}.agdk-card .xq b{display:block}.agdk-card .xq small{color:var(--mu)}.agdk-card .xq .bs{display:flex;gap:6px;margin-top:8px}.agdk-card .xq .bs button{flex:1;height:30px;border-radius:8px;border:1px solid var(--ln);background:var(--p2);color:var(--tx);font:800 12px system-ui;cursor:pointer}.agdk-card .xq .bs .g{background:var(--ac);color:var(--acx);border-color:var(--ac)}.agdk-card .xq .bs .r{color:#e5534b}.agdk-card .xq .bs button:disabled{opacity:.5}' +
+    '.agdk-card .tb{display:flex;gap:2px;border-bottom:1px solid var(--ln);margin:0 -14px;padding:0 10px}.agdk-card .tb button{padding:9px 10px;background:none;border:0;border-bottom:2px solid transparent;color:var(--mu);font:700 12px system-ui;cursor:pointer}.agdk-card .tb button.on{color:var(--ac);border-color:var(--ac)}' +
+    '.agdk-card .rw{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;font-size:13px;border-bottom:1px solid rgba(128,128,128,.12)}.agdk-card .rw:last-child{border:0}.agdk-card .rw>span{color:var(--mu)}.agdk-card .rw b{text-align:right;word-break:break-all}.agdk-card .rw small{display:block;color:var(--mu);font-size:11px;font-weight:600}.agdk-card .dt{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:8px}' +
+    '.agdk-card .mn{border:1px solid var(--ln);background:var(--p1);color:var(--tx);border-radius:8px;padding:3px 9px;font:700 11px system-ui;cursor:pointer}' +
+    '.agdk-card textarea{width:100%;min-height:110px;margin-top:8px;border-radius:10px;border:1px solid var(--ln);background:var(--p1);color:var(--tx);padding:10px 12px;font:13px system-ui;resize:vertical}' +
+    '.agdk-card .em{color:var(--mu);text-align:center;padding:14px 4px}.agdk-card .more{width:100%;margin-top:8px;height:32px;border-radius:8px;border:1px solid var(--ln);background:var(--p1);color:var(--ac);font:800 12px system-ui;cursor:pointer}' +
+    '.agdk-card .rq{padding:10px 0;border-bottom:1px solid rgba(128,128,128,.12);display:flex;gap:10px;flex-wrap:wrap;align-items:center}.agdk-card .rq:last-child{border:0}.agdk-card .rq .m{flex:1;min-width:120px}.agdk-card .rq b{display:block;font-size:12.5px}.agdk-card .rq small{color:var(--mu);display:block;font-size:11px}.agdk-card .rq .r{margin-left:auto;text-align:right}' +
+    '.agdk-card .st{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:99px;background:rgba(232,176,74,.15);color:var(--ac)}.agdk-card .st.completed{background:rgba(127,217,154,.14);color:var(--ok)}.agdk-card .st.rejected{background:rgba(255,138,138,.14);color:#e5534b}' +
+    '.agdk-card .bs{display:flex;gap:6px;margin-top:5px;justify-content:flex-end;flex-wrap:wrap}.agdk-card .bt{height:28px;padding:0 10px;border-radius:7px;background:var(--p1);border:1px solid var(--ln);color:var(--tx);font:800 11.5px system-ui;cursor:pointer}.agdk-card .bt.g{background:var(--ac);color:var(--acx);border-color:var(--ac)}.agdk-card .bt.r{color:#e5534b}' +
     '@media(max-width:760px){#agd.agdk .agd-main{margin-left:0}.agdk-rail{display:none}#agdkDr .ac{grid-template-columns:1fr}.agdk-oc{font-size:0;padding:0 11px;min-width:40px}.agdk-oc:before{content:"👤";font-size:15px}}';
 
   function addCss() { if ($('#agdCssK')) return; var s = document.createElement('style'); s.id = 'agdCssK'; s.textContent = CSS; document.head.appendChild(s); }
@@ -225,13 +242,85 @@
   function toggleQ() { qBuild(); if (!qd) return; var o = !qd.classList.contains('on'); qd.classList.toggle('on', o); var r = $('.agdk-rail'); if (r) { [].forEach.call(r.querySelectorAll('button'), function (b) { b.classList.toggle('on', o ? b.getAttribute('data-k') === 'q' : b.getAttribute('data-k') === 'inbox'); }); } if (o) { qDraw(); qLoad(true); } }
   function closeQ() { if (qd && qd.classList.contains('on')) { qd.classList.remove('on'); var b = $('.agdk-rail [data-k="inbox"]'); if (b) { [].forEach.call($('.agdk-rail').querySelectorAll('button'), function (x) { x.classList.remove('on'); }); b.classList.add('on'); } } }
 
+
+  /* ---------- right card (compact, tabbed) ---------- */
+  var ctab = 'wallet', cobs = null, cdraw = 0;
+  var noteKey = function (em) { return 'agd_note_' + em; };
+  function cbox() { return $('#agdCard'); }
+  function kcard() {
+    if (!on) return; var box = cbox(), n = N(); if (!box || !n) return;
+    var c = n.card, ok = !!(n.cur && c && !c.error);
+    if (!ok) { box.classList.remove('agdk-has'); var o = $('.agdk-card', box); if (o) o.remove(); return; }
+    var el = $('.agdk-card', box);
+    if (!el) { el = document.createElement('div'); el.className = 'agdk-card'; box.insertBefore(el, box.firstChild); el.addEventListener('click', cclick); el.addEventListener('input', function (e) { if (e.target && e.target.getAttribute('data-note')) { try { localStorage.setItem(noteKey(n.cur), e.target.value); } catch (x) { } } }); }
+    box.classList.add('agdk-has');
+    el.innerHTML = cHtml(c, n);
+  }
+  function cHtml(c, n) {
+    var tot = c.totalUsd || 0, pc = function (v) { return tot > 0 ? Math.max(0, v / tot * 100) : 0; };
+    var nm = c.name || n.cur || '', ini = String(nm).split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map(function (p) { return p[0]; }).join('').toUpperCase() || '?';
+    var kyc = String(c.kyc || '').toLowerCase(), kt = c.verified || /approved|verified/.test(kyc) ? '<span class="ok">✓ Verified</span>' : /pending|review/.test(kyc) ? '<span class="wr">Verification pending</span>' : '<span class="wr">Not verified</span>';
+    var pend = pending(c, n), xr = (n.xr || []).filter(function (x) { return x.email === n.cur; }), cnt = pend.length + xr.length;
+    var h = '<div class="kb"><div class="hd"><div class="av">' + esc(ini) + '</div><div style="min-width:0"><b>' + esc(nm) + '</b><button type="button" data-ka="copy" title="Copy e-mail">' + esc(c.email || n.cur) + ' ⧉</button></div></div><div class="tg">' + (c.accountType ? '<span>' + esc(c.accountType === 'exchange' ? 'Exchange' : c.accountType === 'banking' ? 'Banking' : c.accountType) + '</span>' : '') + kt + (c.cardStatus ? '<span>Card ' + esc(c.cardStatus) + '</span>' : '') + (c.country ? '<span>' + esc(c.country) + '</span>' : '') + '</div></div>';
+    h += '<div class="kb"><div class="lab">TOTAL BALANCE</div><div class="big">' + esc(money(tot, c)) + '</div><div class="br"><i style="width:' + pc(c.cashUsd) + '%;background:#6aa9ff"></i><i style="width:' + pc(c.btcUsd) + '%;background:#ffb454"></i><i style="width:' + pc(c.ethUsd) + '%;background:#a78bfa"></i><i style="width:' + pc(c.otherUsd) + '%;background:#26a17b"></i></div><div class="lg"><span><i style="background:#6aa9ff"></i>Cash</span><span><i style="background:#ffb454"></i>BTC</span><span><i style="background:#a78bfa"></i>ETH</span>' + ((c.assets || []).length ? '<span><i style="background:#26a17b"></i>Other</span>' : '') + '</div></div>';
+    xr.forEach(function (x) { h += '<div class="xq"><b>⏳ Exchange · ' + esc(n.xnum(x.amount, x.src)) + ' → ' + esc(x.tgt) + '</b><small>Client saw ≈ ' + esc(n.xnum(x.est, x.tgt)) + (x.now ? ' · now ' + esc(n.xnum(x.now, x.tgt)) : '') + '</small><div class="bs"><button type="button" class="g" data-xr="ap" data-id="' + esc(x.id) + '"' + (x.now ? '' : ' disabled') + '>Approve</button><button type="button" class="r" data-xr="rj" data-id="' + esc(x.id) + '">Reject…</button></div></div>'; });
+    h += '<div class="ac"><button type="button" class="g" data-ka="fund">＋ Add funds</button><button type="button" data-ka="notice">🔔 Send notice</button><button type="button" data-ka="req">⏳ Requests' + (cnt ? ' <em>' + cnt + '</em>' : '') + '</button><button type="button" data-ka="open">👤 Open client</button></div>';
+    var tabs = [['wallet', 'Wallet'], ['pay', 'Payout'], ['act', 'Activity'], ['note', 'Notes']];
+    h += '<div class="kb" style="padding-top:0"><div class="tb">' + tabs.map(function (t) { return '<button type="button" data-kt="' + t[0] + '" class="' + (ctab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>';
+    if (ctab === 'wallet') {
+      h += '<div class="rw"><span><i class="dt" style="background:#6aa9ff"></i>Cash</span><b>' + esc(money(c.cashUsd, c)) + '</b></div><div class="rw"><span><i class="dt" style="background:#ffb454"></i>Bitcoin</span><b>' + esc(coin(c.btc)) + ' BTC<small>≈ ' + esc(money(c.btcUsd, c)) + '</small></b></div><div class="rw"><span><i class="dt" style="background:#a78bfa"></i>Ethereum</span><b>' + esc(coin(c.eth)) + ' ETH<small>≈ ' + esc(money(c.ethUsd, c)) + '</small></b></div>' +
+        (c.assets || []).map(function (a) { return '<div class="rw"><span><i class="dt" style="background:' + esc(a.color || '#26a17b') + '"></i>' + esc(a.name || a.sym) + '</span><b>' + esc(coin(a.amount)) + ' ' + esc(a.sym) + '<small>≈ ' + esc(money(a.usd, c)) + '</small></b></div>'; }).join('') +
+        '<div class="rw"><span>Client since</span><b>' + (c.joinedAt ? esc(new Date(c.joinedAt).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })) : '—') + '</b></div><div class="rw"><span>Account · Currency</span><b>' + esc(c.accountNo || '—') + ' · ' + esc(c.currency || 'USD') + '</b></div><div class="rw"><span>Transactions</span><b>' + esc(String(c.txCount || 0)) + '</b></div>';
+    } else if (ctab === 'pay') {
+      var p = c.payments || {};
+      var short = function (a) { a = String(a || ''); return a.length > 22 ? a.slice(0, 10) + '…' + a.slice(-8) : a; };
+      h += '<div class="rw"><span>Bitcoin address</span><b>' + (p.btc ? esc(short(p.btc)) : 'Not connected') + '</b></div><div class="rw"><span>Ethereum address</span><b>' + (p.eth ? esc(short(p.eth)) : 'Not connected') + '</b></div>';
+      h += '<div class="rw"><span>Bank account (IBAN)</span><b>' + (p.iban ? '<span data-v="iban">' + esc(p.iban) + '</span> <button type="button" class="mn" data-rev="iban" data-mask="' + esc(p.iban) + '">Show</button>' : 'Not connected') + '</b></div>';
+      (p.dests || []).forEach(function (d) { h += '<div class="rw"><span>Payout · ' + esc(d.method) + (d.holder ? ' · ' + esc(d.holder) : '') + '</span><b><span data-v="' + esc(d.id) + '">' + esc(d.masked) + '</span> <button type="button" class="mn" data-rev="' + esc(d.id) + '" data-mask="' + esc(d.masked) + '">Show</button></b></div>'; });
+      h += '<small style="display:block;color:var(--mu);margin-top:6px">Full details are logged when shown.</small>';
+    } else if (ctab === 'act') {
+      var o = (c.ops || []).slice(0, 5);
+      h += o.length ? o.map(function (x) { return opRow(x, c); }).join('') + ((c.ops || []).length > 5 ? '<button type="button" class="more" data-ka="open">All activity →</button>' : '') : '<div class="em">No deposits or withdrawals yet.</div>';
+    } else {
+      var v = ''; try { v = localStorage.getItem(noteKey(n.cur)) || ''; } catch (e) { }
+      h += '<textarea data-note="1" maxlength="1000" placeholder="Private note about this client (saved on this device)">' + esc(v) + '</textarea>';
+    }
+    return h + '</div>';
+  }
+  function cclick(e) {
+    var b = e.target.closest('button'); if (!b) return; var n = N(); if (!n) return;
+    var kt = b.getAttribute('data-kt'); if (kt) { ctab = kt; kcard(); return; }
+    var op = b.getAttribute('data-op'); if (op) { n.act(op, b.getAttribute('data-id')); return; }
+    if (b.hasAttribute('data-xr')) { n.click(b); return; }
+    var rv = b.getAttribute('data-rev');
+    if (rv) {
+      var sp = b.parentNode.querySelector('[data-v="' + rv + '"]'); if (!sp) return;
+      if (b.getAttribute('data-on')) { sp.textContent = b.getAttribute('data-mask'); b.textContent = 'Show'; b.removeAttribute('data-on'); return; }
+      b.disabled = true; var em = n.cur;
+      n.api('agentReveal', { email: em, what: rv }).then(function (r) { b.disabled = false; if (em !== n.cur) return; if (r && r.ok && r.value) { sp.textContent = r.value; b.textContent = 'Hide'; b.setAttribute('data-on', '1'); setTimeout(function () { if (b.getAttribute('data-on') && document.body.contains(b)) b.click(); }, 20000); } else toast((r && r.error) || 'Not available'); }).catch(function () { b.disabled = false; });
+      return;
+    }
+    var k = b.getAttribute('data-ka');
+    if (k === 'copy') { try { navigator.clipboard.writeText((n.card && n.card.email) || n.cur); toast('E-mail copied'); } catch (x) { } }
+    else if (k === 'fund') { var f = document.getElementById('agdAddF'); if (f) f.click(); else toast('Not available now'); }
+    else if (k === 'notice') { var nb = document.getElementById('agdBell') || document.getElementById('agdNs'); if (nb) nb.click(); else toast('Not available now'); }
+    else if (k === 'req') { openDrawer(); dtab = 'req'; if (drawer) draw(); }
+    else if (k === 'open') { openDrawer(); }
+  }
+  function startCard() {
+    var box = cbox(); if (!box || cobs) return;
+    cobs = new MutationObserver(function () { if (cdraw) return; cdraw = requestAnimationFrame(function () { cdraw = 0; try { kcard(); } catch (e) { revert(true); } }); });
+    cobs.observe(box, { childList: true }); kcard();
+  }
+  function stopCard() { if (cobs) { cobs.disconnect(); cobs = null; } var b = cbox(); if (b) { b.classList.remove('agdk-has'); var o = $('.agdk-card', b); if (o) o.remove(); } }
+
   /* ---------- on / off ---------- */
   function apply() {
     var d = $('#agd'); if (!d || !$('#agdCss')) return false;
-    addCss(); d.classList.add('agdk'); rail(); on = true; tick(); return true;
+    addCss(); d.classList.add('agdk'); rail(); on = true; tick(); startCard(); return true;
   }
   function revert(why) {
-    on = false; var d = $('#agd'); if (d) d.classList.remove('agdk', 'agdk-exf'); var r = $('.agdk-rail'); if (r) r.remove(); closeDrawer(); if (qd) { qd.remove(); qd = null; } var s = $('#agdCssK'); if (s) s.remove();
+    on = false; stopCard(); var d = $('#agd'); if (d) d.classList.remove('agdk', 'agdk-exf'); var r = $('.agdk-rail'); if (r) r.remove(); closeDrawer(); if (qd) { qd.remove(); qd = null; } var s = $('#agdCssK'); if (s) s.remove();
     var o = [].slice.call(document.querySelectorAll('.agdk-oc')); o.forEach(function (e) { e.remove(); }); if (why) put(false); sw();
   }
   function sw() {
