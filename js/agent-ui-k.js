@@ -193,6 +193,37 @@
   }
 
 
+
+  /* ---------- sound + browser-window signal for new requests ---------- */
+  var qseen = null, actx = null, tflash = 0, ttitle = '', talert = '';
+  function soundOn() { try { return localStorage.getItem('agd_sound') !== '0'; } catch (e) { return true; } }
+  function beep() {
+    if (!soundOn()) return;
+    try {
+      var A = window.AudioContext || window.webkitAudioContext; if (!A) return; actx = actx || new A(); if (actx.state === 'suspended') actx.resume();
+      [[880, 0], [1175, .16]].forEach(function (t) { var o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = t[0]; g.gain.setValueAtTime(0.0001, actx.currentTime + t[1]); g.gain.exponentialRampToValueAtTime(.22, actx.currentTime + t[1] + .02); g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + t[1] + .26); o.connect(g); g.connect(actx.destination); o.start(actx.currentTime + t[1]); o.stop(actx.currentTime + t[1] + .3); });
+    } catch (e) { }
+  }
+  function stopFlash() { if (tflash) { clearInterval(tflash); tflash = 0; if (ttitle) document.title = ttitle; } }
+  function flash(msg) {
+    talert = msg; if (document.hasFocus() && !document.hidden) return;
+    if (tflash) return; ttitle = document.title; var on1 = false;
+    tflash = setInterval(function () { on1 = !on1; document.title = on1 ? talert : ttitle; if (document.hasFocus() && !document.hidden) stopFlash(); }, 900);
+  }
+  function desktopNote(msg) { try { if (window.Notification && Notification.permission === 'granted' && (document.hidden || !document.hasFocus())) { var nt = new Notification('Nordic Crypto · new request', { body: msg, tag: 'agdk-req' }); nt.onclick = function () { window.focus(); nt.close(); }; setTimeout(function () { nt.close(); }, 9000); } } catch (e) { } }
+  function qAlert(items) {
+    var cur = {}, fresh = [];
+    items.forEach(function (x) { if (x.status !== 'completed') { cur[x.kind + ':' + x.id] = 1; if (qseen && !qseen[x.kind + ':' + x.id]) fresh.push(x); } });
+    qseen = cur;
+    if (!fresh.length) return;
+    var x = fresh[0], lab = { withdrawal: 'Withdrawal', crypto_deposit: 'Deposit', deposit: 'Deposit', exchange: 'Exchange' }[x.kind] || 'Request';
+    var msg = (fresh.length > 1 ? fresh.length + ' new requests' : lab + ' · ' + (x.name || x.email));
+    beep(); flash('🔔 ' + msg); desktopNote(msg); toast('🔔 ' + msg);
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) stopFlash(); });
+  window.addEventListener('focus', stopFlash);
+  document.addEventListener('click', function () { try { if (actx && actx.state === 'suspended') actx.resume(); } catch (e) { } }, true);
+  function notifyBtn() { try { return window.Notification && Notification.permission !== 'granted' && Notification.permission !== 'denied'; } catch (e) { return false; } }
   /* ---------- Requests queue (all clients) ---------- */
   var qd = null, qtab = 'all', qitems = [], qbusy = false, qt = 0;
   var QI = { withdrawal: '⬆', crypto_deposit: '⬇', deposit: '⬇', exchange: '⇄' }, QL = { withdrawal: 'Withdrawal', crypto_deposit: 'Crypto deposit', deposit: 'Deposit', exchange: 'Exchange' };
@@ -200,7 +231,7 @@
   function qLoad(force) {
     var n = N(); if (!n || !n.api || qbusy || !on) return; if (!force && !(qd && qd.classList.contains('on')) && qitems.length && Date.now() - qt < 7000) return;
     qbusy = true;
-    n.api('agentQueue', {}).then(function (r) { qbusy = false; qt = Date.now(); if (r && r.ok) { qitems = r.items || []; qBadge(); if (qd && qd.classList.contains('on')) qDraw(); } }).catch(function () { qbusy = false; });
+    n.api('agentQueue', {}).then(function (r) { qbusy = false; qt = Date.now(); if (r && r.ok) { qitems = r.items || []; try { qAlert(qitems); } catch (e) { } qBadge(); if (qd && qd.classList.contains('on')) qDraw(); } }).catch(function () { qbusy = false; });
   }
   function qCount() { var c = 0; qitems.forEach(function (x) { if (x.status !== 'completed') c++; }); return c; }
   function qBadge() { var b = $('.agdk-rail [data-k="q"] em'); if (!b) return; var c = qCount(), t = c ? String(c) : ''; if (b.textContent !== t) { b.textContent = t; b.hidden = !c; } }
@@ -212,6 +243,7 @@
       var t = b.getAttribute('data-q'); if (t) { qtab = t; qDraw(); return; }
       if (b.getAttribute('data-go')) { var em = b.getAttribute('data-go'); closeQ(); n.open(em); return; }
       if (b.getAttribute('data-rf')) { qLoad(true); return; }
+      if (b.getAttribute('data-na')) { try { Notification.requestPermission().then(function () { qDraw(); toast('Desktop alerts are on'); }); } catch (x) { } return; }
       var em2 = b.getAttribute('data-em'), op = b.getAttribute('data-op'), id = b.getAttribute('data-id');
       if (op && em2) { n.actFor(op, id, em2); setTimeout(function () { qLoad(true); }, 2200); setTimeout(function () { qLoad(true); }, 5000); return; }
       if (b.hasAttribute('data-xr') && em2) { n.click(b); setTimeout(function () { qLoad(true); }, 2200); setTimeout(function () { qLoad(true); }, 5000); }
@@ -224,7 +256,7 @@
     qitems.forEach(function (x) { if (x.status === 'completed') cnt.sent++; else { cnt.all++; if (x.kind === 'withdrawal') cnt.wd++; else if (x.kind === 'exchange') cnt.xr++; else cnt.dep++; } });
     var tabs = [['all', 'All waiting'], ['wd', 'Withdrawals'], ['dep', 'Deposits'], ['xr', 'Exchanges'], ['sent', 'Sent · can be cancelled']];
     var list = qitems.filter(qFilter);
-    var h = '<div class="qh"><h2>Requests</h2><span class="sp"></span><button type="button" class="bt" data-rf="1" style="height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--ln);background:var(--p2);color:var(--tx);font:700 12.5px system-ui;cursor:pointer">⟳ Refresh</button></div><div class="qt">' + tabs.map(function (t) { return '<button type="button" data-q="' + t[0] + '" class="' + (qtab === t[0] ? 'on' : '') + '">' + t[1] + (cnt[t[0]] ? '<em>' + cnt[t[0]] + '</em>' : '') + '</button>'; }).join('') + '</div><div class="ql">';
+    var h = '<div class="qh"><h2>Requests</h2><span class="sp"></span>' + (notifyBtn() ? '<button type="button" class="bt" data-na="1" style="height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--ln);background:var(--p2);color:var(--tx);font:700 12.5px system-ui;cursor:pointer">🔔 Desktop alerts</button>' : '') + '<button type="button" class="bt" data-rf="1" style="height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--ln);background:var(--p2);color:var(--tx);font:700 12.5px system-ui;cursor:pointer">⟳ Refresh</button></div><div class="qt">' + tabs.map(function (t) { return '<button type="button" data-q="' + t[0] + '" class="' + (qtab === t[0] ? 'on' : '') + '">' + t[1] + (cnt[t[0]] ? '<em>' + cnt[t[0]] + '</em>' : '') + '</button>'; }).join('') + '</div><div class="ql">';
     if (!list.length) h += '<div class="em">' + (qbusy && !qitems.length ? 'Loading…' : 'Nothing here right now.') + '</div>';
     list.forEach(function (x) {
       var id = esc(x.id), em = esc(x.email), isDep = x.kind === 'crypto_deposit' || x.kind === 'deposit', bs = '', amt;
@@ -244,7 +276,7 @@
 
 
   /* ---------- right card (compact, tabbed) ---------- */
-  var ctab = 'wallet', cobs = null, cdraw = 0;
+  var ctab = 'wallet', cobs = null, cdraw = 0, ndraft = {};
   var noteKey = function (em) { return 'agd_note_' + em; };
   function cbox() { return $('#agdCard'); }
   function kcard() {
@@ -252,9 +284,9 @@
     var c = n.card, ok = !!(n.cur && c && !c.error);
     if (!ok) { box.classList.remove('agdk-has'); var o = $('.agdk-card', box); if (o) o.remove(); return; }
     var el = $('.agdk-card', box);
-    if (!el) { el = document.createElement('div'); el.className = 'agdk-card'; box.insertBefore(el, box.firstChild); el.addEventListener('click', cclick); el.addEventListener('input', function (e) { if (e.target && e.target.getAttribute('data-note')) { try { localStorage.setItem(noteKey(n.cur), e.target.value); } catch (x) { } } }); }
+    if (!el) { el = document.createElement('div'); el.className = 'agdk-card'; box.insertBefore(el, box.firstChild); el.addEventListener('click', cclick); el.addEventListener('input', function (e) { var nn = N(); if (e.target && e.target.getAttribute('data-note') && nn && nn.cur) ndraft[nn.cur] = e.target.value; }); }
     box.classList.add('agdk-has');
-    el.innerHTML = cHtml(c, n);
+    el.innerHTML = cHtml(c, n); var nt0 = $('[data-note]', el); if (nt0 && ndraft[n.cur]) nt0.value = ndraft[n.cur];
   }
   function cHtml(c, n) {
     var tot = c.totalUsd || 0, pc = function (v) { return tot > 0 ? Math.max(0, v / tot * 100) : 0; };
@@ -265,7 +297,7 @@
     h += '<div class="kb"><div class="lab">TOTAL BALANCE</div><div class="big">' + esc(money(tot, c)) + '</div><div class="br"><i style="width:' + pc(c.cashUsd) + '%;background:#6aa9ff"></i><i style="width:' + pc(c.btcUsd) + '%;background:#ffb454"></i><i style="width:' + pc(c.ethUsd) + '%;background:#a78bfa"></i><i style="width:' + pc(c.otherUsd) + '%;background:#26a17b"></i></div><div class="lg"><span><i style="background:#6aa9ff"></i>Cash</span><span><i style="background:#ffb454"></i>BTC</span><span><i style="background:#a78bfa"></i>ETH</span>' + ((c.assets || []).length ? '<span><i style="background:#26a17b"></i>Other</span>' : '') + '</div></div>';
     xr.forEach(function (x) { h += '<div class="xq"><b>⏳ Exchange · ' + esc(n.xnum(x.amount, x.src)) + ' → ' + esc(x.tgt) + '</b><small>Client saw ≈ ' + esc(n.xnum(x.est, x.tgt)) + (x.now ? ' · now ' + esc(n.xnum(x.now, x.tgt)) : '') + '</small><div class="bs"><button type="button" class="g" data-xr="ap" data-id="' + esc(x.id) + '"' + (x.now ? '' : ' disabled') + '>Approve</button><button type="button" class="r" data-xr="rj" data-id="' + esc(x.id) + '">Reject…</button></div></div>'; });
     h += '<div class="ac"><button type="button" class="g" data-ka="fund">＋ Add funds</button><button type="button" data-ka="notice">🔔 Send notice</button><button type="button" data-ka="req">⏳ Requests' + (cnt ? ' <em>' + cnt + '</em>' : '') + '</button><button type="button" data-ka="open">👤 Open client</button></div>';
-    var tabs = [['wallet', 'Wallet'], ['pay', 'Payout'], ['act', 'Activity'], ['note', 'Notes']];
+    var tabs = [['wallet', 'Wallet'], ['pay', 'Payout'], ['act', 'Activity'], ['note', 'Notes' + ((c.notes || []).length ? ' ' + (c.notes || []).length : '')]];
     h += '<div class="kb" style="padding-top:0"><div class="tb">' + tabs.map(function (t) { return '<button type="button" data-kt="' + t[0] + '" class="' + (ctab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>';
     if (ctab === 'wallet') {
       h += '<div class="rw"><span><i class="dt" style="background:#6aa9ff"></i>Cash</span><b>' + esc(money(c.cashUsd, c)) + '</b></div><div class="rw"><span><i class="dt" style="background:#ffb454"></i>Bitcoin</span><b>' + esc(coin(c.btc)) + ' BTC<small>≈ ' + esc(money(c.btcUsd, c)) + '</small></b></div><div class="rw"><span><i class="dt" style="background:#a78bfa"></i>Ethereum</span><b>' + esc(coin(c.eth)) + ' ETH<small>≈ ' + esc(money(c.ethUsd, c)) + '</small></b></div>' +
@@ -282,8 +314,9 @@
       var o = (c.ops || []).slice(0, 5);
       h += o.length ? o.map(function (x) { return opRow(x, c); }).join('') + ((c.ops || []).length > 5 ? '<button type="button" class="more" data-ka="open">All activity →</button>' : '') : '<div class="em">No deposits or withdrawals yet.</div>';
     } else {
-      var v = ''; try { v = localStorage.getItem(noteKey(n.cur)) || ''; } catch (e) { }
-      h += '<textarea data-note="1" maxlength="1000" placeholder="Private note about this client (saved on this device)">' + esc(v) + '</textarea>';
+      var nt = c.notes || [], me = ((window.NCAgd && window.NCAgd.me) || '');
+      h += '<textarea data-note="1" maxlength="600" placeholder="Write a note for this client. Other agents and the owner can see it."></textarea><button type="button" class="bt g" data-ka="addnote" style="width:100%;height:34px;margin:8px 0 4px">＋ Add note</button>';
+      h += nt.length ? nt.map(function (x) { return '<div class="rw" style="align-items:flex-start"><span style="flex:1;color:var(--tx);white-space:pre-wrap;word-break:break-word">' + esc(x.text) + '<small>' + esc(x.byName || x.by) + ' · ' + esc(when(x.ts)) + '</small></span><button type="button" class="mn" data-ka="delnote" data-id="' + esc(x.id) + '" title="Delete (your own notes only)">✕</button></div>'; }).join('') : '<div class="em">No notes yet.</div>';
     }
     return h + '</div>';
   }
@@ -301,6 +334,8 @@
       return;
     }
     var k = b.getAttribute('data-ka');
+    if (k === 'addnote') { var ta = $('.agdk-card [data-note]'), tx = ta ? ta.value.trim() : ''; if (!tx) { toast('Write a note first'); if (ta) ta.focus(); return; } b.disabled = true; var em0 = n.cur; n.api('addClientNote', { email: em0, text: tx }).then(function (r) { b.disabled = false; if (r && r.ok) { toast('Note added'); if (ta) ta.value = ''; delete ndraft[em0]; n.reload(); } else toast('✗ ' + ((r && r.error) || 'Could not add the note')); }).catch(function () { b.disabled = false; toast('No connection'); }); return; }
+    if (k === 'delnote') { b.disabled = true; n.api('deleteClientNote', { email: n.cur, id: b.getAttribute('data-id') }).then(function (r) { if (r && r.ok) { toast('Note deleted'); n.reload(); } else { b.disabled = false; toast('✗ ' + ((r && r.error) || 'Could not delete')); } }).catch(function () { b.disabled = false; }); return; }
     if (k === 'copy') { try { navigator.clipboard.writeText((n.card && n.card.email) || n.cur); toast('E-mail copied'); } catch (x) { } }
     else if (k === 'fund') { var f = document.getElementById('agdAddF'); if (f) f.click(); else toast('Not available now'); }
     else if (k === 'notice') { var nb = document.getElementById('agdBell') || document.getElementById('agdNs'); if (nb) nb.click(); else toast('Not available now'); }
