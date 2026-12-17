@@ -13,7 +13,7 @@ var FALLBACK = {
   fr: ['Nordic Crypto', 'Vous avez une nouvelle notification'], de: ['Nordic Crypto', 'Sie haben eine neue Benachrichtigung'], nl: ['Nordic Crypto', 'U heeft een nieuwe melding']
 };
 
-var OFF = 'nc-offline-v1';
+var OFF = 'nc-offline-v1', STA = 'nc-static-v1';
 self.addEventListener('install', function (e) {
   self.skipWaiting();
   /* some hosts redirect /offline.html -> /offline; a redirected response cannot answer a page load, so rebuild it clean */
@@ -27,14 +27,40 @@ self.addEventListener('install', function (e) {
 self.addEventListener('activate', function (e) {
   e.waitUntil(Promise.all([
     self.clients.claim(),
-    caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== OFF; }).map(function (k) { return caches.delete(k); })); })
+    caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== OFF && k !== STA; }).map(function (k) { return caches.delete(k); })); })
   ]));
 });
-/* page loads only: if the network fails, show the offline page. Nothing else is touched. */
+/* page loads: if the network fails, show the offline page.
+   Scripts and styles of the site (js/ and css/ files that carry ?v=): served instantly from the device (stale-while-revalidate), so the
+   100+ files of the app are not fetched again on every visit. The copy is refreshed quietly in the background (at most every 5 minutes per file). */
 self.addEventListener('fetch', function (event) {
   var r = event.request;
-  if (r.mode !== 'navigate' || r.method !== 'GET') return;
-  event.respondWith(fetch(r).catch(function () { return caches.match('/offline.html').then(function (m) { return m || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } }); }); }));
+  if (r.method !== 'GET') return;
+  if (r.mode === 'navigate') {
+    event.respondWith(fetch(r).catch(function () { return caches.match('/offline.html').then(function (m) { return m || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } }); }); }));
+    return;
+  }
+  var u; try { u = new URL(r.url); } catch (e) { return; }
+  if (u.origin !== self.location.origin || !/^\/(js|css)\/[^?]+\.(js|css)$/.test(u.pathname) || !u.search || !/[?&]v=/.test(u.search)) return;
+  event.respondWith(caches.open(STA).then(function (c) {
+    return c.match(r.url).then(function (hit) {
+      var go = function () {
+        return fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).then(function (res) {
+          if (res && res.ok && res.type === 'basic') {
+            var h = new Headers(res.headers); h.set('x-nc-at', String(Date.now()));
+            res.clone().blob().then(function (bl) { return c.put(r.url, new Response(bl, { status: 200, headers: h })); }).catch(function () { });
+          }
+          return res;
+        });
+      };
+      if (hit) {
+        var at = Number(hit.headers.get('x-nc-at')) || 0;
+        if (Date.now() - at > 21600000) event.waitUntil(go().catch(function () { }));       // quiet refresh at most every 6 hours per file
+        return hit;
+      }
+      return go().catch(function () { return fetch(r); });
+    });
+  }).catch(function () { return fetch(r); }));
 });
 
 function fallback() {
