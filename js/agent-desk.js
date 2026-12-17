@@ -481,7 +481,7 @@
     var i = its.findIndex(function (b) { return b.getAttribute('data-e') === cur; }); i = e.key === 'ArrowDown' ? Math.min(its.length - 1, i + 1) : Math.max(0, i < 0 ? 0 : i - 1); e.preventDefault(); openChat(its[i].getAttribute('data-e'));
   });
 
-  window.NCAgd = { get xr() { return xrP; }, get cur() { return cur; }, open: function (e) { openChat(e); }, click: function (b) { xrClick(b); }, xnum: xnum, get card() { return card; }, reload: function () { reloadCard(); }, act: function (op, id) { if (cur) opAct(op, id, cur); } };
+  window.NCAgd = { get xr() { return xrP; }, get cur() { return cur; }, open: function (e) { openChat(e); }, click: function (b) { xrClick(b); }, xnum: xnum, get card() { return card; }, reload: function () { reloadCard(); }, act: function (op, id) { if (cur) opAct(op, id, cur); }, actFor: function (op, id, em) { if (em) opAct(op, id, em); }, api: function (a, b) { return api(a, b); } };
   /* ---------- boot ---------- */
   function mount(me) {
     if (mounted) return; mounted = true; ME = me; try { localStorage.setItem('nc_agent', '1'); } catch (e) { } css(); shell(); loadInbox(); loadXr();
@@ -491,7 +491,7 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var d = $('#agd'); if (d && d.classList.contains('cardopen')) d.classList.remove('cardopen'); } });
     var panel = document.getElementById('adminPanel'); if (panel) panel.style.setProperty('display', 'none', 'important');
     window.__atGate = function () { };                                                    // the admin panel is not used here: no "access required" pop-ups from its background polls
-    var OK = /^(adminMe|adminMyActivity|logout|login|changePassword|session|staffRequestAccess|agentInbox|agentClientCard|agentReveal|holidayConfig|getChat|sendChatMessage|markChatRead|setTyping|sendChatImage|getChatImage|chatTrGet|translateText|newsFeed|ssSignal|ssPoll|ssCaps|ssTurn|approvePendingDeposit|rejectPendingDeposit|updateWithdrawal|returnWithdrawal|updateUserBalance|creditCrypto|sendMessage|noticeSend|noticeList|noticeCancel|xrList|xrDecide|agAnn)$/, _f = window.fetch;
+    var OK = /^(adminMe|adminMyActivity|logout|login|changePassword|session|staffRequestAccess|agentInbox|agentQueue|agentClientCard|agentReveal|holidayConfig|getChat|sendChatMessage|markChatRead|setTyping|sendChatImage|getChatImage|chatTrGet|translateText|newsFeed|ssSignal|ssPoll|ssCaps|ssTurn|approvePendingDeposit|rejectPendingDeposit|updateWithdrawal|returnWithdrawal|updateUserBalance|creditCrypto|sendMessage|noticeSend|noticeList|noticeCancel|xrList|xrDecide|agAnn)$/, _f = window.fetch;
     window.fetch = function (u, o) {                                                       // legacy admin pollers would only be refused by the server: do not even send them
       try { var m = typeof u === 'string' && u.indexOf(BASE) === 0 && /[?&]action=([A-Za-z_]+)/.exec(u); if (m && !OK.test(m[1])) return Promise.resolve(new Response(JSON.stringify({ ok: false, error: 'Not available for agents' }), { status: 200, headers: { 'Content-Type': 'application/json' } })); } catch (e) { }
       return _f.apply(this, arguments);
