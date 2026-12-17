@@ -20,7 +20,7 @@
     if ($('vaCss')) return; var s = document.createElement('style'); s.id = 'vaCss';
     s.textContent =
       'body.nc-va{padding-top:34px}' +
-      '#adminBackBar.nc-vab{height:34px!important;padding:0 12px!important;gap:10px;display:flex!important;align-items:center!important;justify-content:flex-start!important;font-size:12.5px!important;box-shadow:0 4px 18px rgba(124,58,237,.35)}' +
+      '#adminBackBar.nc-vab:not([style*="display: none"]):not([style*="display:none"]){display:flex!important}#adminBackBar.nc-vab{height:34px!important;padding:0 12px!important;gap:10px;align-items:center!important;justify-content:flex-start!important;font-size:12.5px!important;box-shadow:0 4px 18px rgba(124,58,237,.35)}' +
       '#adminBackBar.nc-vab>span:first-child{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw;font-weight:700}' +
       '#adminBackBar.nc-vab>span:first-child .vm{opacity:.78;font-weight:500;margin-left:6px}' +
       '#adminBackBar.nc-vab>button{padding:4px 12px!important;border-radius:8px!important;font-size:12px!important;white-space:nowrap}' +
@@ -51,7 +51,7 @@
     if (!$('vaPn')) { var p = document.createElement('div'); p.id = 'vaPn'; p.addEventListener('click', pclick); document.body.appendChild(p); document.addEventListener('click', function (e) { if (open && !e.target.closest('#vaPn,#vaBtn')) toggle(false); }); }
     return true;
   }
-  function cleanup() { document.body.classList.remove('nc-va'); var p = $('vaPn'); if (p) p.classList.remove('on'); open = false; D = null; em = ''; }
+  function cleanup() { document.body.classList.remove('nc-va'); var ab = $('adminBackBar'); if (ab) ab.classList.remove('nc-vab'); var p = $('vaPn'); if (p) p.classList.remove('on'); open = false; D = null; em = ''; }
 
   function load() {
     var viewing = window.adminViewingEmail; if (!viewing || busy) return; busy = true;
@@ -141,6 +141,9 @@
       if (on) { var cur = String(window.adminViewingEmail || '').toLowerCase(); if (cur !== em) { em = cur; D = null; failed = 0; var ch = $('vaChips'); if (ch) ch.innerHTML = ''; load(); } }
     } catch (e) { }
   }
+  /* "Back to Admin": drop our bar styling at once (the old bar is hidden by the app, our !important display must not keep it on screen) */
+  (function () { var ob = window.backToAdmin; if (typeof ob === 'function' && !ob.__vac) { var nb = function () { try { cleanup(); } catch (e) { } return ob.apply(this, arguments); }; nb.__vac = 1; window.backToAdmin = nb; } })();
+  document.addEventListener('click', function (e) { try { var b = e.target.closest && e.target.closest('#adminBackBar button'); if (b && b.id !== 'vaBtn') { var p = $('vaPn'); if (p) p.classList.remove('on'); } } catch (x) { } }, true);
   setInterval(tick, 700);
   setInterval(function () { try { if (window.adminViewingEmail && !document.hidden) load(); } catch (e) { } }, 20000);
 })();
