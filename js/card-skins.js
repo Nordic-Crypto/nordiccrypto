@@ -124,7 +124,7 @@
       '.pay.design-frost .hk-snow{filter:drop-shadow(0 0 1px rgba(90,110,140,.5));opacity:.9}' +
       '@keyframes hkFall{to{transform:translateY(50%)}}' +
       '@media (prefers-reduced-motion:reduce){.hk-snow{animation:none;top:0;height:100%}.pay[data-hk]:hover{transform:none}}' +
-      'html.hk-nosnow .hk-snow{display:none}' +
+      'html.hk-nosnow .hk-snow,.hk-snow{display:none!important}' +
       /* picker */
       '.design-opt.hk-new{position:relative}.design-opt.hk-new::before{content:"NEW";position:absolute;top:10px;left:10px;z-index:2;padding:2px 6px;border-radius:99px;background:linear-gradient(135deg,#ff5a64,#c8141e);color:#fff;font:800 9px/1.3 system-ui,sans-serif;letter-spacing:.08em}' +
       '.hk-sep{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:6px 2px 0;font:700 11px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.7}.hk-sep::after{content:"";flex:1;height:1px;background:currentColor;opacity:.25}' +
