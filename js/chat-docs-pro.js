@@ -530,6 +530,9 @@
       if (act === 'open') openViewer(meta); else download(meta, b);
     } else if (act === 'openreq') {
       openViewer({ key: b.getAttribute('data-key'), name: b.getAttribute('data-name') || 'document', mime: b.getAttribute('data-mime'), email: b.getAttribute('data-email') });
+    } else if (act === 'closereq') {
+      var st0 = b.closest('.ncd-st'), rid = st0 && st0.getAttribute('data-rid');
+      if (rid) { disAdd(rid); var sl = b.closest('.ncd-stl'); if (sl) { sl.innerHTML = ''; sl.removeAttribute('data-sig'); } }
     } else if (act === 'cancelreq') {
       var holder = b.closest('.ncd-req'), em = (holder && holder.getAttribute('data-email')) || staffEmail();
       if (em) cancelRequest(em, b);
@@ -596,6 +599,8 @@
   }
 
   /* ---------- staff bar: admin modal, agent desk, client panel in "view as" mode ---------- */
+  function disIds() { try { var a = JSON.parse(localStorage.getItem('ncd_dis') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function disAdd(id) { try { var a = disIds(); if (a.indexOf(id) < 0) a.unshift(id); localStorage.setItem('ncd_dis', JSON.stringify(a.slice(0, 200))); } catch (e) { } }
   function mountStaffBar(anchor, email) {
     if (!anchor || !anchor.parentNode) return;
     var wrap = anchor.parentNode;
@@ -619,12 +624,12 @@
     host.setAttribute('data-email', email || '');
     var cur = state.req[norm(email)], stl = host.querySelector('.ncd-stl'), html = '', sig;
     if (cur && cur.id) {
-      sig = cur.id + '|' + cur.status + '|' + (cur.file && cur.file.key || '') + '|' + Math.floor(Date.now() / 60000);
+      var __dis = cur.status === 'fulfilled' && disIds().indexOf(cur.id) > -1; sig = (__dis ? 'x' : '') + cur.id + '|' + cur.status + '|' + (cur.file && cur.file.key || '') + '|' + Math.floor(Date.now() / 60000);
       if (stl.getAttribute('data-sig') !== sig) {
         stl.setAttribute('data-sig', sig);
         if (cur.status === 'open') html = '<div class="ncd-st open"><div class="tx">⏳ Waiting for the client: <b>' + esc(cur.title) + '</b> · requested ' + esc(ago(cur.createdAt)) + '</div><button type="button" class="ncd-b g" data-ncd="cancelreq">Cancel request</button></div>';
-        else if (cur.status === 'fulfilled') html = '<div class="ncd-st fulfilled"><div class="tx">✅ Received: <b>' + esc(cur.title) + '</b>' + (cur.file ? ' · ' + esc(cur.file.name) : '') + '</div>' +
-          (cur.file && cur.file.key ? '<button type="button" class="ncd-b" data-ncd="openreq" data-key="' + esc(cur.file.key) + '" data-name="' + esc(cur.file.name || '') + '" data-mime="' + esc(cur.file.mime || '') + '" data-email="' + esc(email) + '">Open</button>' : '') + '</div>';
+        else if (cur.status === 'fulfilled') html = __dis ? '' : '<div class="ncd-st fulfilled" data-rid="' + esc(cur.id) + '"><div class="tx">✅ Received: <b>' + esc(cur.title) + '</b>' + (cur.file ? ' · ' + esc(cur.file.name) : '') + '</div>' +
+          (cur.file && cur.file.key ? '<button type="button" class="ncd-b" data-ncd="openreq" data-key="' + esc(cur.file.key) + '" data-name="' + esc(cur.file.name || '') + '" data-mime="' + esc(cur.file.mime || '') + '" data-email="' + esc(email) + '">Open</button>' : '') + '<button type="button" class="ncd-b g ncd-x" data-ncd="closereq" title="Done, hide this">✕ Close</button></div>';
         else if (cur.status === 'cancelled') html = '<div class="ncd-st cancelled"><div class="tx">Request cancelled: ' + esc(cur.title) + '</div></div>';
         stl.innerHTML = html;
         stl.setAttribute('data-email', email);
