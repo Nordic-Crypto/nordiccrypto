@@ -36,6 +36,31 @@
     '.agdk-rail button{position:relative;width:42px;height:42px;border-radius:12px;border:0;background:transparent;color:#8a8d96;font-size:18px;cursor:pointer;display:grid;place-items:center;font-family:inherit}.agdk-rail button:hover,.agdk-rail button.on{background:rgba(232,176,74,.14);color:#e8b04a}' +
     '.agdk-rail em{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#e8b04a;color:#1a1304;font:900 10px/16px system-ui;text-align:center;font-style:normal}.agdk-rail em[hidden]{display:none}' +
     '.agdk-sw{height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--ln,#2a2c34);background:var(--p2,#17181d);color:inherit;font:700 12.5px system-ui;cursor:pointer}.agdk-sw.on{border-color:#e8b04a;color:#e8b04a}' +
+    '#agd.agdk .agd-qr,#agd.agdk .agd-cmp #agdEmo~button[title^="Save this text"]{display:none!important}' +
+    '#agd.agdk .ncd-staff{margin:0 20px 8px!important;padding:0!important;background:none!important;border:0!important}' +
+    '#agd.agdk .ncd-bar{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:8px!important;padding:0!important;background:none!important;border:0!important;overflow-x:auto;scrollbar-width:none}#agd.agdk .ncd-bar::-webkit-scrollbar{display:none}' +
+    '#agd.agdk .ncd-bar>*{flex:none;height:32px;display:inline-flex;align-items:center;gap:6px;padding:0 12px!important;border-radius:99px!important;border:1px solid var(--ln)!important;background:var(--p2)!important;color:var(--tx)!important;font:600 12.5px system-ui!important;white-space:nowrap;box-shadow:none!important;cursor:pointer}' +
+    '#agd.agdk .ncd-bar>*:hover{border-color:var(--ac)!important}#agd.agdk .ncd-bar .req{color:var(--ac)!important}' +
+    '#agd.agdk .ncd-bar .lg{display:none}' +
+    '#agd.agdk .ncd-bar>span:not(.ncd-bb),#agd.agdk .ncd-bar>div:not(.ncd-bb){cursor:default;color:var(--mu)!important;font-weight:500!important}' +
+    '#agd.agdk .ncd-st{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:9px 12px;border-radius:12px;border:1px solid var(--ln)!important;border-left:3px solid #4ade80!important;background:var(--p2)!important;color:var(--tx)!important;font-size:12.5px}' +
+    '#agd.agdk .ncd-st.open{border-left-color:var(--ac)!important}#agd.agdk .ncd-st.cancelled{border-left-color:var(--mu)!important}#agd.agdk .ncd-st b{color:var(--tx)!important}' +
+    '#agd.agdk .ncd-st .tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '#agd.agdk .ncd-st .ncd-b{flex:none;height:28px;padding:0 12px;border-radius:8px;border:1px solid var(--ln);background:var(--p3,#1d1f26);color:var(--tx);font:700 12px system-ui;cursor:pointer}#agd.agdk .ncd-st .ncd-b:not(.g){background:var(--ac);color:var(--acx);border-color:var(--ac)}' +
+    '#agd.agdk .agd-cmp{align-items:flex-end;gap:8px}' +
+    '.agdk-rb{flex:none;height:42px;padding:0 14px;border-radius:12px;border:1px solid var(--ln);background:var(--p2);color:var(--ac);font:700 13px system-ui;cursor:pointer;white-space:nowrap}.agdk-rb:hover,.agdk-rb.on{border-color:var(--ac)}' +
+    '#agdkRp{position:absolute;left:0;right:0;bottom:calc(100% + 8px);max-height:min(420px,60vh);display:flex;flex-direction:column;border-radius:14px;border:1px solid var(--ln);background:var(--p1,#14151a);box-shadow:0 18px 50px rgba(0,0,0,.5);z-index:30;overflow:hidden}#agdkRp[hidden]{display:none}' +
+    '#agdkRp .rt{display:flex;gap:6px;padding:10px 12px 8px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--ln)}#agdkRp .rt button{flex:none;height:28px;padding:0 11px;border-radius:99px;border:1px solid var(--ln);background:transparent;color:var(--mu);font:600 12px system-ui;cursor:pointer}#agdkRp .rt button.on{background:rgba(232,176,74,.16);border-color:var(--ac);color:var(--ac)}' +
+    '#agdkRp .rl{flex:1;overflow-y:auto;padding:6px}' +
+    '#agdkRp .ri{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;padding:9px 10px;border-radius:10px;border:0;background:transparent;color:var(--tx);cursor:pointer;font:13px/1.4 system-ui}#agdkRp .ri:hover{background:var(--p2)}' +
+    '#agdkRp .ri b{display:block;font-size:12.5px;margin-bottom:2px}#agdkRp .ri span{color:var(--mu);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#agdkRp .ri .x{flex:none;color:var(--mu);padding:2px 6px;border-radius:6px}#agdkRp .ri .x:hover{background:rgba(248,113,113,.18);color:#f87171}' +
+    '#agdkRp .rf{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-top:1px solid var(--ln);font-size:12px;color:var(--mu)}#agdkRp .rf .bs{display:flex;gap:8px;flex-wrap:wrap}#agdkRp .rf button{height:30px;padding:0 12px;border-radius:8px;border:1px solid var(--ln);background:var(--p2);color:var(--tx);font:600 12px system-ui;cursor:pointer}#agdkRp .rf button.g{background:var(--ac);color:var(--acx);border-color:var(--ac)}' +
+    '#agdkRp .rf input,#agdkRp .rf textarea{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid var(--ln);background:var(--p2);color:var(--tx);font:13px system-ui;resize:vertical}' +
+    '#agdkRp .rf code{color:var(--ac);font-size:11.5px}' +
+    '.agdk-tl .tf{display:flex;gap:6px;margin:0 0 8px;flex-wrap:wrap}.agdk-tl .tf button{height:26px;padding:0 10px;border-radius:99px;border:1px solid var(--ln);background:transparent;color:var(--mu);font:600 11.5px system-ui;cursor:pointer}.agdk-tl .tf button.on{background:rgba(232,176,74,.16);border-color:var(--ac);color:var(--ac)}' +
+    '.agdk-tl .td{margin:10px 0 4px;font:700 10.5px system-ui;letter-spacing:.8px;color:var(--mu);text-transform:uppercase}' +
+    '.agdk-tl .te{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid var(--ln)}.agdk-tl .te i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--p2);display:grid;place-items:center;font-style:normal;font-size:13px}' +
+    '.agdk-tl .te div{min-width:0;flex:1;font-size:12.5px;line-height:1.4;word-break:break-word}.agdk-tl .te small{display:block;color:var(--mu);font-size:11px}.agdk-tl .te .st{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:700;background:rgba(232,176,74,.16);color:var(--ac)}.agdk-tl .te .st.ok{background:rgba(74,222,128,.14);color:#4ade80}.agdk-tl .te .st.no{background:rgba(248,113,113,.14);color:#f87171}' +
     '.agdk-oc{margin-left:auto;height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--ln);background:var(--p2);color:var(--tx);font:700 12.5px system-ui;cursor:pointer;white-space:nowrap}.agdk-oc:hover{border-color:var(--ac)}' +
     '#agdkDr{position:fixed;inset:0;z-index:100060;display:none}#agdkDr.on{display:block}' +
     '#agdkDr .ov{position:absolute;inset:0;background:rgba(5,6,8,.55)}' +
@@ -85,7 +110,7 @@
     '.agdk-card .rq{padding:10px 0;border-bottom:1px solid rgba(128,128,128,.12);display:flex;gap:10px;flex-wrap:wrap;align-items:center}.agdk-card .rq:last-child{border:0}.agdk-card .rq .m{flex:1;min-width:120px}.agdk-card .rq b{display:block;font-size:12.5px}.agdk-card .rq small{color:var(--mu);display:block;font-size:11px}.agdk-card .rq .r{margin-left:auto;text-align:right}' +
     '.agdk-card .st{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:99px;background:rgba(232,176,74,.15);color:var(--ac)}.agdk-card .st.completed{background:rgba(127,217,154,.14);color:var(--ok)}.agdk-card .st.rejected{background:rgba(255,138,138,.14);color:#e5534b}' +
     '.agdk-card .bs{display:flex;gap:6px;margin-top:5px;justify-content:flex-end;flex-wrap:wrap}.agdk-card .bt{height:28px;padding:0 10px;border-radius:7px;background:var(--p1);border:1px solid var(--ln);color:var(--tx);font:800 11.5px system-ui;cursor:pointer}.agdk-card .bt.g{background:var(--ac);color:var(--acx);border-color:var(--ac)}.agdk-card .bt.r{color:#e5534b}' +
-    '@media(max-width:760px){#agd.agdk .agd-main{margin-left:0}.agdk-rail{display:none}#agdkDr .ac{grid-template-columns:1fr}.agdk-oc{font-size:0;padding:0 11px;min-width:40px}.agdk-oc:before{content:"👤";font-size:15px}}';
+    '@media(max-width:760px){#agd.agdk .agd-main{margin-left:0;grid-template-columns:minmax(0,1fr)}#agd.agdk .agd-cmp{margin:6px 10px 12px;gap:6px}#agd.agdk .agd-cmp .agd-ph{width:38px;min-width:38px;padding:0}#agd.agdk .agd-cmp textarea{min-width:0;flex:1 1 0}.agdk-rb{font-size:0;padding:0;width:38px;min-width:38px}.agdk-rb:before{content:"⚡";font-size:16px}#agd.agdk .ncd-staff{margin:0 10px 6px!important}#agd.agdk .agd-cmp .agd-go{padding:0 14px}.agdk-rail{display:none}#agdkDr .ac{grid-template-columns:1fr}.agdk-oc{font-size:0;padding:0 11px;min-width:40px}.agdk-oc:before{content:"👤";font-size:15px}}';
 
   function addCss() { if ($('#agdCssK')) return; var s = document.createElement('style'); s.id = 'agdCssK'; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -106,7 +131,7 @@
   function tick() {
     var d = $('#agd'); if (!d || !on) return;
     var n = N(), b = $('.agdk-rail [data-k="xr"] em'); if (b && n) { var c = (n.xr || []).length; var t = c ? String(c) : ''; if (b.textContent !== t) { b.textContent = t; b.hidden = !c; } }
-    qLoad(false);
+    qLoad(false); try { composer(); tlSync(); } catch (e) { }
     var h = $('#agdMid .agd-ch'); if (h && !$('.agdk-oc', h)) { var o = document.createElement('button'); o.type = 'button'; o.className = 'agdk-oc'; o.textContent = '👤 Open client'; o.onclick = openDrawer; var anchor = h.querySelector('.agd-bell') || h.querySelector('.agd-info'); if (anchor) h.insertBefore(o, anchor); else h.appendChild(o); }
     if (drawer && drawer.classList.contains('on') && n && n.cur !== drawer.getAttribute('data-for')) closeDrawer();
   }
@@ -194,6 +219,77 @@
 
 
 
+
+  /* ---------- replies / templates with variables ---------- */
+  var TPL = [
+    ['Greeting', 'Welcome', 'Hello {name}! This is {agent} from Nordic Crypto. How can I help you today?'],
+    ['Greeting', 'One moment', 'One moment please, {name}. I am checking this for you.'],
+    ['Greeting', 'Patience', 'Thank you for your patience, {name}.'],
+    ['Withdrawal', 'In progress', 'Hello {name}, your withdrawal of {amount} is being processed. Expected within {eta}.'],
+    ['Withdrawal', 'Approved', 'Good news, {name}! Your withdrawal of {amount} has been approved and is on its way.'],
+    ['Withdrawal', 'Need details', 'To complete your withdrawal of {amount}, could you please confirm your payout details?'],
+    ['Deposit', 'Received', 'Hello {name}, we have received your deposit of {amount}. It will appear on your balance shortly.'],
+    ['Deposit', 'Waiting', 'Your deposit of {amount} is waiting for confirmation. This usually takes up to {eta}.'],
+    ['KYC', 'Need documents', 'To keep your account secure, we need to verify your identity. Could you please send a photo of your ID document, {name}?'],
+    ['KYC', 'Screenshot', 'Could you send me a screenshot of what you see, {name}?'],
+    ['Closing', 'Anything else', 'Is there anything else I can help you with, {name}?'],
+    ['Closing', 'Thanks', 'Thank you for choosing Nordic Crypto, {name}. Have a great day! — {agent}']
+  ];
+  var rpTab = 'All', rpForm = false;
+  function myTpl() { try { var a = JSON.parse(localStorage.getItem('agd_tpl') || '[]'); return Array.isArray(a) ? a.filter(function (x) { return x && x.t; }).slice(0, 40) : []; } catch (e) { return []; } }
+  function saveTpl(a) { try { localStorage.setItem('agd_tpl', JSON.stringify(a.slice(0, 40))); } catch (e) { } }
+  function opMoney(x, c) {
+    if (!x) return '';
+    if (x.kind === 'crypto_deposit') return coin(x.amount) + ' ' + (x.cur || '');
+    if (x.kind === 'withdrawal' && x.asset && x.assetAmount) return coin(x.assetAmount) + ' ' + x.asset;
+    if (x.kind === 'exchange') return coin(x.amount) + ' ' + (x.cur || '');
+    var cu = x.cur || (c && c.currency) || 'USD'; return ({ USD: '$', EUR: '€', SEK: 'kr ', GBP: '£' }[cu] || cu + ' ') + (Number(x.amount) || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
+  }
+  function vars() {
+    var n = N(), c = (n && n.card) || {}, nm = String(c.name || (n && n.cur) || '').trim().split(/[\s@]+/)[0] || 'there';
+    nm = nm.charAt(0).toUpperCase() + nm.slice(1);
+    var me = (n && n.me && n.me.name) || 'Support'; me = String(me).split(/\s+/)[0];
+    var ops = (c.ops || []).filter(function (x) { return x.kind !== 'exchange'; }), op = ops.filter(function (x) { return x.status === 'pending' || x.status === 'hold'; })[0] || ops[0];
+    return { name: nm, agent: me, eta: '24 hours', amount: op ? opMoney(op, c) : '{amount}' };
+  }
+  function fill(t) { var v = vars(); return String(t).replace(/\{(name|agent|eta|amount)\}/g, function (m, k) { return v[k]; }); }
+  function putText(t) {
+    var tx = $('#agdTx'); if (!tx) return; var f = fill(t), cur0 = tx.value;
+    tx.value = cur0 && cur0.trim() ? cur0.replace(/\s+$/, '') + '\n' + f : f;
+    tx.dispatchEvent(new Event('input', { bubbles: true })); tx.focus();
+    var m = /\{[a-z]+\}/.exec(tx.value); if (m) { tx.setSelectionRange(m.index, m.index + m[0].length); toast('Fill in ' + m[0]); } else tx.setSelectionRange(tx.value.length, tx.value.length);
+  }
+  function rpDraw() {
+    var rp = $('#agdkRp'); if (!rp) return;
+    var mine = myTpl().map(function (x, i) { return ['Mine', x.n || 'My reply', x.t, i]; });
+    var all = TPL.concat(mine), cats = ['All', 'Greeting', 'Withdrawal', 'Deposit', 'KYC', 'Closing', 'Mine'];
+    var rows = all.filter(function (r) { return rpTab === 'All' || r[0] === rpTab; });
+    var h = '<div class="rt">' + cats.map(function (c) { return '<button type="button" data-rt="' + c + '" class="' + (rpTab === c ? 'on' : '') + '">' + c + '</button>'; }).join('') + '</div><div class="rl">';
+    h += rows.length ? rows.map(function (r) { return '<button type="button" class="ri" data-t="' + esc(r[2]) + '"><div style="flex:1;min-width:0"><b>' + esc(r[1]) + '</b><span>' + esc(fill(r[2])) + '</span></div>' + (r[0] === 'Mine' ? '<span class="x" data-del="' + r[3] + '" title="Delete">✕</span>' : '') + '</button>'; }).join('') : '<div style="padding:18px;color:var(--mu);text-align:center;font-size:12.5px">Nothing here yet. Add your own below.</div>';
+    h += '</div><div class="rf">';
+    if (rpForm) h += '<input id="agdkRn" maxlength="40" placeholder="Title, e.g. Bank holiday"><textarea id="agdkRt" rows="3" maxlength="400" placeholder="Text. You can use {name} {amount} {agent} {eta}"></textarea><div class="bs"><button type="button" class="g" data-rs="1">Save template</button><button type="button" data-rc="1">Cancel</button></div>';
+    else h += '<div>Variables fill in automatically: <code>{name}</code> <code>{amount}</code> <code>{agent}</code> <code>{eta}</code></div><div class="bs"><button type="button" data-rn="1">＋ New template</button><button type="button" data-rcur="1">★ Save current message</button></div>';
+    rp.innerHTML = h + '</div>';
+  }
+  function rpClick(e) {
+    var b = e.target.closest('button,.x'); if (!b) return; e.stopPropagation();
+    if (b.hasAttribute('data-rt')) { rpTab = b.getAttribute('data-rt'); rpDraw(); return; }
+    if (b.hasAttribute('data-del')) { var a = myTpl(); a.splice(+b.getAttribute('data-del'), 1); saveTpl(a); rpDraw(); e.preventDefault(); return; }
+    if (b.hasAttribute('data-rn')) { rpForm = true; rpDraw(); var i = $('#agdkRn'); if (i) i.focus(); return; }
+    if (b.hasAttribute('data-rc')) { rpForm = false; rpDraw(); return; }
+    if (b.hasAttribute('data-rs')) { var nn = ($('#agdkRn').value || '').trim(), tt = ($('#agdkRt').value || '').trim(); if (!tt) { toast('Write the text first'); return; } var a2 = myTpl(); a2.unshift({ n: nn || tt.slice(0, 24), t: tt.slice(0, 400) }); saveTpl(a2); rpForm = false; rpTab = 'Mine'; rpDraw(); toast('Template saved'); return; }
+    if (b.hasAttribute('data-rcur')) { var tx = $('#agdTx'), t0 = tx ? tx.value.trim() : ''; if (!t0) { toast('Write a message first'); return; } var a3 = myTpl(); a3.unshift({ n: t0.slice(0, 24), t: t0.slice(0, 400) }); saveTpl(a3); rpTab = 'Mine'; rpDraw(); toast('Saved to your templates'); return; }
+    if (b.hasAttribute('data-t')) { var rp = $('#agdkRp'); if (rp) rp.hidden = true; var rb = $('.agdk-rb'); if (rb) rb.classList.remove('on'); putText(b.getAttribute('data-t')); }
+  }
+  function composer() {
+    var cmp = $('#agd .agd-cmp'); if (!cmp || $('.agdk-rb', cmp)) return; var tx = $('#agdTx', cmp); if (!tx) return;
+    cmp.style.position = 'relative'; tx.placeholder = 'Write a message…';
+    var rb = document.createElement('button'); rb.type = 'button'; rb.className = 'agdk-rb'; rb.title = 'Quick replies and templates'; rb.textContent = '⚡ Replies';
+    cmp.insertBefore(rb, tx);
+    var rp = document.createElement('div'); rp.id = 'agdkRp'; rp.hidden = true; cmp.appendChild(rp); rp.addEventListener('click', rpClick);
+    rb.onclick = function (e) { e.stopPropagation(); rp.hidden = !rp.hidden; rb.classList.toggle('on', !rp.hidden); if (!rp.hidden) { rpForm = false; rpDraw(); } };
+    document.addEventListener('click', function off(e) { if (!document.body.contains(rp)) { document.removeEventListener('click', off); return; } if (!rp.hidden && !e.target.closest('#agdkRp,.agdk-rb')) { rp.hidden = true; rb.classList.remove('on'); } });
+  }
   /* ---------- sound + browser-window signal for new requests ---------- */
   var qseen = null, actx = null, tflash = 0, ttitle = '', talert = '';
   function soundOn() { try { return localStorage.getItem('agd_sound') !== '0'; } catch (e) { return true; } }
@@ -288,6 +384,45 @@
     box.classList.add('agdk-has');
     el.innerHTML = cHtml(c, n); var nt0 = $('[data-note]', el); if (nt0 && ndraft[n.cur]) nt0.value = ndraft[n.cur];
   }
+
+  var tlf = 'all', tlsig = '';
+  function tlItems(c, n) {
+    var it = [], em = n.cur;
+    (n.msgs || []).forEach(function (m) { if (m && m.ts) it.push({ t: m.ts, k: 'msg', me: m.from === 'admin', auto: !!m.auto, text: m.img ? '📷 Photo' : String(m.text || '') }); });
+    (c.ops || []).forEach(function (x) { if (x.at) it.push({ t: x.at, k: 'op', x: x }); });
+    (c.notes || []).forEach(function (x) { if (x.ts) it.push({ t: x.ts, k: 'note', x: x }); });
+    if (c.joinedAt) it.push({ t: c.joinedAt, k: 'join' });
+    it.sort(function (a, b) { return b.t - a.t; });
+    return it.slice(0, 60);
+  }
+  function tlSync() {
+    var n = N(); if (!n || ctab !== 'tl') return; var m = n.msgs || [], sg = n.cur + '|' + m.length + '|' + (m.length ? m[m.length - 1].ts : 0);
+    if (sg !== tlsig) { tlsig = sg; kcard(); }
+  }
+  function tlHtml(c, n) {
+    var m = n.msgs || []; tlsig = n.cur + '|' + m.length + '|' + (m.length ? m[m.length - 1].ts : 0);
+    var fl = [['all', 'All'], ['msg', 'Messages'], ['money', 'Money'], ['note', 'Notes']];
+    var h = '<div class="agdk-tl"><div class="tf">' + fl.map(function (f) { return '<button type="button" data-tf="' + f[0] + '" class="' + (tlf === f[0] ? 'on' : '') + '">' + f[1] + '</button>'; }).join('') + '</div>';
+    var it = tlItems(c, n).filter(function (x) { return tlf === 'all' || (tlf === 'msg' && x.k === 'msg') || (tlf === 'money' && x.k === 'op') || (tlf === 'note' && x.k === 'note'); });
+    if (!it.length) return h + '<div class="em">Nothing here yet.</div></div>';
+    var day = '', now = new Date(), yd = new Date(Date.now() - 864e5);
+    it.forEach(function (x) {
+      var d = new Date(x.t), ds = d.toDateString() === now.toDateString() ? 'Today' : d.toDateString() === yd.toDateString() ? 'Yesterday' : d.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' });
+      if (ds !== day) { day = ds; h += '<div class="td">' + esc(ds) + '</div>'; }
+      var tm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), ic = '💬', ti = '', sub = tm;
+      if (x.k === 'msg') { ic = x.me ? '↗' : '💬'; ti = '<b>' + (x.auto ? 'Auto-reply' : x.me ? 'You' : 'Client') + ':</b> ' + esc(x.text.length > 110 ? x.text.slice(0, 108) + '…' : x.text); }
+      else if (x.k === 'note') { ic = '📝'; ti = '<b>Note</b> · ' + esc(x.x.text.length > 110 ? x.x.text.slice(0, 108) + '…' : x.x.text); sub = esc(x.x.byName || x.x.by || '') + ' · ' + tm; }
+      else if (x.k === 'join') { ic = '🪪'; ti = '<b>Client joined</b>'; }
+      else {
+        var o = x.x, lab = { withdrawal: 'Withdrawal', crypto_deposit: 'Deposit', deposit: 'Deposit', exchange: 'Exchange' }[o.kind] || 'Request', pe = o.status === 'pending' || o.status === 'hold';
+        ic = o.kind === 'withdrawal' ? '💸' : o.kind === 'exchange' ? '🔁' : '⬇️';
+        var stt = pe ? '<span class="st">waiting</span>' : o.status === 'rejected' ? '<span class="st no">rejected</span>' : o.returned ? '<span class="st no">refunded</span>' : '<span class="st ok">done</span>';
+        ti = '<b>' + lab + ' ' + esc(opMoney(o, c)) + '</b>' + stt; if (pe) sub = tm + ' · <button type="button" class="mn" data-ka="req">Review →</button>'; else if (o.reason) sub = esc(o.reason) + ' · ' + tm;
+      }
+      h += '<div class="te"><i>' + ic + '</i><div>' + ti + '<small>' + sub + '</small></div></div>';
+    });
+    return h + '</div>';
+  }
   function cHtml(c, n) {
     var tot = c.totalUsd || 0, pc = function (v) { return tot > 0 ? Math.max(0, v / tot * 100) : 0; };
     var nm = c.name || n.cur || '', ini = String(nm).split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map(function (p) { return p[0]; }).join('').toUpperCase() || '?';
@@ -297,7 +432,7 @@
     h += '<div class="kb"><div class="lab">TOTAL BALANCE</div><div class="big">' + esc(money(tot, c)) + '</div><div class="br"><i style="width:' + pc(c.cashUsd) + '%;background:#6aa9ff"></i><i style="width:' + pc(c.btcUsd) + '%;background:#ffb454"></i><i style="width:' + pc(c.ethUsd) + '%;background:#a78bfa"></i><i style="width:' + pc(c.otherUsd) + '%;background:#26a17b"></i></div><div class="lg"><span><i style="background:#6aa9ff"></i>Cash</span><span><i style="background:#ffb454"></i>BTC</span><span><i style="background:#a78bfa"></i>ETH</span>' + ((c.assets || []).length ? '<span><i style="background:#26a17b"></i>Other</span>' : '') + '</div></div>';
     xr.forEach(function (x) { h += '<div class="xq"><b>⏳ Exchange · ' + esc(n.xnum(x.amount, x.src)) + ' → ' + esc(x.tgt) + '</b><small>Client saw ≈ ' + esc(n.xnum(x.est, x.tgt)) + (x.now ? ' · now ' + esc(n.xnum(x.now, x.tgt)) : '') + '</small><div class="bs"><button type="button" class="g" data-xr="ap" data-id="' + esc(x.id) + '"' + (x.now ? '' : ' disabled') + '>Approve</button><button type="button" class="r" data-xr="rj" data-id="' + esc(x.id) + '">Reject…</button></div></div>'; });
     h += '<div class="ac"><button type="button" class="g" data-ka="fund">＋ Add funds</button><button type="button" data-ka="notice">🔔 Send notice</button><button type="button" data-ka="req">⏳ Requests' + (cnt ? ' <em>' + cnt + '</em>' : '') + '</button><button type="button" data-ka="open">👤 Open client</button></div>';
-    var tabs = [['wallet', 'Wallet'], ['pay', 'Payout'], ['act', 'Activity'], ['note', 'Notes' + ((c.notes || []).length ? ' ' + (c.notes || []).length : '')]];
+    var tabs = [['wallet', 'Wallet'], ['tl', 'Timeline'], ['pay', 'Payout'], ['note', 'Notes' + ((c.notes || []).length ? ' ' + (c.notes || []).length : '')]];
     h += '<div class="kb" style="padding-top:0"><div class="tb">' + tabs.map(function (t) { return '<button type="button" data-kt="' + t[0] + '" class="' + (ctab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>';
     if (ctab === 'wallet') {
       h += '<div class="rw"><span><i class="dt" style="background:#6aa9ff"></i>Cash</span><b>' + esc(money(c.cashUsd, c)) + '</b></div><div class="rw"><span><i class="dt" style="background:#ffb454"></i>Bitcoin</span><b>' + esc(coin(c.btc)) + ' BTC<small>≈ ' + esc(money(c.btcUsd, c)) + '</small></b></div><div class="rw"><span><i class="dt" style="background:#a78bfa"></i>Ethereum</span><b>' + esc(coin(c.eth)) + ' ETH<small>≈ ' + esc(money(c.ethUsd, c)) + '</small></b></div>' +
@@ -310,9 +445,8 @@
       h += '<div class="rw"><span>Bank account (IBAN)</span><b>' + (p.iban ? '<span data-v="iban">' + esc(p.iban) + '</span> <button type="button" class="mn" data-rev="iban" data-mask="' + esc(p.iban) + '">Show</button>' : 'Not connected') + '</b></div>';
       (p.dests || []).forEach(function (d) { h += '<div class="rw"><span>Payout · ' + esc(d.method) + (d.holder ? ' · ' + esc(d.holder) : '') + '</span><b><span data-v="' + esc(d.id) + '">' + esc(d.masked) + '</span> <button type="button" class="mn" data-rev="' + esc(d.id) + '" data-mask="' + esc(d.masked) + '">Show</button></b></div>'; });
       h += '<small style="display:block;color:var(--mu);margin-top:6px">Full details are logged when shown.</small>';
-    } else if (ctab === 'act') {
-      var o = (c.ops || []).slice(0, 5);
-      h += o.length ? o.map(function (x) { return opRow(x, c); }).join('') + ((c.ops || []).length > 5 ? '<button type="button" class="more" data-ka="open">All activity →</button>' : '') : '<div class="em">No deposits or withdrawals yet.</div>';
+    } else if (ctab === 'tl') {
+      h += tlHtml(c, n);
     } else {
       var nt = c.notes || [], me = ((window.NCAgd && window.NCAgd.me) || '');
       h += '<textarea data-note="1" maxlength="600" placeholder="Write a note for this client. Other agents and the owner can see it."></textarea><button type="button" class="bt g" data-ka="addnote" style="width:100%;height:34px;margin:8px 0 4px">＋ Add note</button>';
@@ -323,6 +457,7 @@
   function cclick(e) {
     var b = e.target.closest('button'); if (!b) return; var n = N(); if (!n) return;
     var kt = b.getAttribute('data-kt'); if (kt) { ctab = kt; kcard(); return; }
+    var tf = b.getAttribute('data-tf'); if (tf) { tlf = tf; kcard(); return; }
     var op = b.getAttribute('data-op'); if (op) { n.act(op, b.getAttribute('data-id')); return; }
     if (b.hasAttribute('data-xr')) { n.click(b); return; }
     var rv = b.getAttribute('data-rev');
@@ -356,7 +491,7 @@
   }
   function revert(why) {
     on = false; stopCard(); var d = $('#agd'); if (d) d.classList.remove('agdk', 'agdk-exf'); var r = $('.agdk-rail'); if (r) r.remove(); closeDrawer(); if (qd) { qd.remove(); qd = null; } var s = $('#agdCssK'); if (s) s.remove();
-    var o = [].slice.call(document.querySelectorAll('.agdk-oc')); o.forEach(function (e) { e.remove(); }); if (why) put(false); sw();
+    var o = [].slice.call(document.querySelectorAll('.agdk-oc,.agdk-rb,#agdkRp')); o.forEach(function (e) { e.remove(); }); if (why) put(false); sw();
   }
   function sw() {
     var out = $('#agdOut'), b = $('#agdkSw'); if (!out) return;
