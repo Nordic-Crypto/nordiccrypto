@@ -20,18 +20,27 @@
     L1: ['Silver', 'Sølv', 'Hopea', 'Plata', 'Sølv', 'Silver', 'Argent', 'Silber'],
     L2: ['Gold', 'Guld', 'Kulta', 'Oro', 'Gull', 'Guld', 'Or', 'Gold'],
     L3: ['Platinum', 'Platin', 'Platina', 'Platino', 'Platina', 'Platina', 'Platine', 'Platin'],
+    L4: ['Diamond', 'Diamant', 'Timantti', 'Diamante', 'Diamant', 'Diamant', 'Diamant', 'Diamant'],
+    m_newyear: ['New Year gift', 'Nytårsgave', 'Uudenvuodenlahja', 'Regalo de Año Nuevo', 'Nyttårsgave', 'Nyårspresent', 'Cadeau du Nouvel An', 'Neujahrsgeschenk'],
+    d_newyear: ['Open the app between Dec 31 and Jan 7', 'Åbn appen mellem 31. dec. og 7. jan.', 'Avaa sovellus 31.12.–7.1.', 'Abre la app entre el 31 dic. y el 7 ene.', 'Åpne appen mellom 31. des. og 7. jan.', 'Öppna appen mellan 31 dec och 7 jan', 'Ouvrez l’appli entre le 31 déc. et le 7 janv.', 'Öffne die App zwischen 31. Dez. und 7. Jan.'],
+    reach: ['Reach {l} level', 'Nå niveau {l}', 'Saavuta taso {l}', 'Alcanza el nivel {l}', 'Nå nivå {l}', 'Nå nivå {l}', 'Atteignez le niveau {l}', 'Erreiche Stufe {l}'],
+    d_lv: ['A bonus for every new level', 'Bonus for hvert nyt niveau', 'Bonus jokaisesta uudesta tasosta', 'Un bonus por cada nuevo nivel', 'Bonus for hvert nye nivå', 'Bonus för varje ny nivå', 'Un bonus à chaque nouveau niveau', 'Ein Bonus für jede neue Stufe'],
+    locked: ['Locked', 'Låst', 'Lukittu', 'Bloqueado', 'Låst', 'Låst', 'Verrouillé', 'Gesperrt'],
+    mult: ['Week bonus ×{x}', 'Ugebonus ×{x}', 'Viikkobonus ×{x}', 'Bono semanal ×{x}', 'Ukebonus ×{x}', 'Veckobonus ×{x}', 'Bonus hebdo ×{x}', 'Wochenbonus ×{x}'],
+    shield: ['Streak shield ×{n}', 'Stime-skjold ×{n}', 'Putkisuoja ×{n}', 'Escudo de racha ×{n}', 'Rekkeskjold ×{n}', 'Svitsköld ×{n}', 'Bouclier de série ×{n}', 'Serienschutz ×{n}'],
+    evt: ['Holiday boost ×2', 'Helligdagsboost ×2', 'Juhlapyhien tehostus ×2', 'Impulso festivo ×2', 'Høytidsboost ×2', 'Högtidsboost ×2', 'Boost des fêtes ×2', 'Feiertags-Boost ×2'],
     tDaily: ['Daily', 'Daglig', 'Päivittäin', 'Diario', 'Daglig', 'Dagligen', 'Quotidien', 'Täglich'],
     tMis: ['Missions', 'Opgaver', 'Tehtävät', 'Misiones', 'Oppdrag', 'Uppdrag', 'Missions', 'Aufgaben'],
     tHist: ['History', 'Historik', 'Historia', 'Historial', 'Historikk', 'Historik', 'Historique', 'Verlauf'],
     tInv: ['Invite', 'Inviter', 'Kutsu', 'Invitar', 'Inviter', 'Bjud in', 'Inviter', 'Einladen'],
     dailyT: ['Daily streak', 'Daglig stime', 'Päiväputki', 'Racha diaria', 'Daglig rekke', 'Daglig svit', 'Série quotidienne', 'Tägliche Serie'],
-    dailyS: ['Come back every day — the reward grows up to 50 NC on day 7.', 'Kom tilbage hver dag — belønningen vokser op til 50 NC på dag 7.', 'Palaa joka päivä — palkinto kasvaa 50 NC:hen 7. päivänä.', 'Vuelve cada día: la recompensa crece hasta 50 NC el día 7.', 'Kom tilbake hver dag — belønningen vokser til 50 NC på dag 7.', 'Kom tillbaka varje dag — belöningen växer till 50 NC dag 7.', 'Revenez chaque jour : la récompense monte jusqu’à 50 NC le 7e jour.', 'Kommen Sie täglich zurück — die Prämie steigt bis 50 NC am 7. Tag.'],
+    dailyS: ['Come back every day. Each full week adds a bonus and earns a streak shield.', 'Kom tilbage hver dag. Hver hele uge giver en bonus og et stime-skjold.', 'Palaa joka päivä. Jokainen täysi viikko tuo bonuksen ja putkisuojan.', 'Vuelve cada día. Cada semana completa suma un bono y un escudo de racha.', 'Kom tilbake hver dag. Hver hele uke gir bonus og et rekkeskjold.', 'Kom tillbaka varje dag. Varje full vecka ger en bonus och en svitsköld.', 'Revenez chaque jour. Chaque semaine complète ajoute un bonus et un bouclier de série.', 'Komm jeden Tag wieder. Jede volle Woche bringt einen Bonus und einen Serienschutz.'],
     day: ['Day {n}', 'Dag {n}', 'Päivä {n}', 'Día {n}', 'Dag {n}', 'Dag {n}', 'Jour {n}', 'Tag {n}'],
     collect: ['Collect +{n} NC', 'Hent +{n} NC', 'Lunasta +{n} NC', 'Recoger +{n} NC', 'Hent +{n} NC', 'Hämta +{n} NC', 'Récupérer +{n} NC', '+{n} NC abholen'],
     nextIn: ['Next reward in {t}', 'Næste belønning om {t}', 'Seuraava palkinto {t} kuluttua', 'Próxima recompensa en {t}', 'Neste belønning om {t}', 'Nästa belöning om {t}', 'Prochaine récompense dans {t}', 'Nächste Prämie in {t}'],
     streak: ['{n}-day streak', '{n} dage i træk', '{n} päivän putki', 'Racha de {n} días', '{n} dager på rad', '{n} dagar i rad', 'Série de {n} jours', '{n} Tage in Folge'],
     broken: ['Your streak started again — collect today to keep it going.', 'Din stime startede forfra — hent i dag for at holde den kørende.', 'Putkesi alkoi alusta — lunasta tänään jatkaaksesi.', 'Tu racha volvió a empezar: recoge hoy para mantenerla.', 'Rekken din startet på nytt — hent i dag for å holde den gående.', 'Din svit började om — hämta i dag för att hålla den igång.', 'Votre série a recommencé : récupérez aujourd’hui pour la poursuivre.', 'Ihre Serie hat neu begonnen — holen Sie heute ab, um sie fortzusetzen.'],
-    keep: ['Miss a day and the streak starts again.', 'Springer du en dag over, starter stimen forfra.', 'Jos väliin jää päivä, putki alkaa alusta.', 'Si te saltas un día, la racha vuelve a empezar.', 'Hopper du over en dag, starter rekken på nytt.', 'Missar du en dag börjar svitet om.', 'Si vous manquez un jour, la série recommence.', 'Wenn Sie einen Tag auslassen, beginnt die Serie neu.'],
+    keep: ['Miss a day? A streak shield keeps your streak alive.', 'Misser du en dag? Et stime-skjold redder stimen.', 'Jäikö päivä väliin? Putkisuoja pelastaa putken.', '¿Te saltas un día? Un escudo de racha salva la racha.', 'Glemte du en dag? Et rekkeskjold redder rekken.', 'Missar du en dag? En svitsköld räddar svitet.', 'Un jour manqué ? Un bouclier de série sauve la série.', 'Einen Tag verpasst? Ein Serienschutz rettet die Serie.'],
     claim: ['Claim', 'Hent', 'Lunasta', 'Recoger', 'Hent', 'Hämta', 'Récupérer', 'Abholen'],
     go: ['Go', 'Gå', 'Siirry', 'Ir', 'Gå', 'Gå', 'Aller', 'Los'],
     done: ['Done', 'Færdig', 'Valmis', 'Hecho', 'Ferdig', 'Klart', 'Fait', 'Erledigt'],
@@ -109,7 +118,7 @@
   function toast(t) { try { if (typeof window.toast === 'function') return window.toast(t); } catch (e) { } }
 
   /* ───────── levels ───────── */
-  var LV = [{ k: 'L0', min: 0, c1: '#f0b68a', c2: '#a8653a' }, { k: 'L1', min: 500, c1: '#eef2f6', c2: '#8a96a4' }, { k: 'L2', min: 2000, c1: '#ffe39a', c2: '#c8921a' }, { k: 'L3', min: 5000, c1: '#e8fff8', c2: '#7fd8c0' }];
+  var LV = [{ k: 'L0', min: 0, c1: '#f0b68a', c2: '#a8653a' }, { k: 'L1', min: 500, c1: '#eef2f6', c2: '#8a96a4' }, { k: 'L2', min: 2000, c1: '#ffe39a', c2: '#c8921a' }, { k: 'L3', min: 5000, c1: '#e8fff8', c2: '#7fd8c0' }, { k: 'L4', min: 12000, c1: '#d9f4ff', c2: '#5fb4ff' }];
   function level(life) { var i = 0; for (var j = 0; j < LV.length; j++) if (life >= LV[j].min) i = j; return { i: i, cur: LV[i], next: LV[i + 1] || null }; }
 
   /* ───────── the NC coin ───────── */
@@ -145,7 +154,7 @@
     wallet: '<path d="M3 7h15a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M3 7l12-3v3"/><circle cx="16.5" cy="13" r="1.1"/>'
   };
   function ic(n, c) { return '<svg class="' + (c || 'ncp-i') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[n] || '') + '</svg>'; }
-  var MIC = { deposit: 'dep', trade: 'trade', withdraw: 'wd', twofa: 'lock', kyc: 'id', avatar: 'user', wallet: 'wallet', invite: 'inv' };
+  var MIC = { deposit: 'dep', trade: 'trade', withdraw: 'wd', twofa: 'lock', kyc: 'id', avatar: 'user', wallet: 'wallet', invite: 'inv', newyear: 'gift', lv1: 'star', lv2: 'star', lv3: 'star', lv4: 'star' };
 
   /* ───────── styles ───────── */
   function css() {
@@ -317,15 +326,18 @@
   }
   function body() {
     if (tab === 'daily') {
-      var d = D.daily || {}, tbl = d.table || [5, 5, 10, 10, 15, 20, 50], cur = d.ready ? d.next : d.cur || 0, ready = !!d.ready;
+      var d = D.daily || {}, tbl = d.table || [10, 10, 15, 20, 25, 40, 100], cur = d.ready ? d.next : d.cur || 0, ready = !!d.ready;
       var tiles = tbl.map(function (a, i) {
         var n = i + 1, cls = 'np-d' + (n === 7 ? ' np-big7' : '');
         if (ready ? n < cur : n <= cur) cls += ' np-got'; else if (ready && n === cur) cls += ' np-now';
         return '<div class="' + cls + '">' + esc(T('day', { n: n })) + coin(n === 7 ? 28 : 24) + '<b>+' + a + '</b></div>';
       }).join('');
       var streak = d.ready ? Math.max(0, (d.next || 1) - 1) : (d.cur || 0);
+      var chipS = function (t, c) { return '<span style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;font-size:11.5px;font-weight:750;margin:0 6px 8px 0;color:' + c + ';background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)">' + t + '</span>'; };
+      var chips = (d.mult > 1 ? chipS('×' + d.mult + ' · ' + esc(T('mult', { x: d.mult })), '#ffd77a') : '') + (d.shields ? chipS(ic('lock') + esc(T('shield', { n: d.shields })), '#62e8c2') : '') + (d.event ? chipS(ic('star') + esc(T('evt')), '#ff9fb0') : '');
+      
       return '<h3>' + ic('gift') + esc(T('dailyT')) + (streak > 0 ? '<span class="np-fl">' + ic('fire') + esc(T('streak', { n: streak })) + '</span>' : '') + '</h3><p>' + esc(d.broken && ready ? T('broken') : T('dailyS')) + '</p>' +
-        '<div class="np-days">' + tiles + '</div>' +
+        (chips ? '<div>' + chips + '</div>' : '') + '<div class="np-days">' + tiles + '</div>' +
         (ready ? '<button type="button" class="np-cta" data-a="daily">' + coin(24) + esc(T('collect', { n: tbl[(d.next || 1) - 1] })) + '</button>' : '<button type="button" class="np-cta" disabled>' + ic('clock') + '<span data-cd>' + esc(T('nextIn', { t: left() })) + '</span></button>') +
         '<div class="np-note">' + ic('fire') + '<span>' + esc(T('keep')) + '</span></div>' +
         '<button type="button" class="np-lb' + (D.box && D.box.ready ? ' np-lbr' : '') + (D.box && D.box.golden ? ' np-lbg' : '') + '" data-a="box"><span class="np-lbi">' + boxSvg(D.box && D.box.golden, 'mini') + '</span><span class="np-k"><b>' + esc(T('boxT')) + '</b><span>' + esc(D.box && D.box.ready ? (D.box.golden ? T('golden') : T('boxS')) : (D.box && D.box.last ? T('todayWon', { n: D.box.last.a }) : T('boxS'))) + '</span></span>' + ic('chev') + '</button>';
@@ -335,7 +347,7 @@
       return ms.map(function (m) {
         var st = m.ready ? 'np-rd' : m.done ? 'np-ok' : '';
         var amt = m.id === 'invite' && m.ready && m.n > 1 ? m.a * m.n : m.a;
-        var btn = m.ready ? '<button type="button" class="np-mb np-c" data-a="mission" data-id="' + m.id + '">' + esc(T('claim')) + '</button>' : m.done ? '<span class="np-mb np-dn">' + ic('ok') + esc(T('done')) + '</span>' : '<button type="button" class="np-mb" data-a="go" data-id="' + m.id + '">' + esc(T('go')) + ic('chev') + '</button>';
+        var btn = m.ready ? '<button type="button" class="np-mb np-c" data-a="mission" data-id="' + m.id + '">' + esc(T('claim')) + '</button>' : m.done ? '<span class="np-mb np-dn">' + ic('ok') + esc(T('done')) + '</span>' : (/^(lv\d|newyear)$/.test(m.id)) ? '<span class="np-mb np-dn" style="color:#8f9c96">' + ic('lock') + esc(T('locked')) + '</span>' : '<button type="button" class="np-mb" data-a="go" data-id="' + m.id + '">' + esc(T('go')) + ic('chev') + '</button>';
         return '<div class="np-mi ' + st + '"><div class="np-t">' + ic(m.done ? 'ok' : MIC[m.id]) + '</div><div class="np-k"><b>' + esc(T('m_' + m.id)) + '</b><span>' + esc(m.id === 'invite' ? T('d_invite', { n: m.a }) : T('d_' + m.id)) + '</span><span class="np-rw">' + coin(16) + '+' + num(amt) + ' NC' + (m.id === 'invite' && m.total ? ' · ' + m.total + '×' : '') + '</span></div>' + btn + '</div>';
       }).join('');
     }
@@ -343,7 +355,7 @@
       var hs = D.hist || [];
       if (!hs.length) return '<div class="np-empty">' + coin(54) + '<br>' + esc(T('noHist')) + '</div>';
       return hs.map(function (e) {
-        var lab = e.type === 'box' ? T('h_box') + (e.g ? ' ★' : '') : e.type === 'daily' ? T('h_daily', { n: e.d || 1 }) : e.type === 'welcome' ? T('h_welcome') : e.type === 'import' ? T('h_import') : e.type === 'invite' ? T('h_invite', { n: e.n || 1 }) : K['m_' + e.type] ? T('m_' + e.type) : e.type;
+        var lab = e.type === 'box' ? T('h_box') + (e.g ? ' ★' : '') : e.type === 'daily' ? T('h_daily', { n: e.d || 1 }) : e.type === 'welcome' ? T('h_welcome') : e.type === 'import' ? T('h_import') : e.type === 'invite' ? T('h_invite', { n: e.n || 1 }) : /^lv\d$/.test(e.type) ? T('reach', { l: T('L' + e.type.slice(2)) }) : K['m_' + e.type] ? T('m_' + e.type) : e.type;
         var icn = e.type === 'box' ? 'gift' : e.type === 'daily' ? 'fire' : e.type === 'welcome' || e.type === 'import' ? 'gift' : MIC[e.type] || 'star';
         return '<div class="np-hi"><div class="np-t">' + ic(icn) + '</div><div class="np-k"><b>' + esc(lab) + '</b><span>' + esc(dt(e.ts)) + '</span></div><div class="np-a">+' + num(e.a) + '</div></div>';
       }).join('');
