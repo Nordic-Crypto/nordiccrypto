@@ -10,6 +10,24 @@
   /* ───────── language ───────── */
   var LG = ['en', 'da', 'fi', 'es', 'no', 'sv', 'fr', 'de'];
   var K = {
+    tShop: ["Shop", "Butik", "Kauppa", "Tienda", "Butikk", "Butik", "Boutique", "Shop"],
+    shopT: ["NC Shop", "NC-butik", "NC-kauppa", "Tienda NC", "NC-butikk", "NC-butik", "Boutique NC", "NC-Shop"],
+    shopS: ["Spend NC on card designs and perks. NC have no cash value.", "Brug NC på korddesign og fordele. NC har ingen kontantværdi.", "Käytä NC:t korttimalleihin ja etuihin. NC:llä ei ole rahallista arvoa.", "Gasta NC en diseños de tarjeta y ventajas. Los NC no tienen valor en efectivo.", "Bruk NC på kortdesign og fordeler. NC har ingen kontantverdi.", "Använd NC till kortdesigner och fördelar. NC har inget kontantvärde.", "Dépensez vos NC en designs de carte et avantages. Les NC n’ont aucune valeur en espèces.", "Löse NC für Kartendesigns und Vorteile ein. NC haben keinen Barwert."],
+    disc: ["Your level discount: −{n}%", "Din niveaurabat: −{n} %", "Tasoalennuksesi: −{n} %", "Tu descuento de nivel: −{n} %", "Ditt nivårabatt: −{n} %", "Din nivårabatt: −{n} %", "Votre remise de niveau : −{n} %", "Ihr Level-Rabatt: −{n} %"],
+    road: ["Level perks", "Niveaufordele", "Tasoedut", "Ventajas por nivel", "Nivåfordeler", "Nivåförmåner", "Avantages par niveau", "Level-Vorteile"],
+    next: ["Next level: −{n}% in the shop", "Næste niveau: −{n} % i butikken", "Seuraava taso: −{n} % kaupassa", "Siguiente nivel: −{n} % en la tienda", "Neste nivå: −{n} % i butikken", "Nästa nivå: −{n} % i butiken", "Niveau suivant : −{n} % en boutique", "Nächstes Level: −{n} % im Shop"],
+    buy: ["Buy", "Køb", "Osta", "Comprar", "Kjøp", "Köp", "Acheter", "Kaufen"],
+    owned: ["Owned", "Ejet", "Omistat", "Tuyo", "Eid", "Ägs", "Possédé", "Gekauft"],
+    need: ["{n} NC more", "{n} NC mere", "{n} NC lisää", "{n} NC más", "{n} NC mer", "{n} NC till", "{n} NC de plus", "{n} NC fehlen"],
+    bought: ["Unlocked! Find it in Cards → Change design.", "Låst op! Find det under Kort → Skift design.", "Avattu! Löydät sen kohdasta Kortit → Vaihda ulkoasu.", "¡Desbloqueado! Búscalo en Tarjetas → Cambiar diseño.", "Låst opp! Finn det under Kort → Bytt design.", "Upplåst! Hitta det under Kort → Byt design.", "Débloqué ! Retrouvez-le dans Cartes → Changer le design.", "Freigeschaltet! Du findest es unter Karten → Design ändern."],
+    boughtS: ["Shield added to your streak.", "Skjold føjet til din serie.", "Suoja lisätty putkeesi.", "Escudo añadido a tu racha.", "Skjold lagt til serien din.", "Sköld tillagd till din serie.", "Bouclier ajouté à votre série.", "Schutzschild zu deiner Serie hinzugefügt."],
+    skD: ["Limited design for Lunar New Year 2027: a golden goat on crimson.", "Limited design til kinesisk nytår 2027: en gylden ged på karmoisinrød.", "Rajoitettu malli kuun uudelle vuodelle 2027: kultainen vuohi punaisella.", "Diseño limitado del Año Nuevo Lunar 2027: una cabra dorada sobre carmesí.", "Begrenset design for kinesisk nyttår 2027: en gyllen geit på karmosinrød.", "Begränsad design för kinesiskt nyår 2027: en gyllene get på karmosinrött.", "Design limité du Nouvel An lunaire 2027 : une chèvre dorée sur fond carmin.", "Limitiertes Design zum Mondneujahr 2027: eine goldene Ziege auf Purpur."],
+    jadeD: ["A golden crescent over deep jade.", "En gylden halvmåne over dyb jade.", "Kultainen kuunsirppi syvän jadenvihreän päällä.", "Una luna dorada sobre jade profundo.", "En gyllen halvmåne over dyp jade.", "En gyllene halvmåne över djup jade.", "Un croissant doré sur un jade profond.", "Eine goldene Mondsichel auf tiefem Jadegrün."],
+    shD: ["Saves your streak once if you miss a day. You can hold up to 2.", "Redder din serie én gang, hvis du misser en dag. Du kan have op til 2.", "Pelastaa putkesi kerran, jos jätät päivän väliin. Voit pitää enintään 2.", "Salva tu racha una vez si pierdes un día. Puedes tener hasta 2.", "Redder serien din én gang hvis du går glipp av en dag. Du kan ha opptil 2.", "Räddar din serie en gång om du missar en dag. Du kan ha upp till 2.", "Sauve votre série une fois si vous manquez un jour. Jusqu’à 2 en réserve.", "Rettet deine Serie einmal, wenn du einen Tag verpasst. Bis zu 2 möglich."],
+    shName: ["Streak shield", "Seriesskjold", "Putkisuoja", "Escudo de racha", "Seriskjold", "Seriesköld", "Bouclier de série", "Serien-Schild"],
+    h_buy: ["Bought: {n}", "Købt: {n}", "Ostettu: {n}", "Compra: {n}", "Kjøpt: {n}", "Köpt: {n}", "Achat : {n}", "Gekauft: {n}"],
+    earnMore: ["Earn more NC", "Optjen flere NC", "Ansaitse lisää NC:tä", "Gana más NC", "Tjen flere NC", "Tjäna fler NC", "Gagner plus de NC", "Mehr NC verdienen"],
+    unlockHow: ["Designs unlock for your card. Change it in Cards → Change design.", "Designs låses op til dit kort. Skift under Kort → Skift design.", "Mallit avautuvat kortillesi. Vaihda kohdassa Kortit → Vaihda ulkoasu.", "Los diseños se desbloquean para tu tarjeta. Cámbialo en Tarjetas → Cambiar diseño.", "Design låses opp for kortet ditt. Bytt under Kort → Bytt design.", "Designer låses upp för ditt kort. Byt under Kort → Byt design.", "Les designs se débloquent pour votre carte. Changez-le dans Cartes → Changer le design.", "Designs werden für deine Karte freigeschaltet. Ändern unter Karten → Design ändern."],
     title: ['NC Rewards', 'NC-belønninger', 'NC-palkinnot', 'Recompensas NC', 'NC-belønninger', 'NC-belöningar', 'Récompenses NC', 'NC-Prämien'],
     sub: ['Loyalty points for using Nordic Crypto', 'Loyalitetspoint for at bruge Nordic Crypto', 'Kanta-asiakaspisteitä Nordic Crypton käytöstä', 'Puntos de fidelidad por usar Nordic Crypto', 'Lojalitetspoeng for å bruke Nordic Crypto', 'Lojalitetspoäng för att använda Nordic Crypto', 'Points de fidélité pour l’utilisation de Nordic Crypto', 'Treuepunkte für die Nutzung von Nordic Crypto'],
     bal: ['Your balance', 'Din saldo', 'Saldosi', 'Tu saldo', 'Din saldo', 'Ditt saldo', 'Votre solde', 'Ihr Guthaben'],
@@ -191,7 +209,7 @@
 '#ncp .np-lvr{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}#ncp .np-lvb{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:99px;font-weight:750;font-size:11.5px;line-height:1;font-family:inherit;color:#1a1204;background:linear-gradient(135deg,var(--l1),var(--l2));box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}#ncp .np-lvb .ncp-i{width:12px;height:12px}' +
 '#ncp .np-lvn{font-size:12px;color:#b3bdb6}#ncp .np-bar{height:6px;border-radius:9px;background:rgba(255,255,255,.09);overflow:hidden;margin-top:8px}#ncp .np-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#f3c85a,#62e8c2);transition:width .8s cubic-bezier(.2,.9,.25,1)}' +
 /* tabs */
-'#ncp .np-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);margin-bottom:14px;position:sticky;top:-10px;z-index:3;backdrop-filter:blur(10px)}' +
+'#ncp .np-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);margin-bottom:14px;position:sticky;top:-10px;z-index:3;backdrop-filter:blur(10px)}' +
 '#ncp .np-tab{position:relative;height:38px;border-radius:12px;border:0;background:none;color:#a7b3ae;font-weight:650;font-size:13px;line-height:1;font-family:inherit;cursor:pointer;transition:.18s;padding:0 4px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:5px;text-align:center;min-width:0;margin:0;box-shadow:none}#ncp .np-tab:hover{color:#fff}#ncp .np-tab.np-on{background:linear-gradient(180deg,rgba(243,200,90,.22),rgba(243,200,90,.1));color:#ffe7a3;box-shadow:inset 0 0 0 1px rgba(243,200,90,.35)}' +
 '#ncp .np-tab em{flex:none;min-width:17px;height:17px;padding:0 5px;border-radius:99px;background:#62e8c2;color:#03251b;font-weight:800;font-size:10px;line-height:17px;font-family:inherit;font-style:normal;text-align:center}' +
 /* daily */
@@ -231,7 +249,7 @@
 '.ncp-plus{position:fixed;z-index:100071;pointer-events:none;font-weight:800;font-size:22px;line-height:1;font-family:inherit;color:#ffe7a3;text-shadow:0 4px 18px rgba(243,200,90,.7);animation:ncpUp 1.4s ease-out forwards}@keyframes ncpUp{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-50px) scale(1)}}' +
 /* desktop */
 '@media (min-width:760px){#ncp .np-m{left:50%;right:auto;top:50%;bottom:auto;width:min(560px,calc(100vw - 48px));max-height:calc(100vh - 48px);border-radius:30px;border-bottom:1px solid rgba(243,200,90,.18);transform:translate(-50%,-46%) scale(.97);opacity:0;transition:transform .3s cubic-bezier(.2,.9,.25,1),opacity .25s}#ncp.in .np-m{transform:translate(-50%,-50%);opacity:1}#ncp .np-sc{padding:22px 24px 22px}#ncp .np-grab{display:none}#ncp .np-tabs{top:-22px}}' +
-'@media (max-width:370px){#ncp .np-sc{padding-left:13px;padding-right:13px}#ncp .np-days{gap:4px}#ncp .np-d{padding:8px 1px 7px;border-radius:12px}#ncp .np-d .ncp-coin{width:20px;height:20px}#ncp .np-d b{font-size:11.5px}#ncp .np-tab{font-size:12px}#ncp .np-hv .np-n{font-size:28px}#ncp .np-big,#ncp .np-big .ncp-coin{width:64px;height:64px}}' +
+'@media (max-width:370px){#ncp .np-sc{padding-left:13px;padding-right:13px}#ncp .np-days{gap:4px}#ncp .np-d{padding:8px 1px 7px;border-radius:12px}#ncp .np-d .ncp-coin{width:20px;height:20px}#ncp .np-d b{font-size:11.5px}#ncp .np-tab{font-size:12px}#ncp .np-tab{font-size:11.5px;padding:0 2px}#ncp .np-hv .np-n{font-size:28px}#ncp .np-big,#ncp .np-big .ncp-coin{width:64px;height:64px}}' +
 /* light */
 'html[data-theme="light"] #ncp .np-bd{background:rgba(15,23,42,.35)}html[data-theme="light"] #ncp .np-m{color:#0c111b;background:linear-gradient(180deg,#fffaf0,#fff 38%,#f7f8f4);border-color:rgba(194,140,20,.25)}' +
 'html[data-theme="light"] #ncp .np-au i{opacity:.14!important}html[data-theme="light"] #ncp .np-top h2{background:linear-gradient(90deg,#a36d05,#c88f1d);-webkit-background-clip:text;background-clip:text}html[data-theme="light"] #ncp .np-top p,html[data-theme="light"] #ncp .np-sec>p,html[data-theme="light"] #ncp .np-note,html[data-theme="light"] #ncp .np-what{color:#5b6472}' +
@@ -242,6 +260,9 @@
 'html[data-theme="light"] #ncp .np-mi.np-rd{background:#fff8e6;border-color:rgba(194,140,20,.35)}html[data-theme="light"] #ncp .np-mi .np-t{background:#e9f8f2;color:#0a7a56}html[data-theme="light"] #ncp .np-mi .np-k span,html[data-theme="light"] #ncp .np-hi .np-k span{color:#64748b}html[data-theme="light"] #ncp .np-rw{color:#9a6b07}' +
 'html[data-theme="light"] #ncp .np-hi{border-color:rgba(15,23,42,.06)}html[data-theme="light"] #ncp .np-hi .np-a{color:#0a7a56}html[data-theme="light"] #ncp .np-inv{background:linear-gradient(135deg,#e9f8f1,#fdf8ea);border-color:rgba(10,122,86,.2)}html[data-theme="light"] #ncp .np-inv .np-cd b{color:#0c111b}html[data-theme="light"] #ncp .np-inv .np-lk{background:#fff;color:#475569;border-color:rgba(15,23,42,.08)}' +
 'html[data-theme="light"] #ncp .np-cta[disabled]{background:#f1f2ee;color:#64748b;border-color:rgba(15,23,42,.08)}html[data-theme="light"] #ncp .np-msg{color:#0a7a56}html[data-theme="light"] #ncp .np-mb.np-dn{color:#0a7a56}html[data-theme="light"] #ncp .np-grab{background:rgba(15,23,42,.18)}' +
+'#ncp .nps-rd{margin:12px 0;padding:12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}#ncp .nps-rt{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#9fb3ab;margin-bottom:10px}#ncp .nps-rt span{color:#ffd77a;text-transform:none;letter-spacing:0;font-size:12.5px}#ncp .nps-row{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}#ncp .nps-st{text-align:center;font-size:10.5px;color:#7d8d86;position:relative;padding-top:2px}#ncp .nps-st i{display:block;width:22px;height:22px;margin:0 auto 5px;border-radius:50%;background:linear-gradient(145deg,var(--c1),var(--c2));opacity:.35;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}#ncp .nps-st.dn i{opacity:.8}#ncp .nps-st.on i{opacity:1;box-shadow:0 0 0 3px rgba(255,215,122,.35),inset 0 0 0 1px rgba(255,255,255,.5)}#ncp .nps-st b{display:block;font-weight:700;color:#b9c7c1}#ncp .nps-st.on b{color:#ffe7a3}#ncp .nps-st span{display:block;font-weight:700;margin-top:1px}#ncp .nps-nx{margin-top:10px;font-size:12px;color:#9fb3ab;text-align:center}' +
+'#ncp .nps-it{display:flex;gap:12px;align-items:center;padding:12px;margin-bottom:10px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08)}#ncp .nps-it.own{border-color:rgba(98,232,194,.3)}#ncp .nps-art{width:92px;height:58px;border-radius:10px;flex:none;box-shadow:0 8px 18px -8px rgba(0,0,0,.7)}#ncp .nps-ic{width:58px;height:58px;border-radius:16px;flex:none;display:grid;place-items:center;background:rgba(98,232,194,.12);color:#62e8c2}#ncp .nps-ic svg{width:26px;height:26px}#ncp .nps-k{flex:1;min-width:0}#ncp .nps-k b{display:block;font-size:14px;font-weight:720}#ncp .nps-k span{display:block;font-size:11.5px;line-height:1.4;color:#8fa59d;margin-top:2px}#ncp .nps-pr b{display:inline;font-size:inherit}#ncp .nps-pr{white-space:nowrap;margin-top:5px;font-size:13px;color:#ffd77a}#ncp .nps-pr s{opacity:.55;margin-right:2px}#ncp .nps-b{flex:none}#ncp .nps-need{opacity:.6;font-size:11.5px;white-space:nowrap}@media (max-width:420px){#ncp .nps-it{flex-wrap:wrap}#ncp .nps-b{width:100%}#ncp .nps-b .np-mb{width:100%;justify-content:center}}' +
+'html[data-theme="light"] #ncp .nps-rd,html[data-theme="light"] #ncp .nps-it{background:#fff;border-color:rgba(15,23,42,.08)}html[data-theme="light"] #ncp .nps-k span,html[data-theme="light"] #ncp .nps-nx,html[data-theme="light"] #ncp .nps-rt{color:#64748b}html[data-theme="light"] #ncp .nps-st b{color:#334155}html[data-theme="light"] #ncp .nps-pr,html[data-theme="light"] #ncp .nps-rt span{color:#8a5a00}' +
 '@media (prefers-reduced-motion:reduce){#ncp *,#ncChip *{animation:none!important;transition:none!important}}';
     document.head.appendChild(s);
   }
@@ -318,7 +339,7 @@
       '<div class="np-lvr"><span class="np-lvb">' + ic('star') + esc(T(lv.cur.k)) + '</span><span class="np-lvn">' + esc(lv.next ? T('toLvl', { n: num(lv.next.min - life), l: T(lv.next.k) }) : T('topLvl')) + '</span></div>' +
       '<div class="np-bar"><i style="width:' + pct + '%"></i></div></div></div>' +
       (readOnly() ? '<div class="np-ro">' + ic('info') + '<span>' + esc(T('roNote')) + '</span></div>' : '') +
-      '<div class="np-tabs" role="tablist">' + [['daily', 'tDaily', D && D.daily && D.daily.ready ? 1 : 0], ['missions', 'tMis', misReady], ['history', 'tHist', 0], ['invite', 'tInv', 0]].map(function (t) { return '<button type="button" role="tab" aria-selected="' + (tab === t[0]) + '" class="np-tab' + (tab === t[0] ? ' np-on' : '') + '" data-tab="' + t[0] + '">' + esc(T(t[1])) + (t[2] ? '<em>' + t[2] + '</em>' : '') + '</button>'; }).join('') + '</div>' +
+      '<div class="np-tabs" role="tablist">' + [['daily', 'tDaily', D && D.daily && D.daily.ready ? 1 : 0], ['missions', 'tMis', misReady], ['shop', 'tShop', 0], ['history', 'tHist', 0], ['invite', 'tInv', 0]].map(function (t) { return '<button type="button" role="tab" aria-selected="' + (tab === t[0]) + '" class="np-tab' + (tab === t[0] ? ' np-on' : '') + '" data-tab="' + t[0] + '">' + esc(T(t[1])) + (t[2] ? '<em>' + t[2] + '</em>' : '') + '</button>'; }).join('') + '</div>' +
       '<div class="np-sec">' + (D ? body() : (D === false ? '<div class="np-empty">' + esc(T('err')) + '<br><br><button type="button" class="np-mb" data-a="retry">' + esc(T('retry')) + '</button></div>' : '<div class="np-skel"></div><div class="np-skel"></div><div class="np-skel"></div>')) + '</div>' +
       '<div class="np-msg" aria-live="polite"></div><div class="np-what">' + ic('info') + '<span>' + esc(T('what')) + '</span></div>';
     sc.innerHTML = h; sc.scrollTop = y;
@@ -351,13 +372,29 @@
         return '<div class="np-mi ' + st + '"><div class="np-t">' + ic(m.done ? 'ok' : MIC[m.id]) + '</div><div class="np-k"><b>' + esc(T('m_' + m.id)) + '</b><span>' + esc(m.id === 'invite' ? T('d_invite', { n: m.a }) : T('d_' + m.id)) + '</span><span class="np-rw">' + coin(16) + '+' + num(amt) + ' NC' + (m.id === 'invite' && m.total ? ' · ' + m.total + '×' : '') + '</span></div>' + btn + '</div>';
       }).join('');
     }
+    if (tab === 'shop') {
+      var sh = D.shop || { disc: 0, items: [] }, DISC = [0, 10, 15, 20, 30], lvI = 0; LV.forEach(function (l, i) { if ((D.life || 0) >= l.min) lvI = i; });
+      var road = LV.map(function (l, i) { return '<div class="nps-st' + (i === lvI ? ' on' : i < lvI ? ' dn' : '') + '" style="--c1:' + l.c1 + ';--c2:' + l.c2 + '"><i></i><b>' + esc(T(l.k)) + '</b><span>' + (DISC[i] ? '−' + DISC[i] + '%' : '·') + '</span></div>'; }).join('');
+      var nxt = lvI < 4 ? '<div class="nps-nx">' + esc(T('next', { n: DISC[lvI + 1] })) + '</div>' : '';
+      var items = (sh.items || []).map(function (it) {
+        var art = it.id === 'shield' ? '<div class="nps-ic">' + ic('lock') + '</div>' : '<div class="nps-art design-preview ' + it.id + '"></div>';
+        var nm = it.id === 'goat27' ? 'Fire Goat 2027' : it.id === 'jade27' ? 'Jade Moon' : T('shName'), ds = it.id === 'goat27' ? T('skD') : it.id === 'jade27' ? T('jadeD') : T('shD');
+        var full = it.id === 'shield' && (it.shields || 0) >= 2, can = (D.bal || 0) >= it.price;
+        var pr = (it.price < it.p ? '<s>' + num(it.p) + '</s> ' : '') + '<b>' + num(it.price) + '</b> NC';
+        var btn = it.owned ? '<span class="np-mb np-dn">' + ic('ok') + esc(T('owned')) + '</span>' : full ? '<span class="np-mb np-dn">' + esc(T('owned')) + ' 2/2</span>' : can ? '<button type="button" class="np-mb np-c" data-a="buy" data-id="' + it.id + '">' + esc(T('buy')) + '</button>' : '<span class="np-mb nps-need">' + esc(T('need', { n: num(it.price - (D.bal || 0)) })) + '</span>';
+        return '<div class="nps-it' + (it.owned ? ' own' : '') + '">' + art + '<div class="nps-k"><b>' + esc(nm) + '</b><span>' + esc(ds) + '</span><div class="nps-pr">' + (it.owned ? '' : pr) + '</div></div><div class="nps-b">' + btn + '</div></div>';
+      }).join('');
+      return '<h3>' + ic('gift') + esc(T('shopT')) + '</h3><p>' + esc(T('shopS')) + '</p>' +
+        '<div class="nps-rd"><div class="nps-rt">' + esc(T('road')) + (sh.disc ? '<span>' + esc(T('disc', { n: sh.disc })) + '</span>' : '') + '</div><div class="nps-row">' + road + '</div>' + nxt + '</div>' +
+        items + '<div class="np-note">' + ic('info') + '<span>' + esc(T('unlockHow')) + '</span></div><button type="button" class="np-mb" style="width:100%;margin-top:10px" data-tab="missions">' + esc(T('earnMore')) + '</button>';
+    }
     if (tab === 'history') {
       var hs = D.hist || [];
       if (!hs.length) return '<div class="np-empty">' + coin(54) + '<br>' + esc(T('noHist')) + '</div>';
       return hs.map(function (e) {
-        var lab = e.type === 'box' ? T('h_box') + (e.g ? ' ★' : '') : e.type === 'daily' ? T('h_daily', { n: e.d || 1 }) : e.type === 'welcome' ? T('h_welcome') : e.type === 'import' ? T('h_import') : e.type === 'invite' ? T('h_invite', { n: e.n || 1 }) : /^lv\d$/.test(e.type) ? T('reach', { l: T('L' + e.type.slice(2)) }) : K['m_' + e.type] ? T('m_' + e.type) : e.type;
+        var lab = e.type === 'buy' ? T('h_buy', { n: e.item === 'goat27' ? 'Fire Goat 2027' : e.item === 'jade27' ? 'Jade Moon' : T('shName') }) : e.type === 'box' ? T('h_box') + (e.g ? ' ★' : '') : e.type === 'daily' ? T('h_daily', { n: e.d || 1 }) : e.type === 'welcome' ? T('h_welcome') : e.type === 'import' ? T('h_import') : e.type === 'invite' ? T('h_invite', { n: e.n || 1 }) : /^lv\d$/.test(e.type) ? T('reach', { l: T('L' + e.type.slice(2)) }) : K['m_' + e.type] ? T('m_' + e.type) : e.type;
         var icn = e.type === 'box' ? 'gift' : e.type === 'daily' ? 'fire' : e.type === 'welcome' || e.type === 'import' ? 'gift' : MIC[e.type] || 'star';
-        return '<div class="np-hi"><div class="np-t">' + ic(icn) + '</div><div class="np-k"><b>' + esc(lab) + '</b><span>' + esc(dt(e.ts)) + '</span></div><div class="np-a">+' + num(e.a) + '</div></div>';
+        return '<div class="np-hi"><div class="np-t">' + ic(icn) + '</div><div class="np-k"><b>' + esc(lab) + '</b><span>' + esc(dt(e.ts)) + '</span></div><div class="np-a"' + (e.a < 0 ? ' style="color:#ff9aa2"' : '') + '>' + (e.a < 0 ? '−' : '+') + num(Math.abs(e.a)) + '</div></div>';
       }).join('');
     }
     if (tab === 'invite') {
@@ -396,6 +433,16 @@
     var s = el && el.querySelector('[data-bal]'); if (!s) return; var t0 = performance.now();
     (function f(t) { var k = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - k, 3); s.textContent = num(Math.round(from + (to - from) * e)); if (k < 1) requestAnimationFrame(f); })(t0);
   }
+  function buy(btn, id) {
+    if (readOnly()) { try { toast(T('roNote')); } catch (e) { } return; }
+    if (btn.disabled) return; btn.disabled = true; var before = D ? D.bal : 0;
+    post('ncClaim', { day: localDay(), kind: 'buy', id: id }).then(function (r) {
+      btn.disabled = false;
+      if (!r || !r.ok) { msg((r && r.error) || T('err'), true); return; }
+      D = r.nc; paint(); countUp(before, D.bal); chip(); msg(T(id === 'shield' ? 'boughtS' : 'bought'));
+      try { window.NCCard27 && window.NCCard27.refresh(); } catch (e) { }
+    });
+  }
   function claim(btn, body) {
     if (readOnly()) { try { toast(T('roNote')); } catch(e){} return; }
     if (btn.disabled) return; btn.disabled = true; var before = D ? D.bal : 0;
@@ -426,6 +473,7 @@
     if (k === 'close') return close();
     if (k === 'retry') { D = null; paint(); load(); return; }
     if (k === 'box') { close(); setTimeout(openBox, 330); return; }
+    if (k === 'buy') return buy(a, a.getAttribute('data-id'));
     if (k === 'daily') return claim(a, { kind: 'daily' });
     if (k === 'mission') return claim(a, { kind: 'mission', id: a.getAttribute('data-id') });
     if (k === 'go') return go(a.getAttribute('data-id'));
