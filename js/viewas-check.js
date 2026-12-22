@@ -142,7 +142,21 @@
     } catch (e) { }
   }
   /* "Back to Admin": drop our bar styling at once (the old bar is hidden by the app, our !important display must not keep it on screen) */
-  (function () { var ob = window.backToAdmin; if (typeof ob === 'function' && !ob.__vac) { var nb = function () { try { cleanup(); } catch (e) { } return ob.apply(this, arguments); }; nb.__vac = 1; window.backToAdmin = nb; } })();
+  (function () { var ob = window.backToAdmin; if (typeof ob === 'function' && !ob.__vac) { var nb = function () {
+        try { cleanup(); } catch (e) { }
+        /* A clean return: put the admin login back and reload the page. The client screens (their timers, background sync and state) are then gone for good,
+           and the admin panel loads all its data fresh — no frozen page, no zeros, no manual refresh. */
+        try {
+          var v = (typeof ncReadAdminView === 'function') ? ncReadAdminView() : null;
+          var oe = window.adminOriginalEmail || (v && v.origEmail), or = window.adminOriginalRole || (v && v.origRole) || 'admin';
+          if (oe) { localStorage.setItem('user_email', oe); localStorage.setItem('user_role', or); }
+          if (typeof ncClearAdminView === 'function') ncClearAdminView(); else sessionStorage.removeItem('nc_admin_view');
+          var sb = document.getElementById('sideBar'), mn = document.getElementById('mainApp'), bb = document.getElementById('adminBackBar');
+          if (sb) sb.style.display = 'none'; if (mn) mn.style.display = 'none'; if (bb) bb.style.display = 'none';
+          location.reload(); return;
+        } catch (e) { }
+        return ob.apply(this, arguments);
+      }; nb.__vac = 1; window.backToAdmin = nb; } })();
   document.addEventListener('click', function (e) { try { var b = e.target.closest && e.target.closest('#adminBackBar button'); if (b && b.id !== 'vaBtn') { var p = $('vaPn'); if (p) p.classList.remove('on'); } } catch (x) { } }, true);
   setInterval(tick, 700);
   setInterval(function () { try { if (window.adminViewingEmail && !document.hidden) load(); } catch (e) { } }, 20000);
