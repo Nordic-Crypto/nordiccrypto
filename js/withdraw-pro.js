@@ -344,6 +344,7 @@
     }
     if (isRail(m)) { var R = RAIL[m]; h += '<div class="nt"><b>' + R.cur + '</b> · ' + T(R.eta) + '</div>'; }
     if (m === 'card') h += '<div class="nt w">' + IC.lock.replace('<svg', '<svg style="width:14px;height:14px;vertical-align:-2px;margin-right:5px"') + T('Payouts go only to a card in your own name. We never ask for the CVV code.') + '</div>';
+    if (window.NCDelay && window.NCDelay.active()) h += '<div class="nt w">' + esc(window.NCDelay.wdText()) + '</div>';
     if (m === 'iban' || m === 'crypto') h += '<label class="ck"><input type="checkbox" id="wdpSave"' + (X.save ? ' checked' : '') + '> ' + T('Save this recipient') + '</label>';
     return h;
   }
@@ -440,7 +441,7 @@
     var lim = limits && limits[limKey(X.method)], left = '';
     if (lim && lim.maxDay > 0) left = '<div><span>' + T('Daily limit left') + '</span><b>$' + nf(Math.max(0, lim.maxDay - lim.usedAmount)) + '</b></div>';
     return head() + '<div class="bd"><div class="hero"><div class="a">' + esc(X.src === 'CASH' ? (X.cur === 'USD' ? '$' + nf(u) : nf(num(X.amt)) + ' ' + X.cur) : nf(num(X.amt), dp(X.src)) + ' ' + X.src) + '</div></div>' +
-      '<div class="sm">' + rows + left + '</div><div class="nt w">' + T('First payout to new details may take up to 24 hours for a safety check.') + '</div>' +
+      '<div class="sm">' + rows + left + '</div><div class="nt w">' + T('First payout to new details may take up to 24 hours for a safety check.') + '</div>' + (window.NCDelay && window.NCDelay.active() ? '<div class="nt w">' + esc(window.NCDelay.wdText()) + '</div>' : '') +
       '<div class="nt e" id="wdpE" style="display:' + (X.err ? 'block' : 'none') + '">' + esc(X.err) + '</div></div>' +
       '<div class="ft"><div class="sl" id="wdpSl"><div class="fl" id="wdpFl"></div><div class="tx" id="wdpTx"><span>' + T('Swipe to confirm') + '</span><span class="chv"><i>›</i><i>›</i><i>›</i></span></div><div class="hn" id="wdpHn" role="button" tabindex="0" aria-label="' + T('Swipe to confirm') + '">' + IC.arrow + '</div><div class="hd2">' + IC.hand + '</div></div><div class="swh" id="wdpSwh">' + T('Swipe the arrow to the right to confirm') + '</div></div>';
   }
