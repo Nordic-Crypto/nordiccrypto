@@ -24,6 +24,13 @@
 
   /* ───────── client wording: en|da|fi|es|no|sv|fr|de|nl ───────── */
   var CT = {
+    topUp: 'Upload documents|Upload dokumenter|Lähetä asiakirjat|Subir documentos|Last opp dokumenter|Ladda upp dokument|Téléverser les documents|Dokumente hochladen|Documenten uploaden',
+    topSee: 'View details|Se detaljer|Näytä tiedot|Ver detalles|Se detaljer|Visa detaljer|Voir les détails|Details ansehen|Details bekijken',
+    topProg: '{a} of {b} documents received|{a} af {b} dokumenter modtaget|{a}/{b} asiakirjaa vastaanotettu|{a} de {b} documentos recibidos|{a} av {b} dokumenter mottatt|{a} av {b} dokument mottagna|{a} documents sur {b} reçus|{a} von {b} Dokumenten erhalten|{a} van {b} documenten ontvangen',
+    topBy: 'Please send them by {d}|Send dem senest {d}|Lähetä ne viimeistään {d}|Envíalos antes del {d}|Send dem innen {d}|Skicka dem senast {d}|Envoyez-les avant le {d}|Bitte senden Sie sie bis {d}|Stuur ze vóór {d}',
+    limLimited: 'Withdrawals only to your bank account|Hævning kun til din bankkonto|Nostot vain pankkitilillesi|Retiradas solo a tu cuenta bancaria|Uttak kun til bankkontoen din|Uttag endast till ditt bankkonto|Retraits uniquement vers votre compte bancaire|Auszahlungen nur auf Ihr Bankkonto|Opnemen alleen naar je bankrekening',
+    limRestricted: 'Withdrawals, exchange and deposits are paused|Hævning, veksling og indbetaling er sat på pause|Nostot, vaihto ja talletukset on keskeytetty|Retiradas, cambios y depósitos en pausa|Uttak, veksling og innskudd er satt på pause|Uttag, växling och insättningar är pausade|Retraits, échanges et dépôts suspendus|Auszahlungen, Umtausch und Einzahlungen pausiert|Opnemen, wisselen en storten zijn gepauzeerd',
+    limFrozen: 'Everything is paused, including your card|Alt er sat på pause, også dit kort|Kaikki on keskeytetty, myös korttisi|Todo está en pausa, incluida tu tarjeta|Alt er satt på pause, også kortet ditt|Allt är pausat, även ditt kort|Tout est suspendu, y compris votre carte|Alles ist pausiert, auch Ihre Karte|Alles is gepauzeerd, ook je kaart',
     title: 'Account review|Kontogennemgang|Tilin tarkistus|Revisión de la cuenta|Kontogjennomgang|Kontogranskning|Vérification du compte|Kontoprüfung|Accountcontrole',
     limited: 'Your account is limited|Din konto er begrænset|Tilisi on rajoitettu|Tu cuenta está limitada|Kontoen din er begrenset|Ditt konto är begränsat|Votre compte est limité|Ihr Konto ist eingeschränkt|Je account is beperkt',
     restricted: 'Some features are paused|Nogle funktioner er sat på pause|Jotkin toiminnot on keskeytetty|Algunas funciones están en pausa|Noen funksjoner er satt på pause|Vissa funktioner är pausade|Certaines fonctions sont suspendues|Einige Funktionen sind pausiert|Sommige functies zijn gepauzeerd',
@@ -201,15 +208,66 @@
     if (skipClient()) { CUR = null; paintCli(); return Promise.resolve(); }
     return post('caseMine', {}).then(function (r) { if (r && r.ok) { CUR = r.case || null; paintCli(); } });
   }
+
+  /* ───────── top banner (bank style: first thing on every screen) ───────── */
+  var TOPCSS = ':host{display:block}.tb{margin:12px 16px 4px;border-radius:20px;background:var(--pan);border:1px solid var(--bd);position:relative;overflow:hidden;box-shadow:0 10px 34px rgba(0,0,0,.28);animation:u .35s}' +
+    '.tb::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--ac)}.tb.wr{--ac:#F59E0B}.tb.bad{--ac:#F87171}.tb.pu{--ac:#A78BFA}.tb.ok{--ac:#10B981}.tb.in{--ac:#00E5FF}' +
+    '.tb .r{display:flex;align-items:center;gap:16px;padding:16px 18px 16px 22px}.tb .ico{width:52px;height:52px;border-radius:17px;display:flex;align-items:center;justify-content:center;flex:none;color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,transparent)}' +
+    '.tb .hd{display:flex;gap:16px;align-items:center;flex:1;min-width:0}.tb .tx{flex:1;min-width:0}.tb .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.02em;color:var(--ac);background:color-mix(in srgb,var(--ac) 15%,transparent);margin-bottom:6px}' +
+    '.tb h2{font-size:19px;line-height:1.25;font-weight:800;letter-spacing:-.2px;margin:0 0 3px}.tb .sb{font-size:14px;line-height:1.5;color:var(--mu)}.tb .sb b{color:var(--tx);font-weight:700}' +
+    '.tb .pg{margin-top:10px;display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mu);font-weight:600;flex-wrap:wrap}.tb .bar{flex:0 0 150px;max-width:100%;height:7px;border-radius:9px;background:rgba(148,163,184,.25);overflow:hidden}.tb .bar i{display:block;height:100%;border-radius:9px;background:var(--ac)}' +
+    '.tb .ac{display:flex;flex-direction:column;gap:8px;flex:none;min-width:200px}.tb .go{min-height:50px;padding:0 22px;border-radius:15px;border:0;cursor:pointer;font:800 15.5px/1 inherit;font-family:inherit;color:var(--ct);background:var(--cta);display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 22px -8px rgba(0,212,255,.6)}.tb .go:focus-visible,.tb .sec:focus-visible,.tb .cl:focus-visible{outline:3px solid #fff;outline-offset:2px}' +
+    '.tb .sec{min-height:40px;border-radius:12px;border:1px solid var(--bd);background:transparent;color:var(--tx);font:700 13.5px/1 inherit;font-family:inherit;cursor:pointer}.tb .cl{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:11px;border:0;background:transparent;color:var(--mu);cursor:pointer;display:flex;align-items:center;justify-content:center}' +
+    '@keyframes u{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}' +
+    '@media (max-width:760px){.tb{margin:10px 12px 2px;border-radius:18px}.tb .r{flex-direction:column;align-items:stretch;gap:12px;padding:16px 14px 14px 18px}.tb .ico{width:46px;height:46px;border-radius:15px}.tb .hd{gap:12px;align-items:flex-start}.tb .ac{min-width:0}.tb .go{min-height:54px;width:100%;font-size:16px}.tb .bar{flex:1 1 120px}.tb h2{font-size:18px}}' +
+    '@media (prefers-reduced-motion:reduce){.tb{animation:none}}';
+  var topRoot = null;
+  function mountTop() {
+    var main = document.getElementById('mainApp'), top = main && main.querySelector(':scope > .top'); if (!main) return null;
+    var h = document.getElementById('ncArTop');
+    if (!h) {
+      h = document.createElement('div'); h.id = 'ncArTop'; h.setAttribute('data-nci18n', 'off'); h.className = 'nc-no-i18n';
+      var r = h.attachShadow({ mode: 'open' }); r.innerHTML = '<style>' + CSS + TOPCSS + '</style><div id="m"></div>';
+      r.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-a]'); if (!t) return; var a = t.getAttribute('data-a'); if (a === 'open') openSheet(); else if (a === 'dis' && CUR) { LS('nc_ar_done_' + CUR.id, '1'); paintTop(); } });
+      topRoot = r;
+    }
+    h.setAttribute('data-th', light() ? 'l' : 'd'); topRoot = h.shadowRoot;
+    var want = top ? top.nextElementSibling : main.firstElementChild;
+    if (top ? h.previousElementSibling !== top : h.parentNode !== main) { if (top) top.after(h); else main.insertBefore(h, main.firstChild); }
+    return topRoot;
+  }
+  function fmtD(ts) { try { return new Date(ts).toLocaleDateString(({ en: 'en-GB', da: 'da-DK', fi: 'fi-FI', es: 'es-ES', no: 'nb-NO', sv: 'sv-SE', fr: 'fr-FR', de: 'de-DE', nl: 'nl-NL' })[lang()] || 'en-GB', { day: 'numeric', month: 'short' }); } catch (e) { return ''; } }
+  function paintTop() {
+    if (skipClient()) { var x = document.getElementById('ncArTop'); if (x) x.remove(); return false; }
+    var c = CUR, h0 = document.getElementById('ncArTop');
+    if (!c || (c.outcome && LS('nc_ar_done_' + c.id)) || c.outcome === 'closed') { if (h0) h0.remove(); return false; }
+    var r = mountTop(); if (!r) return false; var m = r.getElementById('m'); if (!m) return false;
+    var docs = c.docs || [], need = docs.filter(function (d) { return d.status === 'requested' || d.status === 'rejected'; }).length, got = docs.length - need;
+    var rest = c.outcome === 'restored', cls = rest ? 'ok' : (need ? levelCls(c) || 'in' : levelCls(c) || 'in'); if (!rest && c.level === 'info') cls = need ? 'wr' : 'in';
+    var lim = rest ? T('resTxt') : c.level === 'limited' ? T('limLimited') : c.level === 'restricted' ? T('limRestricted') : c.level === 'frozen' ? T('limFrozen') : c.level === 'closing' && c.closeUntil ? T('closeBy', { d: fmtD(c.closeUntil) }) : T('safe');
+    var dl = daysLeft(c), ddl = '';
+    if (!rest && need && c.deadline) ddl = dl < 0 ? T('over') : dl === 0 ? T('today') : T('left', { n: dl });
+    var chip = rest ? ic('check', 14) + esc(T('done')) : need ? ic('alert', 14) + esc(T('needAct')) : ic('clock', 14) + esc(T('revTitle'));
+    var sub = '<span class="sb">' + (need && c.deadline && !rest ? '<b>' + esc(T('topBy', { d: fmtD(c.deadline) })) + '</b> · ' : '') + esc(lim) + '</span>';
+    var pg = (!rest && docs.length) ? '<div class="pg"><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + docs.length + '" aria-valuenow="' + got + '"><i style="width:' + Math.round(got / docs.length * 100) + '%"></i></div><span>' + esc(T('topProg', { a: got, b: docs.length })) + (ddl ? ' · ' + esc(ddl) : '') + '</span></div>' : '';
+    var icn = rest ? 'check' : c.level === 'frozen' || c.level === 'restricted' ? 'lock' : need ? 'doc' : 'shield';
+    var acts = rest ? '<button class="sec" data-a="open">' + esc(T('topSee')) + '</button>'
+      : '<button class="go" data-a="open">' + (need ? ic('up', 18) + esc(T('topUp')) : esc(T('topSee')) + ' ' + ic('arrow', 18)) + '</button>' + (need ? '<button class="sec" data-a="open">' + esc(T('topSee')) + '</button>' : '');
+    var sig = [c.id, c.level, c.outcome, need, got, c.deadline, lang(), light() ? 'l' : 'd'].join('|'); if (m.getAttribute('data-sig') === sig) return true; m.setAttribute('data-sig', sig);
+    m.innerHTML = '<div class="tb ' + cls + '" role="alert" aria-live="polite"><div class="r"><div class="hd"><div class="ico">' + ic(icn, 26) + '</div><div class="tx"><span class="chip">' + chip + '</span><h2>' + esc(rest ? T('restored') : levelTitle(c)) + '</h2>' + sub + pg + '</div></div><div class="ac">' + acts + '</div></div>' + (rest ? '<button class="cl" data-a="dis" aria-label="' + esc(T('close')) + '">' + ic('x', 16) + '</button>' : '') + '</div>';
+    return true;
+  }
+  setInterval(function () { try { if (CUR) paintTop(); } catch (e) { } }, 4000);
   function paintCli() {
     cliRoot = cliRoot || mount('ncArCl'); var m = cliRoot.getElementById('m'); if (!m) return;
     var sheetOpen = !!cliRoot.getElementById('sheet');
-    if (!CUR) { if (!sheetOpen) m.innerHTML = ''; return; }
+    if (!CUR) { if (!sheetOpen) m.innerHTML = ''; try { paintTop(); } catch (e) { } return; }
     if (sheetOpen) { renderSheet(); return; }
     var c = CUR, key = 'nc_ar_x_' + c.id + (c.outcome || '');
     if (c.outcome && LS('nc_ar_done_' + c.id)) { m.innerHTML = ''; return; }
     if (SS(key)) { m.innerHTML = ''; return; }
     var b = bannerView(c);
+    if (paintTop()) { m.innerHTML = ''; if (!LS('nc_ar_seen_' + c.id)) { LS('nc_ar_seen_' + c.id, '1'); setTimeout(openSheet, 600); } return; }
     m.innerHTML = '<div class="fl"><div class="c ' + b.cls + '"><button class="x" data-a="dis" aria-label="' + esc(T('close')) + '">' + ic('x', 14) + '</button><b>' + esc(b.t) + '</b><p>' + esc(b.p) + '</p><button class="btn" style="width:100%" data-a="open">' + esc(T('cont')) + ' ' + ic('arrow', 16) + '</button></div></div>';
     if (!LS('nc_ar_seen_' + c.id)) { LS('nc_ar_seen_' + c.id, '1'); setTimeout(openSheet, 600); }
   }
