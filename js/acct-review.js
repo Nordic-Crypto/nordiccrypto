@@ -24,10 +24,18 @@
 
   /* ───────── client wording: en|da|fi|es|no|sv|fr|de|nl ───────── */
   var CT = {
+    capT: 'What you can do right now|Hvad du kan lige nu|Mitä voit tehdä nyt|Qué puedes hacer ahora|Hva du kan gjøre nå|Vad du kan göra just nu|Ce que vous pouvez faire maintenant|Das ist jetzt möglich|Wat je nu kunt doen',
+    capDep: 'Deposits|Indbetalinger|Talletukset|Depósitos|Innskudd|Insättningar|Dépôts|Einzahlungen|Stortingen',
+    capEx: 'Exchange|Veksling|Vaihto|Cambio|Veksling|Växling|Échange|Umtausch|Wisselen',
+    capWd: 'Withdrawals|Hævninger|Nostot|Retiradas|Uttak|Uttag|Retraits|Auszahlungen|Opnemen',
+    capCard: 'Card|Kort|Kortti|Tarjeta|Kort|Kort|Carte|Karte|Kaart',
+    stOk: 'Available|Tilgængelig|Käytettävissä|Disponible|Tilgjengelig|Tillgänglig|Disponible|Verfügbar|Beschikbaar',
+    stNo: 'Paused|På pause|Keskeytetty|En pausa|På pause|Pausad|Suspendu|Pausiert|Gepauzeerd',
+    stBank: 'Bank account only|Kun bankkonto|Vain pankkitili|Solo cuenta bancaria|Kun bankkonto|Endast bankkonto|Compte bancaire uniquement|Nur Bankkonto|Alleen bankrekening',
     topUp: 'Upload documents|Upload dokumenter|Lähetä asiakirjat|Subir documentos|Last opp dokumenter|Ladda upp dokument|Téléverser les documents|Dokumente hochladen|Documenten uploaden',
     topSee: 'View details|Se detaljer|Näytä tiedot|Ver detalles|Se detaljer|Visa detaljer|Voir les détails|Details ansehen|Details bekijken',
     topProg: '{a} of {b} documents received|{a} af {b} dokumenter modtaget|{a}/{b} asiakirjaa vastaanotettu|{a} de {b} documentos recibidos|{a} av {b} dokumenter mottatt|{a} av {b} dokument mottagna|{a} documents sur {b} reçus|{a} von {b} Dokumenten erhalten|{a} van {b} documenten ontvangen',
-    topBy: 'Please send them by {d}|Send dem senest {d}|Lähetä ne viimeistään {d}|Envíalos antes del {d}|Send dem innen {d}|Skicka dem senast {d}|Envoyez-les avant le {d}|Bitte senden Sie sie bis {d}|Stuur ze vóór {d}',
+    topBy: 'Documents due by {d}|Dokumenter senest {d}|Asiakirjat viimeistään {d}|Documentos antes del {d}|Dokumenter innen {d}|Dokument senast {d}|Documents avant le {d}|Unterlagen bis {d}|Documenten vóór {d}',
     limLimited: 'Withdrawals only to your bank account|Hævning kun til din bankkonto|Nostot vain pankkitilillesi|Retiradas solo a tu cuenta bancaria|Uttak kun til bankkontoen din|Uttag endast till ditt bankkonto|Retraits uniquement vers votre compte bancaire|Auszahlungen nur auf Ihr Bankkonto|Opnemen alleen naar je bankrekening',
     limRestricted: 'Withdrawals, exchange and deposits are paused|Hævning, veksling og indbetaling er sat på pause|Nostot, vaihto ja talletukset on keskeytetty|Retiradas, cambios y depósitos en pausa|Uttak, veksling og innskudd er satt på pause|Uttag, växling och insättningar är pausade|Retraits, échanges et dépôts suspendus|Auszahlungen, Umtausch und Einzahlungen pausiert|Opnemen, wisselen en storten zijn gepauzeerd',
     limFrozen: 'Everything is paused, including your card|Alt er sat på pause, også dit kort|Kaikki on keskeytetty, myös korttisi|Todo está en pausa, incluida tu tarjeta|Alt er satt på pause, også kortet ditt|Allt är pausat, även ditt kort|Tout est suspendu, y compris votre carte|Alles ist pausiert, auch Ihre Karte|Alles is gepauzeerd, ook je kaart',
@@ -151,7 +159,7 @@
   function mount(id) {
     var h = document.getElementById(id); if (h) { h.setAttribute('data-th', light() ? 'l' : 'd'); return h.shadowRoot; }
     h = document.createElement('div'); h.id = id; h.setAttribute('data-nci18n', 'off'); h.className = 'nc-no-i18n'; h.setAttribute('data-th', light() ? 'l' : 'd');
-    var r = h.attachShadow({ mode: 'open' }); r.innerHTML = '<style>' + CSS + '</style><div id="m"></div>';
+    var r = h.attachShadow({ mode: 'open' }); r.innerHTML = '<style>' + CSS + TOPCSS + '</style><div id="m"></div>';
     document.body.appendChild(h); return r;
   }
 
@@ -167,30 +175,29 @@
     return out;
   }
   function clientView(c, live) {
-    var h = '<div class="cv">', cls = levelCls(c), fin = !!c.closedAt;
-    var icon = c.outcome === 'restored' ? 'check' : c.level === 'closing' ? 'info' : c.level === 'info' ? 'doc' : 'lock';
-    if (c.outcome === 'restored') {
-      h += '<div class="big"><div class="ci ok">' + ic('check', 30) + '</div><h2>' + esc(T('restored')) + '</h2><div class="msg" style="margin-top:8px">' + esc(T('resTxt')) + '</div></div>';
-      h += '<div class="no" style="text-align:center">#' + esc(c.no) + ' · ' + esc(fmtD(c.closedAt)) + '</div></div>'; return h;
-    }
-    h += '<div class="hd"><div class="ci ' + cls + '">' + ic(icon, 22) + '</div><div><h2>' + esc(levelTitle(c)) + '</h2><div class="no">' + esc(T('title')) + ' · #' + esc(c.no) + '</div></div></div>';
+    var h = '<div class="cv">', fin = !!c.closedAt, rest = c.outcome === 'restored', cls = accent(c);
+    var docs = c.docs || [], need = docs.filter(function (d) { return d.status === 'requested' || d.status === 'rejected'; }).length, got = docs.length - need;
+    var icon = rest ? 'check' : c.level === 'closing' ? 'info' : (c.level === 'frozen' || c.level === 'restricted') ? 'lock' : c.level === 'limited' ? 'lock' : need ? 'doc' : 'shield';
+    var chip = rest ? ic('check', 14) + esc(T('done')) : need ? ic('alert', 14) + esc(T('needAct')) : ic('clock', 14) + esc(T('revTitle'));
+    h += '<div class="hero ' + cls + '"><div class="bi">' + ic(icon, 32) + '</div><span class="chip">' + chip + '</span><h2>' + esc(rest ? T('restored') : levelTitle(c)) + '</h2><div class="no">' + esc(T('title')) + ' · #' + esc(c.no) + (rest && c.closedAt ? ' · ' + esc(fmtD(c.closedAt)) : '') + '</div><div class="lm">' + esc(limText(c)) + '</div></div>';
+    h += '<div class="cgw"><div class="stt">' + esc(T('capT')) + '</div><div class="cg">' + capsHtml(c, true) + '</div></div>';
+    if (rest) return h + '</div>';
     if (c.message) h += '<div class="card" style="margin:0"><h3>' + esc(T('why')) + '</h3><div class="msg">' + esc(c.message).replace(/\n/g, '<br>') + '</div></div>';
     if (c.level === 'closing' && c.closeUntil) h += '<div class="card" style="margin:0;border-color:rgba(139,92,246,.4)"><div class="msg" style="color:var(--tx)">' + esc(T('closeBy', { d: fmtD(c.closeUntil) })) + '</div>' + (live ? '<button class="btn" style="margin-top:12px;width:100%" data-a="wd">' + ic('out') + esc(T('wd')) + '</button>' : '') + '</div>';
-    var docs = c.docs || [];
     if (docs.length) {
-      var dl = daysLeft(c), chip = '';
-      if (dl != null && !fin && docs.some(function (d) { return d.status === 'requested' || d.status === 'rejected'; })) chip = dl < 0 ? '<span class="pl bad">' + esc(T('over')) + '</span>' : dl === 0 ? '<span class="pl bad">' + esc(T('today')) + '</span>' : '<span class="pl ' + (dl <= 2 ? 'bad' : 'wr') + '">' + ic('clock', 13) + esc(T('left', { n: dl })) + '</span>';
-      h += '<div class="row" style="justify-content:space-between"><b style="font-size:14px">' + esc(T('docs')) + '</b>' + chip + '</div>';
+      var dl = daysLeft(c), chip2 = '';
+      if (dl != null && !fin && need) chip2 = dl < 0 ? '<span class="pl bad">' + esc(T('over')) + '</span>' : dl === 0 ? '<span class="pl bad">' + esc(T('today')) + '</span>' : '<span class="pl ' + (dl <= 2 ? 'bad' : 'wr') + '">' + ic('clock', 13) + esc(T('left', { n: dl })) + '</span>';
+      h += '<div class="row" style="justify-content:space-between"><b style="font-size:15px">' + esc(T('docs')) + '</b>' + chip2 + '</div>';
+      h += '<div class="dp"><div class="pgb" style="--ac:var(--' + (cls === 'ok' ? 'ok' : 'pri') + ')"><i style="width:' + Math.round(got / docs.length * 100) + '%"></i></div><span>' + esc(T('topProg', { a: got, b: docs.length })) + '</span></div>';
       docs.forEach(function (d) {
-        var st = d.status, need = st === 'requested' || st === 'rejected', tag = st === 'approved' ? '<span class="pl ok">' + esc(T('acc')) + '</span>' : st === 'uploaded' ? '<span class="pl pri">' + esc(T('rec')) + '</span>' : '';
-        var btn = need && live && !fin ? '<button class="btn s" data-a="up" data-d="' + esc(d.id) + '">' + ic('up', 14) + esc(st === 'rejected' ? T('reup') : T('upload')) + '</button><input type="file" class="sw" data-f="' + esc(d.id) + '" accept=".pdf,.png,.jpg,.jpeg,.webp,.heic,.doc,.docx">' : need && !live ? '<span class="pl pri">' + ic('up', 13) + esc(T('upload')) + '</span>' : '';
+        var st = d.status, nd = st === 'requested' || st === 'rejected', tag = st === 'approved' ? '<span class="pl ok">' + esc(T('acc')) + '</span>' : st === 'uploaded' ? '<span class="pl pri">' + esc(T('rec')) + '</span>' : '';
+        var btn = nd && live && !fin ? '<button class="btn s" data-a="up" data-d="' + esc(d.id) + '">' + ic('up', 14) + esc(st === 'rejected' ? T('reup') : T('upload')) + '</button><input type="file" class="sw" data-f="' + esc(d.id) + '" accept=".pdf,.png,.jpg,.jpeg,.webp,.heic,.doc,.docx">' : nd && !live ? '<span class="pl pri">' + ic('up', 13) + esc(T('upload')) + '</span>' : '';
         h += '<div><div class="dc"><div class="ci ' + (st === 'approved' ? 'ok' : st === 'rejected' ? 'bad' : st === 'uploaded' ? '' : 'wr') + '">' + ic(st === 'approved' ? 'check' : 'doc', 18) + '</div><div style="flex:1;min-width:0"><b>' + esc(d.label) + '</b><span class="t">' + esc(d.hint || '') + '</span></div>' + tag + btn + '</div>' + (st === 'rejected' && d.rejReason ? '<div class="rj">' + esc(T('reason')) + ': ' + esc(d.rejReason) + '</div>' : '') + '</div>';
       });
-      if (docs.some(function (d) { return d.status === 'requested' || d.status === 'rejected'; })) h += '<div class="card tips" style="margin:0"><b>' + esc(T('tips')) + '</b>' + esc(T('tipsL')) + '</div>';
+      if (need) h += '<div class="card tips" style="margin:0"><b>' + esc(T('tips')) + '</b>' + esc(T('tipsL')) + '</div>';
     }
-    var pend = docs.some(function (d) { return d.status === 'requested' || d.status === 'rejected'; });
-    if (!fin && !pend && c.level !== 'closing') h += '<div class="card" style="margin:0;text-align:center"><div class="ci" style="margin:0 auto 10px;width:50px;height:50px;border-radius:16px">' + ic('shield', 24) + '</div><b>' + esc(T('revTitle')) + '</b><div class="msg" style="margin-top:4px">' + esc(T('usually')) + '</div></div>';
-    h += '<div class="card" style="margin:0"><h3>' + esc(T('prog')) + '</h3><div class="tl">' + steps(c).map(function (s) { return '<div class="s ' + s.s + '"><i></i><b>' + esc(s.t) + '</b>' + (s.d ? '<span>' + esc(fmtD(s.d)) + '</span>' : '') + '</div>'; }).join('') + '</div></div>';
+    if (!fin && !need && c.level !== 'closing') h += '<div class="card" style="margin:0;text-align:center"><div class="ci" style="margin:0 auto 10px;width:50px;height:50px;border-radius:16px">' + ic('shield', 24) + '</div><b>' + esc(T('revTitle')) + '</b><div class="msg" style="margin-top:4px">' + esc(T('usually')) + '</div></div>';
+    h += '<div class="card" style="margin:0"><h3>' + esc(T('prog')) + '</h3><div class="tl">' + steps(c).map(function (x) { return '<div class="s ' + x.s + '"><i></i><b>' + esc(x.t) + '</b>' + (x.d ? '<span>' + esc(fmtD(x.d)) + '</span>' : '') + '</div>'; }).join('') + '</div></div>';
     h += '<div class="mini" style="text-align:center">' + ic('shield', 13) + ' ' + esc(T('safe')) + '</div>';
     if (live && c.appeal) h += '<div class="card" style="margin:0;text-align:center"><div class="msg">' + esc(T('appealSent')) + '</div></div>';
     else if (live && (c.level === 'closing' || (c.status === 'limited' && !fin))) h += '<div id="ap"><button class="btn g" style="width:100%" data-a="ap">' + esc(T('appeal')) + '</button></div>';
@@ -209,18 +216,48 @@
     return post('caseMine', {}).then(function (r) { if (r && r.ok) { CUR = r.case || null; paintCli(); } });
   }
 
-  /* ───────── top banner (bank style: first thing on every screen) ───────── */
-  var TOPCSS = ':host{display:block}.tb{margin:12px 16px 4px;border-radius:20px;background:var(--pan);border:1px solid var(--bd);position:relative;overflow:hidden;box-shadow:0 10px 34px rgba(0,0,0,.28);animation:u .35s}' +
-    '.tb::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--ac)}.tb.wr{--ac:#F59E0B}.tb.bad{--ac:#F87171}.tb.pu{--ac:#A78BFA}.tb.ok{--ac:#10B981}.tb.in{--ac:#00E5FF}' +
-    '.tb .r{display:flex;align-items:center;gap:16px;padding:16px 18px 16px 22px}.tb .ico{width:52px;height:52px;border-radius:17px;display:flex;align-items:center;justify-content:center;flex:none;color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,transparent)}' +
-    '.tb .hd{display:flex;gap:16px;align-items:center;flex:1;min-width:0}.tb .tx{flex:1;min-width:0}.tb .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.02em;color:var(--ac);background:color-mix(in srgb,var(--ac) 15%,transparent);margin-bottom:6px}' +
-    '.tb h2{font-size:19px;line-height:1.25;font-weight:800;letter-spacing:-.2px;margin:0 0 3px}.tb .sb{font-size:14px;line-height:1.5;color:var(--mu)}.tb .sb b{color:var(--tx);font-weight:700}' +
-    '.tb .pg{margin-top:10px;display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mu);font-weight:600;flex-wrap:wrap}.tb .bar{flex:0 0 150px;max-width:100%;height:7px;border-radius:9px;background:rgba(148,163,184,.25);overflow:hidden}.tb .bar i{display:block;height:100%;border-radius:9px;background:var(--ac)}' +
-    '.tb .ac{display:flex;flex-direction:column;gap:8px;flex:none;min-width:200px}.tb .go{min-height:50px;padding:0 22px;border-radius:15px;border:0;cursor:pointer;font:800 15.5px/1 inherit;font-family:inherit;color:var(--ct);background:var(--cta);display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 22px -8px rgba(0,212,255,.6)}.tb .go:focus-visible,.tb .sec:focus-visible,.tb .cl:focus-visible{outline:3px solid #fff;outline-offset:2px}' +
-    '.tb .sec{min-height:40px;border-radius:12px;border:1px solid var(--bd);background:transparent;color:var(--tx);font:700 13.5px/1 inherit;font-family:inherit;cursor:pointer}.tb .cl{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:11px;border:0;background:transparent;color:var(--mu);cursor:pointer;display:flex;align-items:center;justify-content:center}' +
+  /* ───────── capabilities (what works right now) ───────── */
+  function caps(c) {
+    var L = c.level, rest = c.outcome === 'restored';
+    function q(a, b, d, e) { return [{ k: 'capDep', s: a }, { k: 'capEx', s: b }, { k: 'capWd', s: d }, { k: 'capCard', s: e }]; }
+    if (rest || L === 'info') return q('ok', 'ok', 'ok', 'ok');
+    if (L === 'limited') return q('ok', 'ok', 'part', 'ok');
+    if (L === 'closing') return q('no', 'no', 'ok', 'no');
+    return q('no', 'no', 'no', 'no');
+  }
+  function capsHtml(c, big) {
+    return caps(c).map(function (x) { var st = x.s; return '<div class="cp ' + st + '"><i>' + ic(st === 'ok' ? 'check' : st === 'part' ? 'alert' : 'x', big ? 15 : 12) + '</i><span>' + esc(T(x.k)) + '</span>' + (big ? '<em>' + esc(T(st === 'ok' ? 'stOk' : st === 'part' ? 'stBank' : 'stNo')) + '</em>' : '') + '</div>'; }).join('');
+  }
+  function accent(c) {
+    if (c.outcome === 'restored') return 'ok';
+    var pend = (c.docs || []).some(function (d) { return d.status === 'requested' || d.status === 'rejected'; });
+    if (c.level === 'info') return pend ? 'wr' : 'in';
+    return levelCls(c) || 'in';
+  }
+  var AC = '.wr{--ac:#F59E0B}.bad{--ac:#F87171}.pu{--ac:#A78BFA}.ok{--ac:#10B981}.in{--ac:#00E5FF}';
+  var TBM = '.tb .r{flex-direction:column;align-items:stretch;gap:12px;padding:16px 14px 14px 18px}.tb .ico{width:46px;height:46px;border-radius:15px}.tb .hd{gap:12px;align-items:flex-start}.tb .ac{min-width:0}.tb .go{min-height:54px;width:100%;font-size:16px}.tb .bar{flex:1 1 120px}.tb h2{font-size:18px}.tb{margin:10px 12px 2px;border-radius:18px}';
+  var TOPCSS = ':host{display:block}.tbw{container-type:inline-size}.tb{margin:10px 16px 2px;border-radius:18px;background:var(--pan);border:1px solid var(--bd);position:relative;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.18);animation:u .35s}' +
+    '.tb::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--ac)}.tb::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,color-mix(in srgb,var(--ac) 14%,transparent),transparent 45%)}' + '.tb.wr,.hero.wr{--ac:#F59E0B}.tb.bad,.hero.bad{--ac:#F87171}.tb.pu,.hero.pu{--ac:#A78BFA}.tb.ok,.hero.ok{--ac:#10B981}.tb.in,.hero.in{--ac:#00E5FF}' +
+    '.tb .r{position:relative;z-index:1;display:flex;align-items:center;gap:14px;padding:12px 16px 12px 20px}.tb .ico{width:44px;height:44px;border-radius:15px;display:flex;align-items:center;justify-content:center;flex:none;color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,transparent)}' +
+    '.tb .hd{display:flex;gap:16px;align-items:center;flex:1;min-width:0}.tb .tx{flex:1;min-width:0}.tb .chip{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:800;color:var(--ac);background:color-mix(in srgb,var(--ac) 13%,transparent);margin-bottom:4px}' +
+    '.tb h2{font-size:16.5px;line-height:1.25;font-weight:800;letter-spacing:-.2px;margin:0 0 3px}.tb .sb{font-size:14px;line-height:1.5;color:var(--mu)}.tb .sb b{color:var(--tx);font-weight:700}' +
+    '.cps{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.cp{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border-radius:99px;font-size:12px;font-weight:700;background:var(--pan2);color:var(--tx)}.cp i{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}.cp.ok i{background:rgba(16,185,129,.2);color:var(--ok)}.cp.no i{background:rgba(248,113,113,.2);color:var(--bad)}.cp.part i{background:rgba(245,158,11,.2);color:var(--wr)}' +
+    '.tb .pg{margin-top:10px;display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mu);font-weight:600;flex-wrap:wrap}.tb .bar,.pgb{flex:0 0 150px;max-width:100%;height:7px;border-radius:9px;background:rgba(148,163,184,.25);overflow:hidden}.tb .bar i,.pgb i{display:block;height:100%;border-radius:9px;background:var(--ac)}' +
+    '.tb .ac{display:flex;flex-direction:column;gap:8px;flex:none;min-width:180px}.tb .go{min-height:44px;padding:0 22px;border-radius:15px;border:0;cursor:pointer;font-family:inherit;font-weight:800;font-size:15.5px;line-height:1;color:var(--ct);background:var(--cta);display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 22px -8px rgba(0,212,255,.6)}.tb .go:focus-visible,.tb .sec:focus-visible,.tb .cl:focus-visible{outline:3px solid #fff;outline-offset:2px}' +
+    '.tb .sec{min-height:40px;border-radius:12px;border:1px solid var(--bd);background:transparent;color:var(--tx);font-family:inherit;font-weight:700;font-size:13.5px;line-height:1;cursor:pointer}.tb .cl{position:absolute;z-index:2;right:10px;top:10px;width:36px;height:36px;border-radius:11px;border:0;background:transparent;color:var(--mu);cursor:pointer;display:flex;align-items:center;justify-content:center}' +
     '@keyframes u{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}' +
-    '@media (max-width:760px){.tb{margin:10px 12px 2px;border-radius:18px}.tb .r{flex-direction:column;align-items:stretch;gap:12px;padding:16px 14px 14px 18px}.tb .ico{width:46px;height:46px;border-radius:15px}.tb .hd{gap:12px;align-items:flex-start}.tb .ac{min-width:0}.tb .go{min-height:54px;width:100%;font-size:16px}.tb .bar{flex:1 1 120px}.tb h2{font-size:18px}}' +
-    '@media (prefers-reduced-motion:reduce){.tb{animation:none}}';
+    '@container (max-width:640px){' + TBM + '}' +
+    '@supports not (container-type:inline-size){@media (max-width:760px){' + TBM + '}}' +
+    '@media (prefers-reduced-motion:reduce){.tb{animation:none}}' +
+    /* review page (hero + capability grid) */
+    '.hero{position:relative;overflow:hidden;border-radius:24px;padding:22px 20px;border:1px solid color-mix(in srgb,var(--ac) 38%,var(--bd));background:linear-gradient(160deg,color-mix(in srgb,var(--ac) 22%,var(--pan)),var(--pan) 72%)}' +
+    '.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--ac) 30%,transparent),transparent 70%);pointer-events:none}' +
+    '.hero .bi{width:64px;height:64px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--ac);background:color-mix(in srgb,var(--ac) 18%,transparent);box-shadow:0 0 0 8px color-mix(in srgb,var(--ac) 9%,transparent);margin-bottom:16px;position:relative;z-index:1}' +
+    '.hero .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:99px;font-size:12px;font-weight:800;color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,transparent);margin-bottom:10px;position:relative;z-index:1}' +
+    '.hero h2{font-size:25px;line-height:1.15;font-weight:800;letter-spacing:-.5px;position:relative;z-index:1}.hero .no{font-size:12px;color:var(--mu);margin-top:6px;position:relative;z-index:1}.hero .lm{margin-top:14px;font-size:14.5px;line-height:1.5;font-weight:700;position:relative;z-index:1}' +
+    '.cgw .stt{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--mu);margin:2px 2px 8px}.cg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.cg .cp{flex-direction:column;align-items:flex-start;gap:10px;padding:14px;border-radius:18px;background:var(--pan);border:1px solid var(--bd)}.cg .cp i{width:30px;height:30px}.cg .cp span{font-size:14.5px;font-weight:800}.cg .cp em{font-style:normal;font-size:12.5px;color:var(--mu);font-weight:600;margin-top:-6px}' +
+    '.cg .cp.no{border-color:rgba(248,113,113,.28)}.cg .cp.part{border-color:rgba(245,158,11,.3)}' +
+    '.dp{display:flex;align-items:center;gap:10px;margin:2px 0 6px}.dp .pgb{flex:1}.dp span{font-size:12.5px;font-weight:700;color:var(--mu);white-space:nowrap}';
   var topRoot = null;
   function mountTop() {
     var main = document.getElementById('mainApp'), top = main && main.querySelector(':scope > .top'); if (!main) return null;
@@ -232,32 +269,71 @@
       topRoot = r;
     }
     h.setAttribute('data-th', light() ? 'l' : 'd'); topRoot = h.shadowRoot;
-    var want = top ? top.nextElementSibling : main.firstElementChild;
     if (top ? h.previousElementSibling !== top : h.parentNode !== main) { if (top) top.after(h); else main.insertBefore(h, main.firstChild); }
     return topRoot;
   }
   function fmtD(ts) { try { return new Date(ts).toLocaleDateString(({ en: 'en-GB', da: 'da-DK', fi: 'fi-FI', es: 'es-ES', no: 'nb-NO', sv: 'sv-SE', fr: 'fr-FR', de: 'de-DE', nl: 'nl-NL' })[lang()] || 'en-GB', { day: 'numeric', month: 'short' }); } catch (e) { return ''; } }
+  function limText(c) { return c.outcome === 'restored' ? T('resTxt') : c.level === 'limited' ? T('limLimited') : c.level === 'restricted' ? T('limRestricted') : c.level === 'frozen' ? T('limFrozen') : c.level === 'closing' && c.closeUntil ? T('closeBy', { d: fmtD(c.closeUntil) }) : T('safe'); }
+  function topInner(c) {
+    var docs = c.docs || [], need = docs.filter(function (d) { return d.status === 'requested' || d.status === 'rejected'; }).length, got = docs.length - need;
+    var rest = c.outcome === 'restored', cls = accent(c), dl = daysLeft(c), ddl = '';
+    if (!rest && need && c.deadline) ddl = dl < 0 ? T('over') : dl === 0 ? T('today') : T('left', { n: dl });
+    var chip = rest ? ic('check', 14) + esc(T('done')) : need ? ic('alert', 14) + esc(T('needAct')) : ic('clock', 14) + esc(T('revTitle'));
+    var sub = '<span class="sb">' + (need && c.deadline && !rest ? '<b>' + esc(T('topBy', { d: fmtD(c.deadline) })) + '</b> · ' : '') + esc(limText(c)) + '</span>';
+    var pg = (!rest && docs.length) ? '<div class="pg"><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + docs.length + '" aria-valuenow="' + got + '"><i style="width:' + Math.round(got / docs.length * 100) + '%"></i></div><span>' + esc(T('topProg', { a: got, b: docs.length })) + (ddl ? ' · ' + esc(ddl) : '') + '</span></div>' : '';
+    var icn = rest ? 'check' : c.level === 'frozen' || c.level === 'restricted' ? 'lock' : need ? 'doc' : 'shield';
+    var acts = rest ? '<button class="sec" data-a="open">' + esc(T('topSee')) + '</button>'
+      : '<button class="go" data-a="open">' + (need ? ic('up', 18) + esc(T('topUp')) : esc(T('topSee')) + ' ' + ic('arrow', 18)) + '</button>' + '';
+    return '<div class="tb ' + cls + '" role="alert" aria-live="polite"><div class="r"><div class="hd"><div class="ico">' + ic(icn, 26) + '</div><div class="tx"><span class="chip">' + chip + '</span><h2>' + esc(rest ? T('restored') : levelTitle(c)) + '</h2>' + sub + (rest || c.level === 'info' || c.level === 'limited' ? '' : '<div class="cps">' + capsHtml(c, false) + '</div>') + pg + '</div></div><div class="ac">' + acts + '</div></div>' + (rest ? '<button class="cl" data-a="dis" aria-label="' + esc(T('close')) + '">' + ic('x', 16) + '</button>' : '') + '</div>';
+  }
   function paintTop() {
     if (skipClient()) { var x = document.getElementById('ncArTop'); if (x) x.remove(); return false; }
     var c = CUR, h0 = document.getElementById('ncArTop');
     if (!c || (c.outcome && LS('nc_ar_done_' + c.id)) || c.outcome === 'closed') { if (h0) h0.remove(); return false; }
     var r = mountTop(); if (!r) return false; var m = r.getElementById('m'); if (!m) return false;
-    var docs = c.docs || [], need = docs.filter(function (d) { return d.status === 'requested' || d.status === 'rejected'; }).length, got = docs.length - need;
-    var rest = c.outcome === 'restored', cls = rest ? 'ok' : (need ? levelCls(c) || 'in' : levelCls(c) || 'in'); if (!rest && c.level === 'info') cls = need ? 'wr' : 'in';
-    var lim = rest ? T('resTxt') : c.level === 'limited' ? T('limLimited') : c.level === 'restricted' ? T('limRestricted') : c.level === 'frozen' ? T('limFrozen') : c.level === 'closing' && c.closeUntil ? T('closeBy', { d: fmtD(c.closeUntil) }) : T('safe');
-    var dl = daysLeft(c), ddl = '';
-    if (!rest && need && c.deadline) ddl = dl < 0 ? T('over') : dl === 0 ? T('today') : T('left', { n: dl });
-    var chip = rest ? ic('check', 14) + esc(T('done')) : need ? ic('alert', 14) + esc(T('needAct')) : ic('clock', 14) + esc(T('revTitle'));
-    var sub = '<span class="sb">' + (need && c.deadline && !rest ? '<b>' + esc(T('topBy', { d: fmtD(c.deadline) })) + '</b> · ' : '') + esc(lim) + '</span>';
-    var pg = (!rest && docs.length) ? '<div class="pg"><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + docs.length + '" aria-valuenow="' + got + '"><i style="width:' + Math.round(got / docs.length * 100) + '%"></i></div><span>' + esc(T('topProg', { a: got, b: docs.length })) + (ddl ? ' · ' + esc(ddl) : '') + '</span></div>' : '';
-    var icn = rest ? 'check' : c.level === 'frozen' || c.level === 'restricted' ? 'lock' : need ? 'doc' : 'shield';
-    var acts = rest ? '<button class="sec" data-a="open">' + esc(T('topSee')) + '</button>'
-      : '<button class="go" data-a="open">' + (need ? ic('up', 18) + esc(T('topUp')) : esc(T('topSee')) + ' ' + ic('arrow', 18)) + '</button>' + (need ? '<button class="sec" data-a="open">' + esc(T('topSee')) + '</button>' : '');
-    var sig = [c.id, c.level, c.outcome, need, got, c.deadline, lang(), light() ? 'l' : 'd'].join('|'); if (m.getAttribute('data-sig') === sig) return true; m.setAttribute('data-sig', sig);
-    m.innerHTML = '<div class="tb ' + cls + '" role="alert" aria-live="polite"><div class="r"><div class="hd"><div class="ico">' + ic(icn, 26) + '</div><div class="tx"><span class="chip">' + chip + '</span><h2>' + esc(rest ? T('restored') : levelTitle(c)) + '</h2>' + sub + pg + '</div></div><div class="ac">' + acts + '</div></div>' + (rest ? '<button class="cl" data-a="dis" aria-label="' + esc(T('close')) + '">' + ic('x', 16) + '</button>' : '') + '</div>';
+    var sig = JSON.stringify([c.id, c.level, c.outcome, (c.docs || []).map(function (d) { return d.status; }), c.deadline, lang(), light() ? 'l' : 'd', Math.floor(Date.now() / 36e5)]); if (m.getAttribute('data-sig') === sig) return true; m.setAttribute('data-sig', sig);
+    m.innerHTML = '<div class="tbw">' + topInner(c) + '</div>';
     return true;
   }
   setInterval(function () { try { if (CUR) paintTop(); } catch (e) { } }, 4000);
+  /* shown right after login: strict levels re-open once per session, softer ones once per case */
+  function autoOpen(c) {
+    var k = 'nc_ar_seen_' + c.id + (c.outcome || ''); if (LS(k)) return; LS(k, '1');
+    if (c.outcome) return;
+    setTimeout(function () { if (!document.getElementById('ncArCl') || !document.getElementById('ncArCl').shadowRoot.getElementById('sheet')) openSheet(); }, 700);
+  }
+  /* toast when something changes while the client is in the app */
+  var toastRoot = null, toastTm = 0;
+  function toastCheck(c) {
+    var sig = JSON.stringify([c.level, c.outcome || '', (c.docs || []).map(function (d) { return d.status; })]), k = 'nc_ar_sig_' + c.id, prev = LS(k);
+    LS(k, sig); if (!prev || prev === sig) return;
+    var restored = c.outcome === 'restored';
+    var need = (c.docs || []).some(function (d) { return d.status === 'requested' || d.status === 'rejected'; });
+    if (!restored && !need && prev.indexOf('"requested"') < 0 && prev.indexOf('"rejected"') < 0 && JSON.parse(prev)[0] === c.level) return;
+    showToast(restored ? 'ok' : need ? 'wr' : 'in', restored ? T('restored') : levelTitle(c), limText(c));
+  }
+  function showToast(cls, title, sub) {
+    var h = document.getElementById('ncArToast');
+    if (!h) { h = document.createElement('div'); h.id = 'ncArToast'; h.className = 'nc-no-i18n'; h.setAttribute('data-nci18n', 'off'); var r = h.attachShadow({ mode: 'open' }); r.innerHTML = '<style>' + CSS + TOASTCSS + '</style><div id="m"></div>'; r.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-a]'); if (!t) return; var a = t.getAttribute('data-a'); hideToast(); if (a === 'open') openSheet(); }); document.body.appendChild(h); }
+    h.setAttribute('data-th', light() ? 'l' : 'd'); var m = h.shadowRoot.getElementById('m');
+    m.innerHTML = '<div class="ts ' + cls + '" role="status" aria-live="polite"><div class="ti">' + ic(cls === 'ok' ? 'check' : cls === 'wr' ? 'doc' : 'shield', 22) + '</div><div class="tt"><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div><button class="tb2" data-a="open">' + esc(T('topSee')) + '</button><button class="tx2" data-a="cl" aria-label="' + esc(T('close')) + '">' + ic('x', 14) + '</button></div>';
+    clearTimeout(toastTm); toastTm = setTimeout(hideToast, 9000);
+  }
+  function hideToast() { var h = document.getElementById('ncArToast'); if (h) h.shadowRoot.getElementById('m').innerHTML = ''; }
+  var TOASTCSS = ':host{position:fixed;left:0;right:0;top:10px;z-index:100300;display:flex;justify-content:center;pointer-events:none}#m{pointer-events:auto;width:min(480px,calc(100% - 20px))}' +
+    '.ts{--ac:#00E5FF;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:20px;background:var(--pan);border:1px solid color-mix(in srgb,var(--ac) 45%,var(--bd));box-shadow:0 20px 50px -12px rgba(0,0,0,.65);color:var(--tx);animation:tin .35s cubic-bezier(.2,.9,.3,1)}.ts.wr{--ac:#F59E0B}.ts.ok{--ac:#10B981}' +
+    '@keyframes tin{from{transform:translateY(-16px);opacity:0}}.ts .ti{width:42px;height:42px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,transparent)}' +
+    '.ts .tt{flex:1;min-width:0}.ts b{display:block;font-size:14.5px}.ts span{font-size:12.5px;color:var(--mu);display:block;line-height:1.35}' +
+    '.tb2{flex:none;min-height:38px;padding:0 14px;border-radius:12px;border:0;cursor:pointer;font-family:inherit;font-weight:800;font-size:13px;line-height:1;color:var(--ct);background:var(--cta)}.tx2{flex:none;width:30px;height:30px;border:0;border-radius:9px;background:transparent;color:var(--mu);cursor:pointer;display:flex;align-items:center;justify-content:center}.tb2:focus-visible,.tx2:focus-visible{outline:3px solid #fff;outline-offset:2px}' +
+    '@media (prefers-reduced-motion:reduce){.ts{animation:none}}';
+  /* item for the bell panel: "Needs attention" */
+  window.NCAcctReview = {
+    attn: function () {
+      var c = CUR; if (!c || c.outcome || skipClient()) return null;
+      var need = (c.docs || []).some(function (d) { return d.status === 'requested' || d.status === 'rejected'; });
+      return { title: levelTitle(c), sub: limText(c), cta: need ? T('topUp') : T('topSee'), go: openSheet };
+    }
+  };
   function paintCli() {
     cliRoot = cliRoot || mount('ncArCl'); var m = cliRoot.getElementById('m'); if (!m) return;
     var sheetOpen = !!cliRoot.getElementById('sheet');
@@ -267,7 +343,7 @@
     if (c.outcome && LS('nc_ar_done_' + c.id)) { m.innerHTML = ''; return; }
     if (SS(key)) { m.innerHTML = ''; return; }
     var b = bannerView(c);
-    if (paintTop()) { m.innerHTML = ''; if (!LS('nc_ar_seen_' + c.id)) { LS('nc_ar_seen_' + c.id, '1'); setTimeout(openSheet, 600); } return; }
+    if (paintTop()) { m.innerHTML = ''; autoOpen(c); toastCheck(c); try { window.renderNotifications && window.renderNotifications(); } catch (e) { } return; }
     m.innerHTML = '<div class="fl"><div class="c ' + b.cls + '"><button class="x" data-a="dis" aria-label="' + esc(T('close')) + '">' + ic('x', 14) + '</button><b>' + esc(b.t) + '</b><p>' + esc(b.p) + '</p><button class="btn" style="width:100%" data-a="open">' + esc(T('cont')) + ' ' + ic('arrow', 16) + '</button></div></div>';
     if (!LS('nc_ar_seen_' + c.id)) { LS('nc_ar_seen_' + c.id, '1'); setTimeout(openSheet, 600); }
   }
@@ -316,7 +392,7 @@
   function blankForm(agent) { var r = REASONS[2]; return { level: 'info', rk: '', msg: '', docs: {}, req: {}, custom: [], days: 7, note: '', pv: 'page' }; }
   function applyReason(f, rk) {
     var r = REASONS.filter(function (x) { return x.k === rk; })[0]; f.rk = rk; if (!r) return;
-    if (!S.agent) f.level = r.lv; f.msg = r.m; f.docs = {}; f.req = {}; r.docs.forEach(function (d, i) { f.docs[d] = 1; if (i < 2) f.req[d] = 1; });
+    f.level = r.lv; f.msg = r.m; f.docs = {}; f.req = {}; r.docs.forEach(function (d, i) { f.docs[d] = 1; if (i < 2) f.req[d] = 1; });
   }
   function formCase() {
     var f = S.form, r = REASONS.filter(function (x) { return x.k === f.rk; })[0], docs = [];
@@ -326,7 +402,7 @@
   }
   function previewHTML(c, bannerToo) {
     var b = bannerView(c);
-    return '<div class="ph' + '"><div class="in">' + (S.form && S.form.pv === 'banner' ? '<div style="padding:30px 0 0"><div class="mini" style="margin-bottom:8px">Home screen</div><div style="background:var(--pan);border:1px solid var(--bd);border-radius:18px;padding:14px"><div style="font-size:22px;font-weight:800">$12,480.00</div><div class="mini">Total balance</div></div><div class="card" style="margin-top:12px;border-color:rgba(245,158,11,.5)"><b style="font-size:14px">' + esc(b.t) + '</b><p style="font-size:12.5px;color:var(--mu);margin:3px 0 10px">' + esc(b.p) + '</p><div class="btn" style="width:100%">' + esc(T('cont')) + '</div></div></div>' : clientView(c, false)) + '</div></div>';
+    return '<div class="ph' + '"><div class="in">' + (S.form && S.form.pv === 'banner' ? '<div style="padding:26px 0 0"><div class="tbw">' + topInner(c) + '</div><div class="mini" style="margin:14px 2px 8px">Home screen</div><div style="background:var(--pan);border:1px solid var(--bd);border-radius:18px;padding:14px"><div style="font-size:22px;font-weight:800">$12,480.00</div><div class="mini">Total balance</div></div></div>' : clientView(c, false)) + '</div></div>';
   }
   function openStaff(email, name, opt) {
     stRoot = mount('ncArSt'); S = { email: String(email || '').toLowerCase(), name: name || '', agent: !!(opt && opt.agent), data: null, form: blankForm(), view: 'load', busy: false, err: '', rev: {}, msg: '' };
@@ -351,8 +427,8 @@
     var f = S.form, h = '<div class="col">';
     if (S.data && S.data.history && S.data.history.length) h += '<div class="card"><h3>Earlier reviews</h3>' + S.data.history.map(function (x) { return '<div class="row mini" style="margin-bottom:4px"><span class="pl ' + (x.outcome === 'restored' ? 'ok' : 'pu') + '">' + esc(x.outcome || 'closed') + '</span>' + esc(x.reasonLabel) + ' · ' + esc(fmtD(x.closedAt)) + '</div>'; }).join('') + '</div>';
     h += '<div class="card"><div class="lab">1 · Reason</div><select class="fld" data-s="reason"><option value="">Choose a reason…</option>' + REASONS.map(function (r) { return '<option value="' + r.k + '"' + (f.rk === r.k ? ' selected' : '') + '>' + esc(r.t) + '</option>'; }).join('') + '</select>';
-    h += '<div class="lab">2 · What is blocked</div><div class="seg">' + LEVELS.map(function (l) { var dis = S.agent && l.k !== 'info'; return '<button class="l-' + l.k + (f.level === l.k ? ' on' : '') + '" data-s="level" data-v="' + l.k + '"' + (dis ? ' disabled' : '') + '>' + esc(l.n) + '</button>'; }).join('') + '</div>';
-    h += '<div class="hint">' + esc((LEVELS.filter(function (l) { return l.k === f.level; })[0] || {}).d) + (S.agent ? ' Agents request documents. The owner sets restrictions.' : '') + '</div>';
+    h += '<div class="lab">2 · What is blocked</div><div class="seg">' + LEVELS.map(function (l) { var dis = false; return '<button class="l-' + l.k + (f.level === l.k ? ' on' : '') + '" data-s="level" data-v="' + l.k + '"' + (dis ? ' disabled' : '') + '>' + esc(l.n) + '</button>'; }).join('') + '</div>';
+    h += '<div class="hint">' + esc((LEVELS.filter(function (l) { return l.k === f.level; })[0] || {}).d)  + '</div>';
     h += '<div class="lab">3 · Message the client sees (editable)</div><textarea class="fld" data-s="msg" maxlength="900" placeholder="Write in the client’s language if you can. Keep it calm and clear.">' + esc(f.msg) + '</textarea><div class="hint" id="mc">' + f.msg.length + ' / 900 · never ask for a fee or payment. The wording stays neutral for security cases.</div>';
     h += '<div class="lab">4 · Documents to request</div>' + Object.keys(DOCS).map(function (k) { return '<div class="dk"><input type="checkbox" data-s="doc" data-v="' + k + '"' + (f.docs[k] ? ' checked' : '') + '><div><b>' + esc(DOCS[k][0]) + '</b><span>' + esc(DOCS[k][1]) + '</span></div>' + (f.docs[k] ? '<span class="rq' + (f.req[k] ? '' : ' off') + '" data-s="req" data-v="' + k + '">' + (f.req[k] ? 'required' : 'optional') + '</span>' : '') + '</div>'; }).join('');
     h += f.custom.map(function (l, i) { return '<div class="dk"><input type="checkbox" checked disabled><div><b>' + esc(l) + '</b><span>Custom</span></div><span class="rq off" data-s="delc" data-v="' + i + '">remove</span></div>'; }).join('');
@@ -364,7 +440,7 @@
     return h;
   }
   function caseHTML() {
-    var c = S.data.active, h = '<div class="col">', owner = !S.agent;
+    var c = S.data.active, h = '<div class="col">', owner = true, isAg = !!S.agent;
     var lv = LEVELS.filter(function (l) { return l.k === c.level; })[0], lvn = c.level === 'closing' ? 'Closing' : lv ? lv.n : c.level;
     var stn = { info_needed: 'Waiting for the client', docs_received: 'Documents received', under_review: 'Under review', limited: 'Limited', closing: 'Closing' }[c.status] || c.status;
     h += '<div class="card"><div class="row" style="justify-content:space-between"><div><div class="mini">CASE #' + esc(c.no) + '</div><div style="font-size:18px;font-weight:800;margin-top:2px">' + esc(c.reasonLabel) + '</div></div><span class="pl ' + (c.status === 'docs_received' ? 'wr' : 'pri') + '">' + esc(stn) + '</span></div>';
@@ -385,8 +461,8 @@
     if (owner) {
       h += '<div class="card"><h3>Decision</h3><textarea class="fld" data-s="dmsg" style="min-height:70px" maxlength="600" placeholder="Optional message to the client">' + esc(S.msg) + '</textarea><div class="row" style="margin-top:10px">';
       h += '<button class="btn ok" data-s="dec" data-v="restore" data-arm="1">' + ic('check', 16) + 'Restore account</button>';
-      if (c.level !== 'closing') h += '<button class="btn g" data-s="dec" data-v="keep" data-arm="1">Keep limited</button><button class="btn bad" data-s="dec" data-v="close" data-arm="1">Start closure (30 days)</button>';
-      else h += '<button class="btn g" data-s="dec" data-v="finish" data-arm="1">Finish case</button>';
+      if (c.level !== 'closing') h += '<button class="btn g" data-s="dec" data-v="keep" data-arm="1">Keep limited</button>' + (isAg ? '' : '<button class="btn bad" data-s="dec" data-v="close" data-arm="1">Start closure (30 days)</button>');
+      else if (!isAg) h += '<button class="btn g" data-s="dec" data-v="finish" data-arm="1">Finish case</button>';
       if (c.status !== 'under_review' && c.level !== 'closing') h += '<button class="btn g" data-s="dec" data-v="review">Mark under review</button>';
       h += '</div><div class="hint">Restore sends the confirmation, lifts every limit and writes the case to the audit log. Closure gives the client a withdraw window.</div><div class="err" id="fe">' + esc(S.err) + '</div></div>';
     } else h += '<div class="card"><div class="hint">' + ic('lock', 14) + ' Only the owner can restore, limit or close an account. When documents are approved, tell the owner in the staff chat.</div><div class="err" id="fe">' + esc(S.err) + '</div></div>';
