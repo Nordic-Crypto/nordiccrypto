@@ -121,7 +121,7 @@
     d.innerHTML = '<h4>Actions</h4><div class="agp-lg">' + TN + TI + '</div>' +
       '<h6>Talk to the client</h6>' + A('notice', 'bell', 'Send notice', 'Pop-up in the client’s app', TN, 'var(--ac)') + A('review', 'doc', 'Request documents', 'Opens the review, the client gets a list', TR, 'var(--wr)') + A('note', 'note', 'Internal note', 'Only agents and the owner see it', TI, 'var(--mu)') +
       '<h6>Money</h6>' + A('fund', 'plus', 'Add funds', 'Credits the balance, the client sees it', TN, 'var(--ok)') + A('req', 'clock', 'Requests' + (cnt ? ' · ' + esc(cnt) : ''), 'Deposits, withdrawals, exchanges', '', 'var(--wr)') +
-      '<h6>Protect the account</h6>' + A('own', 'limit', 'Limit withdrawals', 'Only the owner can set this level', TO, 'var(--wr)', 'off') + A('own', 'snow', 'Freeze account', 'Only the owner can set this level', TO, 'var(--bad)', 'off dg') +
+      '<h6>Protect the account</h6>' + A('review', 'limit', 'Limit withdrawals', 'Opens the review, pick the level', TR, 'var(--wr)') + A('review', 'snow', 'Freeze account', 'Opens the review, pick the level', TR, 'var(--bad)') +
       '<h6>Client</h6>' + A('open', 'user', 'Open client', 'Wallet, history, details, access', '', 'var(--ac)') + A('view', 'eye', 'View as client', 'See the app the way the client does', '', 'var(--vi)');
     d.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-k]'); if (!b) return; var k = b.getAttribute('data-k');
