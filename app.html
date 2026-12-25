@@ -7300,8 +7300,8 @@ document.addEventListener('DOMContentLoaded', function() {
 <script src="js/wd-return.js?v=1"></script>
 <script src="js/mobile-more.js?v=4"></script>
 <script src="js/notice-pop.js?v=5"></script>
-<script src="js/acct-review.js?v=4"></script>
-<script src="js/newyear-pro.js?v=3"></script>
+<script src="js/acct-review.js?v=6"></script>
+<script src="js/newyear-pro.js?v=4"></script>
 <script src="js/scanner.js?v=4"></script>
 <script src="js/esc-close.js?v=1"></script>
 <script src="js/sound-pro.js?v=3"></script>
@@ -7550,7 +7550,10 @@ body.np-adm #notifPanel{z-index:4700!important}body.np-adm #notifOverlay{z-index
 
   var ATT = [['verifications', 'verification', 'sec'], ['withdrawals', 'withdrawal', 'out'], ['deposits', 'pending deposit', 'in'], ['emailChanges', 'e-mail change request', 'sec'], ['chats', 'unread chat', 'sec']];
   function attention() {
-    if (!admOn()) return [];
+    if (!admOn()) {
+      try { var it = window.NCAcctReview && window.NCAcctReview.attn && window.NCAcctReview.attn(); if (it) return [{ k: 'sec', g: 'account', att: 1, d: { l: it.cta, go: it.go }, title: it.title, sub: it.sub, amt: '', n: { id: 'att_review', ts: Date.now(), read: false, text: '' } }]; } catch (e) { }
+      return [];
+    }
     var out = [];
     ATT.forEach(function (a) {
       var b = document.querySelector('#adminPanel .admin-nav-item[data-tab="' + a[0] + '"] .admin-nav-badge'); if (!b || b.style.display === 'none') return;
@@ -7581,6 +7584,7 @@ body.np-adm #notifPanel{z-index:4700!important}body.np-adm #notifOverlay{z-index
     var listEl = document.getElementById('notifList'); if (!listEl || !chrome()) return;
     var ns = src(), unread = 0, i;
     for (i = 0; i < ns.length; i++) if (!ns[i].read) unread++;
+    if (!admOn()) unread += attention().length;
     var badge = document.getElementById('notifBadge'), sub = document.getElementById('notifSub');
     if (badge) { if (unread > 0) { badge.style.display = 'flex'; badge.textContent = unread > 9 ? '9+' : unread; } else badge.style.display = 'none'; }
     ensureAdminBell(); var ab = document.getElementById('npAdminBadge'); if (ab) { ab.style.display = unread > 0 ? 'flex' : 'none'; ab.textContent = unread > 9 ? '9+' : unread; }
@@ -7638,6 +7642,7 @@ body.np-adm #notifPanel{z-index:4700!important}body.np-adm #notifOverlay{z-index
 <script>__ncA("js/news-admin.js?v=1")</script>
 <script>__ncA("js/agent-extras.js?v=5")</script>
 <script>__ncA("js/agent-ui-k.js?v=9")</script>
+<script>__ncA("js/agent-pro.js?v=1")</script>
 <script src="js/nordic-android.js?v=1"></script>
 <script src="js/nordic-share.js?v=2"></script>
 <script src="/js/cookie-consent.js?v=1" defer></script>
