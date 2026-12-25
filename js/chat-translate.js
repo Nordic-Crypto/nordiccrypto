@@ -129,9 +129,9 @@
     var staff = isStaff();
     [['#chatMessages', staff ? 'staff' : 'client'], ['#adminChatMsgs', 'staff'], ['#agdMsgs', 'staff']].forEach(function (x) {
       var box = $(x[0]); if (!box || !box.parentNode) return;
-      var cur = box.previousElementSibling;
-      if (cur && cur.classList && cur.classList.contains('nctr-bar') && cur.getAttribute('data-kind') === x[1]) return;
-      if (cur && cur.classList && cur.classList.contains('nctr-bar')) cur.remove();
+      var bars = [].slice.call(box.parentNode.children).filter(function (n) { return n.classList && n.classList.contains('nctr-bar'); });
+      if (bars.length && bars[0].getAttribute('data-kind') === x[1]) { for (var k = 1; k < bars.length; k++) bars[k].remove(); return; }
+      bars.forEach(function (n) { n.remove(); });
       var b = bar(x[1]); fillBar(b); box.parentNode.insertBefore(b, box);
     });
   }
