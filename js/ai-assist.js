@@ -16,7 +16,7 @@
   };
   var CHIPS = ['Explain this with a diagram', 'Write a short, friendly client policy text', 'Make this text shorter and clearer', 'Make me a checklist'];
   var SK = 'nc_ai_chat_v2';
-  var mode = 'ask', lang = 'en', msgs = [], imgs = [], busy = false, root, owner = false, view = 'chat';
+  var engines = [], eng = 'auto', mode = 'ask', lang = 'en', msgs = [], imgs = [], busy = false, root, owner = false, view = 'chat';
 
   function api(body, act) {                       /* XMLHttpRequest on purpose: the agent desk filters window.fetch */
     body.token = tok;
@@ -75,6 +75,7 @@
     '#ncai .cp{display:flex;gap:8px;padding:10px 12px 12px;border-top:1px solid #1f2638;align-items:flex-end}#ncai .cp textarea{flex:1;min-height:44px;max-height:150px;resize:none;padding:11px 12px;border-radius:14px}#ncai .cp .at{width:44px;height:44px;border-radius:14px;border:1px solid #28304a;background:#121726;color:#c9d1e6;font-size:18px;cursor:pointer}#ncai .cp .go{width:44px;height:44px;border:0;border-radius:14px;background:linear-gradient(135deg,#00d4ff,#a855f7);color:#04060c;font-size:18px;font-weight:800;cursor:pointer}#ncai .cp .go:disabled{opacity:.5}' +
     '#ncai .acc{flex:1;overflow:auto;padding:14px;display:none}#ncai.acm .acc{display:block}#ncai.acm .ms,#ncai.acm .cp,#ncai.acm .ch,#ncai.acm .lg,#ncai.acm .th{display:none}#ncai .acc h4{margin:0 0 4px;font-size:15px}#ncai .acc p{margin:0 0 12px;font-size:12.5px;color:#8b95ad;line-height:1.5}#ncai .ar{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #232a3d;border-radius:14px;margin-bottom:8px;background:#121726}#ncai .ar .n{flex:1;min-width:0}#ncai .ar .n b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ncai .ar .n small{color:#8b95ad;font-size:11.5px}' +
     '#ncai .sw{position:relative;width:46px;height:26px;border-radius:13px;background:#2a3250;border:0;cursor:pointer;flex:none}#ncai .sw:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:10px;background:#fff;transition:.15s}#ncai .sw.on{background:linear-gradient(135deg,#00d4ff,#a855f7)}#ncai .sw.on:after{left:23px}' +
+    '#ncai .eg{padding:8px 12px 0;display:flex;align-items:center;gap:8px;font-size:12px;color:#8b95ad}#ncai .eg .es{flex:1;min-width:0}#ncai.acm .eg{display:none}#ncai.fs .eg{padding-left:max(16px,calc((100% - 980px)/2));padding-right:max(16px,calc((100% - 980px)/2))}#ncai .el .ar .ib{padding:6px 9px}' +
     '#ncai.fs{left:0;top:0;right:0;bottom:0;width:100%;max-width:100%;height:100%;border-radius:0;border:0}#ncai.fs .h,#ncai.fs .ch,#ncai.fs .lg,#ncai.fs .th,#ncai.fs .cp,#ncai.fs .acc{padding-left:max(16px,calc((100% - 980px)/2));padding-right:max(16px,calc((100% - 980px)/2))}#ncai.fs .ms{padding:22px max(16px,calc((100% - 980px)/2))}#ncai.fs .b{font-size:15.5px;max-width:100%}#ncai.fs .b.u{max-width:80%}#ncai.fs .b.a{width:100%}#ncai.fs .cp textarea{font-size:15px;min-height:52px}#ncai.fs .em{font-size:15px;max-width:520px}#ncai.fs .em2 textarea{min-height:240px}@media(max-width:560px){#ncai{left:0;right:0;bottom:0;width:100%;max-width:100%;height:92vh;border-radius:22px 22px 0 0}#ncai-fab{right:12px;bottom:84px}}';
 
   function build() {
@@ -82,11 +83,13 @@
     var fab = el('button'); fab.id = 'ncai-fab'; fab.type = 'button'; fab.setAttribute('aria-label', BRAND);
     fab.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/><path d="M19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z" opacity=".7"/></svg><span></span>'; fab.lastChild.textContent = BRAND;
     root = el('div'); root.id = 'ncai'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', BRAND);
-    root.innerHTML = '<div class="h"><div><b></b><small>Only for admins and agents</small></div><span class="sp"></span><button class="ib ac-b" type="button" title="Who has access" style="display:none">Access</button><button class="ib nw" type="button" title="New chat">+ New</button><button class="ib fsb" type="button" title="Full screen" aria-label="Full screen">⤢</button><button class="ib x" type="button" aria-label="Close">✕</button></div><div class="ch"></div><div class="lg"><span>Language</span><select class="ls"></select></div><div class="ms"></div><div class="th"></div><div class="acc"></div><div class="cp"><button class="at" type="button" title="Attach a screenshot">📎</button><textarea rows="1"></textarea><button class="go" type="button" aria-label="Send">➤</button><input type="file" accept="image/*" multiple hidden></div>';
+    root.innerHTML = '<div class="h"><div><b></b><small>Only for admins and agents</small></div><span class="sp"></span><button class="ib ac-b" type="button" title="Who has access" style="display:none">Access</button><button class="ib nw" type="button" title="New chat">+ New</button><button class="ib fsb" type="button" title="Full screen" aria-label="Full screen">⤢</button><button class="ib x" type="button" aria-label="Close">✕</button></div><div class="ch"></div><div class="lg"><span>Language</span><select class="ls"></select></div><div class="eg"><span>Engine</span><select class="es"></select></div><div class="ms"></div><div class="th"></div><div class="acc"></div><div class="cp"><button class="at" type="button" title="Attach a screenshot">📎</button><textarea rows="1"></textarea><button class="go" type="button" aria-label="Send">➤</button><input type="file" accept="image/*" multiple hidden></div>';
     root.querySelector('.h b').textContent = BRAND;
     document.body.appendChild(root); document.body.appendChild(fab);
     var ch = $('.ch'); Object.keys(MODES).forEach(function (k) { var b = el('button', k === mode ? 'on' : '', MODES[k].t); b.type = 'button'; b.onclick = function () { setMode(k, true); }; ch.appendChild(b); });
     var ls = $('.ls'); Object.keys(LANGS).forEach(function (k) { var o = el('option', null, LANGS[k]); o.value = k; ls.appendChild(o); }); ls.onchange = function () { lang = ls.value; };
+    try { eng = localStorage.getItem('nc_ai_eng') || 'auto'; } catch (e) {} paintEng(); $('.es').onchange = function () { eng = this.value; try { localStorage.setItem('nc_ai_eng', eng); } catch (e) {} };
+    api({ ping: true }).then(function (d) { if (d && d.engines) { engines = d.engines; paintEng(); } }).catch(function () {});
     var ta = $('.cp textarea'); ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
     ta.addEventListener('input', function () { ta.style.height = 'auto'; ta.style.height = Math.min(150, ta.scrollHeight) + 'px'; });
     $('.go').onclick = send; $('.x').onclick = toggle; $('.fsb').onclick = function () { setFs(!root.classList.contains('fs')); };
@@ -201,14 +204,51 @@
     addB('u', shown); msgs.push({ role: 'user', content: t });
     var send_imgs = imgs.map(function (i) { return { type: i.type, data: i.data }; }); imgs = []; paintThumbs();
     busy = true; $('.go').disabled = true; var wait = addB('a', 'Thinking...');
-    api({ mode: mode, lang: lang, images: send_imgs, messages: msgs.map(function (m) { return { role: m.role, content: m.content }; }) }).then(function (d) {
+    api({ mode: mode, lang: lang, engine: eng, images: send_imgs, messages: msgs.map(function (m) { return { role: m.role, content: m.content }; }) }).then(function (d) {
       wait.remove(); busy = false; $('.go').disabled = false;
       if (!d || !d.ok) { msgs.pop(); addB('e', (d && d.error) || 'Something went wrong'); return; }
       var rec = { role: 'assistant', content: d.text || '[picture]', svg: d.svg, mode: mode };
       if (d.html) { rec.html = d.html; rec.w = d.w; rec.h = d.h; rec.content = '```html\n' + d.html + '\n```' + (d.text ? '\n' + d.text : ''); }
       if (d.image) rec.content = '[generated picture] ' + (d.prompt || '');
-      msgs.push(rec); render({ text: d.text, svg: d.svg, html: d.html, w: d.w, h: d.h, image: d.image, mode: mode }); save();
+      rec.engine = d.engineName; msgs.push(rec); render({ text: d.text, svg: d.svg, html: d.html, w: d.w, h: d.h, image: d.image, mode: mode }); save();
     }).catch(function () { wait.remove(); busy = false; $('.go').disabled = false; msgs.pop(); addB('e', 'Connection error. Try again.'); });
+  }
+
+
+  function paintEng() {
+    var es = $('.es'); if (!es) return; es.innerHTML = '';
+    var o = el('option', null, 'Auto (free first)'); o.value = 'auto'; es.appendChild(o);
+    engines.forEach(function (e) { if (e.ready && e.on) { var x = el('option', null, e.name + (e.free ? ' · free' : ' · paid')); x.value = e.id; es.appendChild(x); } });
+    if ([].some.call(es.options, function (x) { return x.value === eng; })) es.value = eng; else { eng = 'auto'; es.value = 'auto'; }
+  }
+  function engPanel(box) {
+    var h = el('div'); h.innerHTML = '<h4 style="margin-top:18px">AI engines</h4><p>Auto mode tries the engines from the top. When one runs out of its free limit, the next one answers. A grey "no key" means the secret is not set in Cloudflare yet.</p><div class="el">Loading...</div><button class="ib sv" type="button" style="margin-top:6px">Save order</button>';
+    box.appendChild(h);
+    var list = h.querySelector('.el'), st = []; 
+    api({ engines: true }, 'aiAccess').then(function (d) {
+      if (!d || !d.ok) { list.textContent = (d && d.error) || 'Could not load'; return; }
+      st = d.engines.map(function (e) { return e; }); draw();
+    }).catch(function () { list.textContent = 'Connection error'; });
+    function draw() {
+      list.innerHTML = '';
+      st.forEach(function (e, i) {
+        var r = el('div', 'ar'), n = el('div', 'n'); n.innerHTML = '<b></b><small></small>'; n.firstChild.textContent = e.name + (e.free ? ' · free' : ' · paid'); n.lastChild.textContent = (e.ready ? 'Connected. ' : 'No key yet. ') + e.note;
+        if (!e.ready) r.style.opacity = '.6';
+        var up = el('button', 'ib', '↑'), dn = el('button', 'ib', '↓'); up.type = dn.type = 'button';
+        up.onclick = function () { if (i > 0) { st.splice(i - 1, 0, st.splice(i, 1)[0]); draw(); } };
+        dn.onclick = function () { if (i < st.length - 1) { st.splice(i + 1, 0, st.splice(i, 1)[0]); draw(); } };
+        var sw = el('button', 'sw' + (e.on ? ' on' : '')); sw.type = 'button'; sw.setAttribute('aria-label', 'Toggle ' + e.name);
+        sw.onclick = function () { e.on = !e.on; sw.classList.toggle('on', e.on); };
+        r.appendChild(n); r.appendChild(up); r.appendChild(dn); r.appendChild(sw); list.appendChild(r);
+      });
+    }
+    h.querySelector('.sv').onclick = function () {
+      var b = this; b.disabled = true;
+      api({ setEngines: true, order: st.map(function (e) { return e.id; }), off: st.filter(function (e) { return !e.on; }).map(function (e) { return e.id; }) }, 'aiAccess').then(function (x) {
+        b.disabled = false; b.textContent = x && x.ok ? 'Saved ✓' : ((x && x.error) || 'Failed');
+        if (x && x.ok) { engines = st; paintEng(); }
+      }).catch(function () { b.disabled = false; b.textContent = 'Connection error'; });
+    };
   }
 
   /* ---------- owner: who has access ---------- */
@@ -218,13 +258,14 @@
       api({}, 'aiAccess').then(function (d) {
         var al = box.querySelector('.al'); al.innerHTML = '';
         if (!d || !d.ok) { al.textContent = (d && d.error) || 'Could not load'; return; }
-        if (!d.members.length) { al.textContent = 'No team members yet.'; return; }
+        if (!d.members.length) al.textContent = 'No team members yet.';
         d.members.forEach(function (m) {
           var r = el('div', 'ar'), n = el('div', 'n'); n.innerHTML = '<b></b><small></small>'; n.firstChild.textContent = m.name; n.lastChild.textContent = m.email + (m.agent ? ' · Agent' : ' · Admin');
           var sw = el('button', 'sw' + (m.on ? ' on' : '')); sw.type = 'button'; sw.setAttribute('aria-label', 'Toggle AI for ' + m.name);
           sw.onclick = function () { var on = !sw.classList.contains('on'); sw.disabled = true; api({ set: true, email: m.email, on: on }, 'aiAccess').then(function (x) { sw.disabled = false; if (x && x.ok) sw.classList.toggle('on', on); }).catch(function () { sw.disabled = false; }); };
           r.appendChild(n); r.appendChild(sw); al.appendChild(r);
         });
+        if (!box.querySelector('.el')) engPanel(box);
       }).catch(function () { box.querySelector('.al').textContent = 'Connection error'; });
     }
   }
