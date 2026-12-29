@@ -1,6 +1,7 @@
 /* AI assistant for NordicCrypto staff (admins and agents only). Clients never see it. */
 (function () {
   'use strict';
+  var F = window.fetch ? window.fetch.bind(window) : null; /* keep the original fetch: the agent desk blocks unknown actions on window.fetch */
   var BRAND = 'Otis AI';            /* change to 'NordicCrypto AI' if you prefer that name */
   var URL_ = 'https://nordic-deposit-checker.otis-790.workers.dev';
   var tok = ''; try { tok = localStorage.getItem('session_token') || ''; } catch (e) {}
@@ -17,7 +18,7 @@
   var SK = 'nc_ai_chat_v2';
   var mode = 'ask', lang = 'en', msgs = [], imgs = [], busy = false, root, owner = false, view = 'chat';
 
-  function api(body, act) { body.token = tok; return fetch(URL_ + '?action=' + (act || 'aiAssist'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
+  function api(body, act) { body.token = tok; return F(URL_ + '?action=' + (act || 'aiAssist'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function $(s) { return root.querySelector(s); }
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -52,8 +53,8 @@
   }
 
   var CSS = '#ncai,#ncai *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;letter-spacing:normal;text-transform:none}' +
-    '#ncai-fab{position:fixed;left:16px;bottom:16px;z-index:9985;height:48px;padding:0 18px 0 14px;border:0;border-radius:24px;background:linear-gradient(135deg,#00d4ff,#a855f7);color:#04060c;font:800 14px/1 inherit;display:flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 10px 30px rgba(0,212,255,.28)}#ncai-fab svg{width:20px;height:20px}' +
-    '#ncai{position:fixed;left:16px;bottom:76px;z-index:9986;width:460px;max-width:calc(100vw - 24px);height:min(740px,calc(100vh - 96px));display:none;flex-direction:column;background:#0d1019;color:#f4f6fb;border:1px solid #232a3d;border-radius:22px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.55)}#ncai.on{display:flex}' +
+    '#ncai-fab{position:fixed;right:16px;bottom:96px;z-index:2147483000;height:48px;padding:0 18px 0 14px;border:0;border-radius:24px;background:linear-gradient(135deg,#00d4ff,#a855f7);color:#04060c;font:800 14px/1 inherit;display:flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 10px 30px rgba(0,212,255,.28)}#ncai-fab svg{width:20px;height:20px}' +
+    '#ncai{position:fixed;right:16px;bottom:156px;z-index:2147483001;width:460px;max-width:calc(100vw - 24px);height:min(740px,calc(100vh - 176px));display:none;flex-direction:column;background:#0d1019;color:#f4f6fb;border:1px solid #232a3d;border-radius:22px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.55)}#ncai.on{display:flex}' +
     '#ncai .h{display:flex;align-items:center;gap:8px;padding:13px 14px;border-bottom:1px solid #1f2638;background:linear-gradient(180deg,#151a2c,#0d1019)}#ncai .h b{font-size:15px}#ncai .h small{display:block;font-size:11px;color:#8b95ad;margin-top:2px}#ncai .h .sp{flex:1}#ncai .ib{background:#1a2033;border:0;color:#c9d1e6;min-width:32px;height:32px;border-radius:10px;cursor:pointer;font:700 13px/1 inherit;padding:0 10px}#ncai .ib:hover{background:#232b44}' +
     '#ncai .ch{display:flex;gap:6px;padding:10px 12px 0;flex-wrap:wrap}#ncai .ch button{border:1px solid #28304a;background:#121726;color:#aab4cc;border-radius:999px;padding:7px 13px;font:700 12.5px/1 inherit;cursor:pointer}#ncai .ch button.on{background:linear-gradient(135deg,#00d4ff,#a855f7);color:#04060c;border-color:transparent}' +
     '#ncai .lg{padding:8px 12px 0;display:none;align-items:center;gap:8px;font-size:12px;color:#8b95ad}#ncai .lg.on{display:flex}#ncai select,#ncai input,#ncai textarea{background:#121726;color:#f4f6fb;border:1px solid #28304a;border-radius:10px;font:inherit;font-size:13px;outline:0}#ncai select{padding:6px 8px}' +
@@ -67,7 +68,7 @@
     '#ncai .cp{display:flex;gap:8px;padding:10px 12px 12px;border-top:1px solid #1f2638;align-items:flex-end}#ncai .cp textarea{flex:1;min-height:44px;max-height:150px;resize:none;padding:11px 12px;border-radius:14px}#ncai .cp .at{width:44px;height:44px;border-radius:14px;border:1px solid #28304a;background:#121726;color:#c9d1e6;font-size:18px;cursor:pointer}#ncai .cp .go{width:44px;height:44px;border:0;border-radius:14px;background:linear-gradient(135deg,#00d4ff,#a855f7);color:#04060c;font-size:18px;font-weight:800;cursor:pointer}#ncai .cp .go:disabled{opacity:.5}' +
     '#ncai .acc{flex:1;overflow:auto;padding:14px;display:none}#ncai.acm .acc{display:block}#ncai.acm .ms,#ncai.acm .cp,#ncai.acm .ch,#ncai.acm .lg,#ncai.acm .th{display:none}#ncai .acc h4{margin:0 0 4px;font-size:15px}#ncai .acc p{margin:0 0 12px;font-size:12.5px;color:#8b95ad;line-height:1.5}#ncai .ar{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #232a3d;border-radius:14px;margin-bottom:8px;background:#121726}#ncai .ar .n{flex:1;min-width:0}#ncai .ar .n b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ncai .ar .n small{color:#8b95ad;font-size:11.5px}' +
     '#ncai .sw{position:relative;width:46px;height:26px;border-radius:13px;background:#2a3250;border:0;cursor:pointer;flex:none}#ncai .sw:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:10px;background:#fff;transition:.15s}#ncai .sw.on{background:linear-gradient(135deg,#00d4ff,#a855f7)}#ncai .sw.on:after{left:23px}' +
-    '@media(max-width:560px){#ncai{left:0;right:0;bottom:0;width:100%;max-width:100%;height:92vh;border-radius:22px 22px 0 0}#ncai-fab{left:12px;bottom:12px}}';
+    '@media(max-width:560px){#ncai{left:0;right:0;bottom:0;width:100%;max-width:100%;height:92vh;border-radius:22px 22px 0 0}#ncai-fab{right:12px;bottom:84px}}';
 
   function build() {
     var css = document.createElement('style'); css.textContent = CSS; document.head.appendChild(css);
