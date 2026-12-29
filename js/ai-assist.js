@@ -140,6 +140,12 @@
     fab.addEventListener('click', function (e) { if (moved) { e.stopImmediatePropagation(); e.preventDefault(); moved = false; } }, true);
     fab.title = BRAND + ' (drag to move)';
   }
+
+  function quick(t) { if (busy) return; var ta = $('.cp textarea'); ta.value = t; send(); }
+  function regen() {
+    if (busy) return; while (msgs.length && msgs[msgs.length - 1].role === 'assistant') msgs.pop();
+    var u = msgs.pop(); if (!u) return; repaint(); var ta = $('.cp textarea'); ta.value = u.content; send();
+  }
   function refit() { Array.prototype.forEach.call(root.querySelectorAll('.dz iframe'), function (f) { if (f.__fit) f.__fit(); }); }
   function paintFs() { var b = $('.fsb'); if (b) { var on = root.classList.contains('fs'); b.textContent = on ? '⤡' : '⤢'; b.title = on ? 'Exit full screen' : 'Full screen'; } }
   function setFs(on) { root.classList.toggle('fs', !!on); try { localStorage.setItem('nc_ai_fs', on ? '1' : '0'); } catch (e) {} paintFs(); setTimeout(refit, 30); setTimeout(refit, 250); }
@@ -197,11 +203,13 @@
     }
     var ac = el('div', 'ac'), t2 = d.text || d.content;
     if (d.html) { ac.appendChild(btn('Download PNG', 'p', function (e) { htmlPng(d.html, d.w, d.h, e.target); })); ac.appendChild(btn('Download HTML', '', function () { dl('design.html', 'data:text/html;charset=utf-8,' + encodeURIComponent(d.html)); })); }
-    if (d.image) { ac.appendChild(btn('Download image', 'p', function () { dl('picture.jpg', d.image); })); }
+    if (d.image) { ac.appendChild(btn('Download image', 'p', function () { dl(/^data:image\/png/.test(d.image) ? 'picture.png' : 'picture.jpg', d.image); })); }
     if (d.svg) { ac.appendChild(btn('Download PNG', 'p', function () { png(d.svg); })); ac.appendChild(btn('Download SVG', '', function () { dl('picture.svg', svgUrl(d.svg)); })); }
     if (t2 && md_ !== 'email') ac.appendChild(btn('Copy', '', function (e) { copy(t2, e.target); }));
     if (t2 && md_ === 'ask' && t2.length > 400) ac.appendChild(btn('Download .txt', '', function () { dl('answer.txt', 'data:text/plain;charset=utf-8,' + encodeURIComponent(t2)); }));
     if (t2 && md_ === 'reply') ac.appendChild(btn('Insert into chat', 'p', function (e) { if (insertChat(t2)) root.classList.remove('on'); else { e.target.textContent = 'Open a conversation first'; setTimeout(function () { e.target.textContent = 'Insert into chat'; }, 1800); } }));
+    if (!quiet && (d.html || d.svg || d.image)) ac.appendChild(btn('Another style', '', function () { quick('Make a completely different version: new style, new colors, new layout. Keep the same message.'); }));
+    if (!quiet) ac.appendChild(btn('Regenerate', '', function () { regen(); }));
     if (ac.children.length) b.appendChild(ac);
     var ms = $('.ms'), goTop = function () { ms.scrollTop = Math.max(0, b.getBoundingClientRect().top - ms.getBoundingClientRect().top + ms.scrollTop - 10); }; if (quiet) ms.scrollTop = ms.scrollHeight; else { goTop(); var pi = b.querySelector('img.pic'); if (pi) { pi.addEventListener('load', goTop); setTimeout(goTop, 120); } }
   }
@@ -243,7 +251,7 @@
     busy = true; $('.go').disabled = true; var wait = addB('a', 'Thinking...');
     api({ mode: mode, lang: lang, engine: eng, images: send_imgs, messages: msgs.map(function (m) { return { role: m.role, content: m.content }; }) }).then(function (d) {
       wait.remove(); busy = false; $('.go').disabled = false;
-      if (!d || !d.ok) { msgs.pop(); addB('e', (d && d.error) || 'Something went wrong'); return; }
+      if (!d || !d.ok) { var last_ = msgs.pop(), eb = addB('e', (d && d.error) || 'Something went wrong'); if (d && d.canAuto && last_) { var rb = btn('Try with Auto (other engines)', 'p', function () { eng = 'auto'; try { localStorage.setItem('nc_ai_eng', 'auto'); } catch (e) {} paintEng(); eb.remove(); $('.cp textarea').value = last_.content; send(); }); rb.style.cssText = 'display:block;margin-top:10px;border:0;border-radius:10px;padding:8px 12px;font:700 12.5px/1 inherit;cursor:pointer;background:#00d4ff;color:#04060c'; eb.appendChild(rb); } else if (last_) { var rb2 = btn('Try again', '', function () { eb.remove(); $('.cp textarea').value = last_.content; send(); }); rb2.style.cssText = 'display:block;margin-top:10px;border:1px solid #5a2630;border-radius:10px;padding:8px 12px;font:700 12.5px/1 inherit;cursor:pointer;background:transparent;color:#ffb4bd'; eb.appendChild(rb2); } return; }
       var rec = { role: 'assistant', content: d.text || '[picture]', svg: d.svg, mode: mode };
       if (d.html) { rec.html = d.html; rec.w = d.w; rec.h = d.h; rec.content = '```html\n' + d.html + '\n```' + (d.text ? '\n' + d.text : ''); }
       if (d.image) rec.content = '[generated picture] ' + (d.prompt || '');
@@ -256,7 +264,7 @@
     var es = $('.es'); if (!es) return; es.innerHTML = '';
     var o = el('option', null, 'Auto (free first)'); o.value = 'auto'; es.appendChild(o);
     engines.forEach(function (e) { if (e.ready && e.on) { var x = el('option', null, e.name + (e.free ? ' · free' : ' · paid')); x.value = e.id; es.appendChild(x); } });
-    if ([].some.call(es.options, function (x) { return x.value === eng; })) es.value = eng; else { eng = 'auto'; es.value = 'auto'; }
+    if ([].some.call(es.options, function (x) { return x.value === eng; })) es.value = eng; else if (engines.length) { eng = 'auto'; es.value = 'auto'; } else { var o2 = el('option', null, eng); o2.value = eng; es.appendChild(o2); es.value = eng; }
   }
   function engPanel(box) {
     var h = el('div'); h.innerHTML = '<h4 style="margin-top:18px">AI engines</h4><p>Auto mode tries the engines from the top. When one runs out of its free limit, the next one answers. A grey "no key" means the secret is not set in Cloudflare yet.</p><div class="el">Loading...</div><button class="ib sv" type="button" style="margin-top:6px">Save order</button>';
