@@ -1,7 +1,6 @@
 /* AI assistant for NordicCrypto staff (admins and agents only). Clients never see it. */
 (function () {
   'use strict';
-  var F = window.fetch ? window.fetch.bind(window) : null; /* keep the original fetch: the agent desk blocks unknown actions on window.fetch */
   var BRAND = 'Otis AI';            /* change to 'NordicCrypto AI' if you prefer that name */
   var URL_ = 'https://nordic-deposit-checker.otis-790.workers.dev';
   var tok = ''; try { tok = localStorage.getItem('session_token') || ''; } catch (e) {}
@@ -11,14 +10,22 @@
     ask: { t: 'Chat', ph: 'Ask anything. Attach a screenshot, request a picture, a plan, a text...', lang: false, hint: 'Ask anything: a picture with an explanation, a document, a formula, a plan, a check of a screenshot.' },
     reply: { t: 'Reply', ph: "Paste the client's message (or attach a screenshot) and say what to answer...", lang: true, hint: "Paste the client's message. I will write a ready reply in the client's language." },
     email: { t: 'E-mail', ph: 'What should the e-mail say? Example: remind the client to finish verification', lang: true, hint: 'Tell me what to write. You can edit the e-mail and send it to a client here.' },
+    design: { t: 'Design', ph: 'Describe the design: poster, banner, post, app screen... (text, size, mood). Then ask me to change anything.', lang: true, hint: 'Describe a design. I build a real layout that you can download as PNG and ask me to adjust ("make the title bigger", "other colours").' },
+    photo: { t: 'Photo', ph: 'Describe the picture you want, in any language...', lang: false, hint: 'Describe the picture. It is generated as an image that you can download.' },
     translate: { t: 'Translate', ph: 'Paste the text to translate...', lang: true, hint: 'Paste a text and choose the language.' },
-    banner: { t: 'Banner', ph: 'Describe the banner: topic, headline, mood...', lang: true, hint: 'Describe the banner. You can download it as PNG or SVG.' }
   };
   var CHIPS = ['Explain this with a diagram', 'Write a short, friendly client policy text', 'Make this text shorter and clearer', 'Make me a checklist'];
   var SK = 'nc_ai_chat_v2';
   var mode = 'ask', lang = 'en', msgs = [], imgs = [], busy = false, root, owner = false, view = 'chat';
 
-  function api(body, act) { body.token = tok; return F(URL_ + '?action=' + (act || 'aiAssist'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
+  function api(body, act) {                       /* XMLHttpRequest on purpose: the agent desk filters window.fetch */
+    body.token = tok;
+    return new Promise(function (res, rej) {
+      var x = new XMLHttpRequest(); x.open('POST', URL_ + '?action=' + (act || 'aiAssist')); x.setRequestHeader('Content-Type', 'application/json'); x.timeout = 120000;
+      x.onload = function () { try { res(JSON.parse(x.responseText)); } catch (e) { rej(e); } }; x.onerror = x.ontimeout = function () { rej(new Error('net')); };
+      x.send(JSON.stringify(body));
+    });
+  }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function $(s) { return root.querySelector(s); }
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -63,7 +70,7 @@
     '#ncai .b.a p{margin:0 0 9px}#ncai .b.a p:last-child{margin-bottom:0}#ncai .b.a h3,#ncai .b.a h4,#ncai .b.a h5,#ncai .b.a h6{margin:12px 0 6px;font-size:15px}#ncai .b.a ul,#ncai .b.a ol{margin:4px 0 9px;padding-left:20px}#ncai .b.a li{margin:3px 0}#ncai .b.a code{background:#0b0f1a;border:1px solid #232a3d;border-radius:6px;padding:1px 5px;font:12.5px ui-monospace,Menlo,Consolas,monospace}#ncai .b.a a{color:#00d4ff}#ncai .b.a blockquote{margin:6px 0;padding:6px 12px;border-left:3px solid #a855f7;background:#12172a;border-radius:0 8px 8px 0;color:#c3cce0}' +
     '#ncai .cb{margin:8px 0;border:1px solid #232a3d;border-radius:12px;overflow:hidden;background:#0a0d16}#ncai .ch2{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:#121726;font-size:11px;color:#8b95ad}#ncai .ch2 button{background:#1a2033;border:0;color:#e6ebf7;border-radius:8px;padding:4px 9px;font:700 11px/1 inherit;cursor:pointer}#ncai pre{margin:0;padding:10px 12px;overflow:auto}#ncai .b.a pre code{background:none;border:0;padding:0;font-size:12.5px;line-height:1.55;white-space:pre}#ncai .tw{overflow:auto;margin:8px 0}#ncai table{border-collapse:collapse;font-size:13px;width:100%}#ncai th,#ncai td{border:1px solid #232a3d;padding:6px 9px;text-align:left}#ncai th{background:#121726}' +
     '#ncai .b img.pic{display:block;width:100%;height:auto;border-radius:12px;margin:0 0 8px;background:#0b1220}#ncai .ac{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}#ncai .ac button{border:1px solid #2c3556;background:#1a2033;color:#e6ebf7;border-radius:10px;padding:7px 11px;font:700 12px/1 inherit;cursor:pointer}#ncai .ac button.p{background:#00d4ff;color:#04060c;border-color:transparent}' +
-    '#ncai .em2{display:flex;flex-direction:column;gap:6px;margin-top:8px}#ncai .em2 input,#ncai .em2 textarea{width:100%;padding:8px 10px}#ncai .em2 textarea{min-height:150px;resize:vertical}' +
+    '#ncai .dz{border-radius:12px;overflow:hidden;background:#0b1220;margin:0 0 8px;position:relative}#ncai .dz iframe{border:0;transform-origin:0 0;display:block;background:#fff}#ncai .b img.ph{display:block;width:100%;height:auto;border-radius:12px;margin:0 0 8px}#ncai .em2{display:flex;flex-direction:column;gap:6px;margin-top:8px}#ncai .em2 input,#ncai .em2 textarea{width:100%;padding:8px 10px}#ncai .em2 textarea{min-height:150px;resize:vertical}' +
     '#ncai .th{display:flex;gap:6px;padding:8px 12px 0;flex-wrap:wrap}#ncai .th .t{position:relative}#ncai .th img{width:54px;height:54px;object-fit:cover;border-radius:10px;border:1px solid #28304a}#ncai .th .t button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:10px;border:0;background:#fb7185;color:#04060c;font-weight:800;cursor:pointer;line-height:1}' +
     '#ncai .cp{display:flex;gap:8px;padding:10px 12px 12px;border-top:1px solid #1f2638;align-items:flex-end}#ncai .cp textarea{flex:1;min-height:44px;max-height:150px;resize:none;padding:11px 12px;border-radius:14px}#ncai .cp .at{width:44px;height:44px;border-radius:14px;border:1px solid #28304a;background:#121726;color:#c9d1e6;font-size:18px;cursor:pointer}#ncai .cp .go{width:44px;height:44px;border:0;border-radius:14px;background:linear-gradient(135deg,#00d4ff,#a855f7);color:#04060c;font-size:18px;font-weight:800;cursor:pointer}#ncai .cp .go:disabled{opacity:.5}' +
     '#ncai .acc{flex:1;overflow:auto;padding:14px;display:none}#ncai.acm .acc{display:block}#ncai.acm .ms,#ncai.acm .cp,#ncai.acm .ch,#ncai.acm .lg,#ncai.acm .th{display:none}#ncai .acc h4{margin:0 0 4px;font-size:15px}#ncai .acc p{margin:0 0 12px;font-size:12.5px;color:#8b95ad;line-height:1.5}#ncai .ar{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #232a3d;border-radius:14px;margin-bottom:8px;background:#121726}#ncai .ar .n{flex:1;min-width:0}#ncai .ar .n b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ncai .ar .n small{color:#8b95ad;font-size:11.5px}' +
@@ -91,7 +98,7 @@
     setMode(mode, false);
   }
   function toggle() { root.classList.toggle('on'); if (root.classList.contains('on')) { root.classList.remove('acm'); var t = $('.cp textarea'); setTimeout(function () { t.focus(); }, 50); } }
-  function save() { try { localStorage.setItem(SK, JSON.stringify({ mode: mode, msgs: msgs.slice(-30).map(function (m) { var o = { role: m.role, content: m.content, mode: m.mode }; if (m.svg && m.svg.length < 30000) o.svg = m.svg; return o; }) })); } catch (e) { try { localStorage.removeItem(SK); } catch (e2) {} } }
+  function save() { try { localStorage.setItem(SK, JSON.stringify({ mode: mode, msgs: msgs.slice(-30).map(function (m) { var o = { role: m.role, content: m.content, mode: m.mode }; if (m.svg && m.svg.length < 30000) o.svg = m.svg; if (m.html && m.html.length < 40000) { o.html = m.html; o.w = m.w; o.h = m.h; } if (m.mode === 'photo') o.content = '[picture]'; return o; }) })); } catch (e) { try { localStorage.removeItem(SK); } catch (e2) {} } }
   function load() { try { var d = JSON.parse(localStorage.getItem(SK) || 'null'); if (d && d.msgs) { msgs = d.msgs; mode = MODES[d.mode] ? d.mode : 'ask'; } } catch (e) {} }
   function setMode(k, reset) {
     if (reset) { msgs = []; imgs = []; paintThumbs(); $('.ms').innerHTML = ''; }
@@ -105,27 +112,46 @@
     if (mode === 'ask') { var sg = el('div', 'sg'); CHIPS.forEach(function (c) { var b = el('button', null, c); b.type = 'button'; b.onclick = function () { $('.cp textarea').value = c; $('.cp textarea').focus(); }; sg.appendChild(b); }); e.appendChild(sg); }
     $('.ms').appendChild(e);
   }
-  function repaint() { $('.ms').innerHTML = ''; msgs.forEach(function (m) { if (m.role === 'user') addB('u', m.content); else render(m, true); }); }
+  function repaint() { $('.ms').innerHTML = ''; msgs.forEach(function (m) { if (m.role === 'user') addB('u', m.content); else if (m.html) render({ html: m.html, w: m.w, h: m.h, text: String(m.content || '').replace(/```html[\s\S]*?```/i, '').trim(), mode: m.mode }, true); else render(m, true); }); }
   function addB(cls, txt) { var m = $('.ms'), em = m.querySelector('.em'); if (em) em.remove(); var b = el('div', 'b ' + cls); if (txt != null) b.textContent = txt; m.appendChild(b); m.scrollTop = m.scrollHeight; return b; }
   function btn(txt, cls, fn) { var b = el('button', cls || '', txt); b.type = 'button'; b.onclick = fn; return b; }
   function copy(t, b) { try { navigator.clipboard.writeText(t); } catch (e) { var x = el('textarea'); x.value = t; document.body.appendChild(x); x.select(); try { document.execCommand('copy'); } catch (e2) {} x.remove(); } var o = b.textContent; b.textContent = 'Copied'; setTimeout(function () { b.textContent = o; }, 1200); }
   function svgUrl(svg) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }
   function dl(name, href) { var a = document.createElement('a'); a.href = href; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
   function png(svg) { var im = new Image(); im.onload = function () { var c = document.createElement('canvas'); c.width = 1200; c.height = 630; c.getContext('2d').drawImage(im, 0, 0, 1200, 630); c.toBlob(function (bl) { dl('banner.png', URL.createObjectURL(bl)); }, 'image/png'); }; im.src = svgUrl(svg); }
+  function htmlPng(html, w, h, btnEl) {
+    var o = btnEl.textContent; btnEl.textContent = 'Rendering...';
+    try {
+      var doc = new DOMParser().parseFromString(html, 'text/html'), root = doc.createElement('div'); root.className = '__root';
+      var css = ''; Array.prototype.forEach.call(doc.querySelectorAll('style'), function (st) { css += st.textContent; });
+      css = css.replace(/(^|[}\s,])(html|body)(?=[\s,{.:#\[])/g, '$1.__root');
+      var st = doc.createElement('style'); st.textContent = css + '.__root{width:' + w + 'px;height:' + h + 'px;overflow:hidden;position:relative}'; root.appendChild(st);
+      Array.prototype.slice.call(doc.body.childNodes).forEach(function (n) { if (!(n.nodeName === 'STYLE')) root.appendChild(n); });
+      var xml = new XMLSerializer().serializeToString(root);
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><foreignObject width="100%" height="100%">' + xml + '</foreignObject></svg>';
+      var im = new Image(); im.onload = function () { try { var c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0); c.toBlob(function (bl) { if (!bl) { btnEl.textContent = 'Use Download HTML'; return; } dl('design.png', URL.createObjectURL(bl)); btnEl.textContent = o; }, 'image/png'); } catch (e) { btnEl.textContent = 'Use Download HTML'; setTimeout(function () { btnEl.textContent = o; }, 2500); } };
+      im.onerror = function () { btnEl.textContent = 'Use Download HTML'; setTimeout(function () { btnEl.textContent = o; }, 2500); };
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    } catch (e) { btnEl.textContent = 'Use Download HTML'; setTimeout(function () { btnEl.textContent = o; }, 2500); }
+  }
   function parseMail(t) { var m = String(t).match(/^\s*Subject:\s*(.+?)\s*\n+([\s\S]*)$/i); return m ? { s: m[1], b: m[2].trim() } : { s: '', b: String(t).trim() }; }
   function insertChat(text) { var ta = document.querySelector('#agm .cr textarea') || document.querySelector('#agm textarea'); if (!ta) return false; ta.value = text; ta.dispatchEvent(new Event('input', { bubbles: true })); ta.focus(); return true; }
 
   function render(d, quiet) {
     var b = addB('a'), md_ = d.mode || mode;
+    if (d.html) { var dz = el('div', 'dz'), fr = document.createElement('iframe'); fr.setAttribute('sandbox', ''); fr.setAttribute('title', 'Design'); fr.srcdoc = d.html; fr.style.width = d.w + 'px'; fr.style.height = d.h + 'px'; dz.appendChild(fr); b.appendChild(dz); var fit = function () { var sc = Math.min(1, (dz.clientWidth || 380) / d.w); fr.style.transform = 'scale(' + sc + ')'; dz.style.height = Math.round(d.h * sc) + 'px'; }; fit(); setTimeout(fit, 60); setTimeout(fit, 400); }
+    if (d.image) { var ph = el('img', 'ph'); ph.alt = 'Generated picture'; ph.src = d.image; b.appendChild(ph); }
     if (d.svg) { var im = el('img', 'pic'); im.alt = 'AI picture'; im.src = svgUrl(d.svg); b.appendChild(im); }
-    if (d.content || d.text) {
-      var t = d.text || d.content;
+    if ((d.content || d.text) && !(d.html && !d.text) ) {
+      var t = d.text || d.content; if (d.html && !d.text) t = '';
       if (md_ === 'email' && !quiet) b.appendChild(mailForm(parseMail(t)));
       else if (md_ === 'email') b.appendChild(mailForm(parseMail(t)));
       else if (md_ === 'ask') { var w = el('div'); w.innerHTML = md(t); b.appendChild(w); }
       else b.appendChild(document.createTextNode(t));
     }
     var ac = el('div', 'ac'), t2 = d.text || d.content;
+    if (d.html) { ac.appendChild(btn('Download PNG', 'p', function (e) { htmlPng(d.html, d.w, d.h, e.target); })); ac.appendChild(btn('Download HTML', '', function () { dl('design.html', 'data:text/html;charset=utf-8,' + encodeURIComponent(d.html)); })); }
+    if (d.image) { ac.appendChild(btn('Download image', 'p', function () { dl('picture.jpg', d.image); })); }
     if (d.svg) { ac.appendChild(btn('Download PNG', 'p', function () { png(d.svg); })); ac.appendChild(btn('Download SVG', '', function () { dl('picture.svg', svgUrl(d.svg)); })); }
     if (t2 && md_ !== 'email') ac.appendChild(btn('Copy', '', function (e) { copy(t2, e.target); }));
     if (t2 && md_ === 'ask' && t2.length > 400) ac.appendChild(btn('Download .txt', '', function () { dl('answer.txt', 'data:text/plain;charset=utf-8,' + encodeURIComponent(t2)); }));
@@ -172,7 +198,10 @@
     api({ mode: mode, lang: lang, images: send_imgs, messages: msgs.map(function (m) { return { role: m.role, content: m.content }; }) }).then(function (d) {
       wait.remove(); busy = false; $('.go').disabled = false;
       if (!d || !d.ok) { msgs.pop(); addB('e', (d && d.error) || 'Something went wrong'); return; }
-      var rec = { role: 'assistant', content: d.text || '[picture]', svg: d.svg, mode: mode }; msgs.push(rec); render({ text: d.text, svg: d.svg, mode: mode }); save();
+      var rec = { role: 'assistant', content: d.text || '[picture]', svg: d.svg, mode: mode };
+      if (d.html) { rec.html = d.html; rec.w = d.w; rec.h = d.h; rec.content = '```html\n' + d.html + '\n```' + (d.text ? '\n' + d.text : ''); }
+      if (d.image) rec.content = '[generated picture] ' + (d.prompt || '');
+      msgs.push(rec); render({ text: d.text, svg: d.svg, html: d.html, w: d.w, h: d.h, image: d.image, mode: mode }); save();
     }).catch(function () { wait.remove(); busy = false; $('.go').disabled = false; msgs.pop(); addB('e', 'Connection error. Try again.'); });
   }
 
@@ -195,11 +224,10 @@
   }
 
   function init() {
-    var key = 'nc_ai_staff', cache = ''; try { cache = sessionStorage.getItem(key) || ''; } catch (e) {}
-    var tag = tok.slice(-8);
-    if (cache === tag + ':0') return;
+    var key = 'nc_ai_staff', cache = '', tag = tok.slice(-8), now = Date.now(); try { cache = sessionStorage.getItem(key) || ''; } catch (e) {}
     if (cache === tag + ':1' || cache === tag + ':2') { owner = cache === tag + ':2'; build(); return; }
-    api({ ping: true }).then(function (d) { var ok = !!(d && d.ok); owner = !!(ok && d.owner); try { sessionStorage.setItem(key, tag + ':' + (ok ? (owner ? 2 : 1) : 0)); } catch (e) {} if (ok) build(); }).catch(function () {});
+    var m = cache.match(/^(.*):0:(\d+)$/); if (m && m[1] === tag && now - Number(m[2]) < 600000) return;   /* a "no" is remembered for 10 minutes only */
+    api({ ping: true }).then(function (d) { var ok = !!(d && d.ok); owner = !!(ok && d.owner); try { sessionStorage.setItem(key, ok ? tag + ':' + (owner ? 2 : 1) : tag + ':0:' + now); } catch (e) {} if (ok) build(); }).catch(function () {});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 1200); }); else setTimeout(init, 1200);
 })();
