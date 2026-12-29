@@ -1,0 +1,51 @@
+/* NordicCrypto chat-aurora.css v1 — "Aurora" look for the client support conversation (header, bubbles, composer, translate bar, notes).
+   Loaded after chat-pro.css. Pure CSS: remove the <link> in app.html to go back to the previous look. Scoped to #chatPanel. */
+#chatPanel{--au-ac:#2DD4F0;--au-p1:#101827;--au-p2:#172136;--au-ln:rgba(255,255,255,.09);--au-tx:#EEF3FB;--au-mu:#8D9BB5;--au-me:linear-gradient(135deg,#0E7FA3,#6430D6)}
+#chatPanel{background:radial-gradient(520px 300px at 0% -60px,rgba(45,212,240,.2),transparent 70%),radial-gradient(460px 300px at 105% -20px,rgba(168,85,247,.22),transparent 70%),#080C15!important;border:1px solid var(--au-ln)!important}
+#chatPanel #chatConversation{background:transparent!important}
+/* header: glass consultant card */
+#chatPanel .chat-header{margin:12px 12px 4px!important;padding:14px 16px!important;border-radius:26px!important;background:rgba(16,24,39,.72)!important;border:1px solid var(--au-ln)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 18px 44px -24px rgba(0,0,0,.7)!important;align-items:center!important}
+#chatPanel .chat-agent{gap:13px!important}
+#chatPanel .chat-avatar{width:54px!important;height:54px!important}
+#chatPanel .chat-avatar img{border:0!important;box-shadow:0 0 0 2px #101827,0 0 0 4px rgba(45,212,240,.55)}
+#chatPanel .chat-avatar .chat-dot,#chatPanel .chat-avatar>span{border:2.5px solid #101827!important}
+#chatPanel .chat-agent-name{font-size:17px!important;font-weight:800!important;letter-spacing:-.01em;color:var(--au-tx)!important}
+#chatPanel .chat-agent-role{font-size:12.5px!important;color:var(--au-mu)!important;margin-top:1px!important}
+#chatPanel .chat-agent-status{font-size:12px!important;font-weight:700;margin-top:3px!important}
+#chatPanel .chat-close{width:38px!important;height:38px!important;border-radius:50%!important;background:rgba(255,255,255,.07)!important;color:var(--au-mu)!important;font-size:22px!important;display:grid!important;place-items:center;line-height:1;transition:background .15s,color .15s}
+#chatPanel .chat-close:hover{background:rgba(255,255,255,.14)!important;color:#fff!important}
+@media(max-width:480px){#chatPanel .chat-close{position:absolute!important;top:50%!important;right:12px!important;transform:translateY(-50%);width:38px!important;height:38px!important}#chatPanel .chat-header{padding-right:60px!important}#chatPanel{border:0!important}}
+/* messages */
+#chatPanel .chat-messages{padding:10px 14px 8px!important;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.14) transparent}
+#chatPanel .chat-msg{margin-bottom:10px!important}#chatPanel .chat-msg.same-author{margin-top:-6px!important}
+#chatPanel .chat-msg>div{max-width:84%!important}
+#chatPanel .chat-bubble{padding:10px 14px!important;font-size:14.5px!important;line-height:1.42!important}
+#chatPanel .chat-msg.admin .chat-bubble{background:rgba(16,24,39,.9)!important;border:1px solid var(--au-ln)!important;color:var(--au-tx)!important;border-radius:20px 20px 20px 6px!important}
+#chatPanel .chat-msg.client .chat-bubble{background:var(--au-me)!important;color:#fff!important;border:0!important;border-radius:20px 20px 6px 20px!important;box-shadow:0 10px 24px -12px rgba(100,48,214,.75)}
+#chatPanel .chat-msg.same-author.admin .chat-bubble{border-top-left-radius:6px!important}#chatPanel .chat-msg.same-author.client .chat-bubble{border-top-right-radius:6px!important}
+#chatPanel .chat-msg-meta{font-size:11px!important;color:var(--au-mu)!important;margin-top:4px!important}
+#chatPanel .chat-bubble a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+#chatPanel .chat-typing .chat-bubble{padding:13px 16px!important}
+#chatPanel .chat-welcome{margin:30px 18px;text-align:center;padding:22px 18px;border-radius:22px;background:rgba(16,24,39,.7);border:1px solid var(--au-ln)}
+#chatPanel .chat-welcome-name{font-weight:800;font-size:16px;margin-bottom:4px}#chatPanel .chat-welcome-text{color:var(--au-mu);font-size:14px}
+/* translate bar + notes */
+#chatPanel .nctr-bar.client{margin:8px 12px 0!important;padding:8px 12px!important;border-radius:16px!important;background:rgba(16,24,39,.7)!important;border:1px solid var(--au-ln)!important;gap:10px!important;color:var(--au-tx)!important}
+#chatPanel .nctr-bar.client .nctr-t b{font-size:13px;font-weight:700}#chatPanel .nctr-bar.client .nctr-t small{opacity:.7;font-size:11.5px}
+#chatPanel .nctr-sw input:checked+i{background:linear-gradient(135deg,#2DD4F0,#8B5CF6)!important;box-shadow:0 0 12px rgba(45,212,240,.35)!important}
+#chatPanel #ncDnChat{margin:6px 12px 0!important;border-radius:14px!important;background:rgba(245,165,36,.09)!important;border:1px solid rgba(245,165,36,.25)!important;color:var(--au-mu)!important;font-size:11.5px!important;padding:7px 8px 7px 12px!important}
+/* composer: floating pill */
+#chatPanel .chat-input-wrap{margin:4px 12px 6px!important;padding:7px 7px 7px 8px!important;gap:6px!important;border:1px solid var(--au-ln)!important;border-radius:26px!important;background:var(--au-p1)!important;box-shadow:0 16px 40px -20px rgba(0,0,0,.7)}
+#chatPanel .chat-input-wrap:focus-within{border-color:rgba(45,212,240,.55)!important}
+#chatPanel .chat-input{background:transparent!important;border:0!important;border-radius:0!important;padding:10px 6px!important;font-size:14.5px!important;color:var(--au-tx)!important;box-shadow:none!important}
+#chatPanel .chat-input::placeholder{color:var(--au-mu)}
+#chatPanel .chat-attach{width:38px!important;height:38px!important;border-radius:50%!important;background:transparent!important;color:var(--au-mu)!important}
+#chatPanel .chat-attach:hover{background:rgba(255,255,255,.07)!important;color:#fff!important}
+#chatPanel .chat-send{width:44px!important;height:44px!important;border-radius:16px!important;background:var(--au-me)!important;color:#fff!important;box-shadow:0 8px 20px -8px rgba(100,48,214,.8);transition:transform .15s,filter .15s}
+#chatPanel .chat-send:hover{transform:translateY(-1px);filter:brightness(1.08)}#chatPanel .chat-send:active{transform:scale(.95)}
+#chatPanel .chat-footer{background:transparent!important;border:0!important;padding:2px 14px 10px!important;font-size:10.5px!important;color:#5E6C84!important}
+#chatPanel button:focus-visible{outline:2px solid var(--au-ac);outline-offset:2px}#chatPanel .chat-input-wrap:focus-within{outline:0!important}
+#chatPanel .chat-input:focus-visible{outline:0}
+@media(prefers-reduced-motion:reduce){#chatPanel .chat-send{transition:none}}
+#chatPanel .chat-header .chat-close,#chatPanel .chat-header .cp-back{border-radius:50%!important;width:38px!important;height:38px!important;border:0!important}
+#chatPanel .chat-header::after,#chatPanel .chat-header::before{display:none!important}
+#chatPanel .chat-header .cp-back{background:rgba(255,255,255,.07)!important;color:var(--au-mu)!important}
