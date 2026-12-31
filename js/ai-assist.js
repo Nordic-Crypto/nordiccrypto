@@ -248,15 +248,15 @@
     var shown = t + (imgs.length ? '\n[' + imgs.length + ' image' + (imgs.length > 1 ? 's' : '') + ' attached]' : '');
     addB('u', shown); msgs.push({ role: 'user', content: t });
     var send_imgs = imgs.map(function (i) { return { type: i.type, data: i.data }; }); imgs = []; paintThumbs();
-    busy = true; $('.go').disabled = true; var wait = addB('a', 'Thinking...');
+    busy = true; $('.go').disabled = true; var wait = addB('a', 'Thinking'), t0 = Date.now(), tk = setInterval(function () { var sec = Math.round((Date.now() - t0) / 1000); wait.textContent = 'Thinking' + '...'.slice(0, 1 + (sec % 3)) + (sec >= 4 ? ' ' + sec + 's' : '') + (sec >= 15 ? ' (the engine is slow, Auto can switch if it fails)' : ''); }, 700); wait.__tk = tk;
     api({ mode: mode, lang: lang, engine: eng, images: send_imgs, messages: msgs.map(function (m) { return { role: m.role, content: m.content }; }) }).then(function (d) {
-      wait.remove(); busy = false; $('.go').disabled = false;
+      clearInterval(tk); wait.remove(); busy = false; $('.go').disabled = false;
       if (!d || !d.ok) { var last_ = msgs.pop(), eb = addB('e', (d && d.error) || 'Something went wrong'); if (d && d.canAuto && last_) { var rb = btn('Try with Auto (other engines)', 'p', function () { eng = 'auto'; try { localStorage.setItem('nc_ai_eng', 'auto'); } catch (e) {} paintEng(); eb.remove(); $('.cp textarea').value = last_.content; send(); }); rb.style.cssText = 'display:block;margin-top:10px;border:0;border-radius:10px;padding:8px 12px;font:700 12.5px/1 inherit;cursor:pointer;background:#00d4ff;color:#04060c'; eb.appendChild(rb); } else if (last_) { var rb2 = btn('Try again', '', function () { eb.remove(); $('.cp textarea').value = last_.content; send(); }); rb2.style.cssText = 'display:block;margin-top:10px;border:1px solid #5a2630;border-radius:10px;padding:8px 12px;font:700 12.5px/1 inherit;cursor:pointer;background:transparent;color:#ffb4bd'; eb.appendChild(rb2); } return; }
       var rec = { role: 'assistant', content: d.text || '[picture]', svg: d.svg, mode: mode };
       if (d.html) { rec.html = d.html; rec.w = d.w; rec.h = d.h; rec.content = '```html\n' + d.html + '\n```' + (d.text ? '\n' + d.text : ''); }
       if (d.image) rec.content = '[generated picture] ' + (d.prompt || '');
       rec.engine = d.engineName; msgs.push(rec); render({ text: d.text, svg: d.svg, html: d.html, w: d.w, h: d.h, image: d.image, mode: mode }); if (d.engineName) { var ab_ = $('.ms').querySelectorAll('.b.a'), lb_ = ab_[ab_.length - 1]; if (lb_) lb_.appendChild(el('div', 'src', 'via ' + d.engineName)); } save();
-    }).catch(function () { wait.remove(); busy = false; $('.go').disabled = false; msgs.pop(); addB('e', 'Connection error. Try again.'); });
+    }).catch(function () { clearInterval(tk); wait.remove(); busy = false; $('.go').disabled = false; msgs.pop(); addB('e', 'Connection error. Try again.'); });
   }
 
 
